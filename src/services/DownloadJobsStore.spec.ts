@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { useDownloadJobsStore } from "./DownloadJobsStore";
 
-describe("DownloadJobsStore remux", () => {
+describe("DownloadJobsStore", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
   });
 
-  it("cancelRemux aborts the in-flight controller", () => {
+  it("cancelRemux aborts the in-flight remux controller", () => {
     const jobs = useDownloadJobsStore();
     const abort = new AbortController();
     jobs.beginRemux("Remux 1/2", abort);
@@ -18,5 +18,17 @@ describe("DownloadJobsStore remux", () => {
     jobs.endRemux("1 remuxed, cancelled");
     expect(jobs.remuxActive).toBe(false);
     expect(jobs.session[0]?.label).toContain("cancelled");
+  });
+
+  it("cancelCbz aborts CBZ and counts toward pending", () => {
+    const jobs = useDownloadJobsStore();
+    const abort = new AbortController();
+    jobs.beginCbz("Pool CBZ · test", abort);
+    expect(jobs.cbzActive).toBe(true);
+    expect(jobs.pendingCount).toBe(1);
+    jobs.cancelCbz();
+    expect(abort.signal.aborted).toBe(true);
+    jobs.endCbz("CBZ cancelled", "failed");
+    expect(jobs.cbzActive).toBe(false);
   });
 });

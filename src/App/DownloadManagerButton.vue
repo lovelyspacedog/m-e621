@@ -36,11 +36,17 @@
         </v-btn>
       </v-card-title>
       <v-card-text class="pt-0">
-        <div v-if="jobs.remuxActive" class="mb-3">
+        <div v-if="jobs.inFlightBusy" class="mb-3">
           <div class="text-caption text-medium-emphasis mb-1">In progress</div>
           <div class="d-flex align-center ga-2">
-            <span class="text-body-2 flex-grow-1">{{ jobs.remuxLabel }}</span>
-            <v-btn size="small" variant="tonal" @click="jobs.cancelRemux()">
+            <span class="text-body-2 flex-grow-1">{{
+              jobs.remuxActive ? jobs.remuxLabel : jobs.cbzLabel
+            }}</span>
+            <v-btn
+              size="small"
+              variant="tonal"
+              @click="jobs.remuxActive ? jobs.cancelRemux() : jobs.cancelCbz()"
+            >
               Cancel
             </v-btn>
           </div>

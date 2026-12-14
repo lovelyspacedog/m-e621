@@ -109,7 +109,7 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 - [x] App-bar Downloads menu (queued offline saves, remove, retry)
 - [x] Bulk remux shows in the menu with Cancel
 - [x] Session summary rows after flush / remux
-- [ ] u18chan / pool CBZ jobs in the same panel
+- [x] u18chan / pool CBZ jobs in the same panel (progress + cancel, 2026-12-14)
 - [ ] Manual: airplane mode queues a save and retry clears it
 
 ### Progress: #3 Video → Saved {#progress-3-video--saved}

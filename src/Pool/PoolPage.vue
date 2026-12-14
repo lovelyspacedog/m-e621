@@ -82,6 +82,7 @@ import { usePostListManager } from "@/Post/postListManager";
 import { useRouterQueryHelpers } from "@/misc/util/utilities";
 import {
   useBlacklistStore,
+  useDownloadJobsStore,
   useSiteModeStore,
   useSnackbarStore,
 } from "@/services";
@@ -120,6 +121,7 @@ const main = useMainStore();
 const blacklist = useBlacklistStore();
 const siteMode = useSiteModeStore();
 const snackbar = useSnackbarStore();
+const downloadJobs = useDownloadJobsStore();
 const { removeRouterQuery, updateRouterQuery } = useRouterQueryHelpers();
 
 const poolId = computed(() => Number(route.params.id) || 0);
@@ -379,7 +381,13 @@ const postsToCbzEntries = (eligible: EnhancedPost[], sequenceOffset = 0) =>
     }));
 
 const downloadChunkCbz = async () => {
-  if (downloadingChunkCbz.value || downloadingAllCbz.value) return;
+  if (
+    downloadingChunkCbz.value ||
+    downloadingAllCbz.value ||
+    downloadJobs.inFlightBusy
+  ) {
+    return;
+  }
   const eligible = posts.value.filter(
     (post) =>
       chunkIds.value.includes(post.id) &&
@@ -391,28 +399,42 @@ const downloadChunkCbz = async () => {
     snackbar.addMessage("Nothing to download in this chunk");
     return;
   }
+  const baseLabel = `Pool CBZ (chunk) · ${displayPoolName.value || poolId.value}`;
+  const abort = new AbortController();
+  downloadJobs.beginCbz(baseLabel, abort);
   downloadingChunkCbz.value = true;
   try {
     const { ok, failed } = await downloadComicCbz(entries, {
       filename: poolCbzFilename(),
+      signal: abort.signal,
       onProgress: ({ done, total }) => {
-        if (done % 5 === 0 || done === total) {
-          snackbar.addMessage(`CBZ: ${done}/${total}…`);
-        }
+        downloadJobs.updateCbzLabel(`${baseLabel} · ${done}/${total}`);
       },
     });
-    snackbar.addMessage(
-      `Downloaded CBZ (${ok} pages${failed ? `, ${failed} failed` : ""})`,
-    );
+    const summary = `Pool CBZ (${ok} pages${failed ? `, ${failed} failed` : ""})`;
+    downloadJobs.endCbz(summary);
+    snackbar.addMessage(summary);
   } catch (err: unknown) {
-    snackbar.addMessage(err instanceof Error ? err.message : String(err));
+    if (abort.signal.aborted) {
+      downloadJobs.endCbz("Pool CBZ cancelled", "failed");
+    } else {
+      const msg = err instanceof Error ? err.message : String(err);
+      downloadJobs.endCbz(msg, "failed");
+      snackbar.addMessage(msg);
+    }
   } finally {
     downloadingChunkCbz.value = false;
   }
 };
 
 const downloadAllCbz = async () => {
-  if (downloadingChunkCbz.value || downloadingAllCbz.value) return;
+  if (
+    downloadingChunkCbz.value ||
+    downloadingAllCbz.value ||
+    downloadJobs.inFlightBusy
+  ) {
+    return;
+  }
   const ids = poolMeta.value?.post_ids || [];
   if (!ids.length) {
     snackbar.addMessage("Nothing to download");
@@ -427,32 +449,45 @@ const downloadAllCbz = async () => {
   ) {
     return;
   }
+  const baseLabel = `Pool CBZ (all) · ${displayPoolName.value || poolId.value}`;
+  const abort = new AbortController();
+  downloadJobs.beginCbz(`${baseLabel} · gathering…`, abort);
   downloadingAllCbz.value = true;
   try {
     const entries: { url: string; archiveName: string }[] = [];
     for (let pageNumber = 1; pageNumber <= totalChunks; pageNumber++) {
+      if (abort.signal.aborted) {
+        throw new DOMException("Aborted", "AbortError");
+      }
       const batch = await fetchChunkPosts(pageNumber);
       const eligible = batch.filter(
         (post) => !!post.file?.url && !post.__meta?.isBlacklisted,
       );
       entries.push(...postsToCbzEntries(eligible, entries.length));
-      snackbar.addMessage(`CBZ gather ${pageNumber}/${totalChunks}…`);
+      downloadJobs.updateCbzLabel(
+        `${baseLabel} · gather ${pageNumber}/${totalChunks}`,
+      );
     }
     if (!entries.length) throw new Error("No downloadable pages in this pool");
     const { ok, failed } = await downloadComicCbz(entries, {
       filename: poolCbzFilename(),
       confirmOver: 99999,
+      signal: abort.signal,
       onProgress: ({ done, total }) => {
-        if (done % 10 === 0 || done === total) {
-          snackbar.addMessage(`CBZ zip: ${done}/${total}…`);
-        }
+        downloadJobs.updateCbzLabel(`${baseLabel} · zip ${done}/${total}`);
       },
     });
-    snackbar.addMessage(
-      `Downloaded CBZ (${ok} pages${failed ? `, ${failed} failed` : ""})`,
-    );
+    const summary = `Pool CBZ all (${ok} pages${failed ? `, ${failed} failed` : ""})`;
+    downloadJobs.endCbz(summary);
+    snackbar.addMessage(summary);
   } catch (err: unknown) {
-    snackbar.addMessage(err instanceof Error ? err.message : String(err));
+    if (abort.signal.aborted) {
+      downloadJobs.endCbz("Pool CBZ cancelled", "failed");
+    } else {
+      const msg = err instanceof Error ? err.message : String(err);
+      downloadJobs.endCbz(msg, "failed");
+      snackbar.addMessage(msg);
+    }
   } finally {
     downloadingAllCbz.value = false;
   }

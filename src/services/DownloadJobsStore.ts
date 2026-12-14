@@ -28,12 +28,18 @@ export const useDownloadJobsStore = defineStore("download-jobs", () => {
   const offline = ref<QueuedOfflineSave[]>([]);
   const remuxActive = ref(false);
   const remuxLabel = ref("");
+  const cbzActive = ref(false);
+  const cbzLabel = ref("");
   const session = ref<DownloadSessionRow[]>([]);
   let remuxAbort: AbortController | null = null;
+  let cbzAbort: AbortController | null = null;
   let unsub: (() => void) | null = null;
 
   const pendingCount = computed(
-    () => offline.value.length + (remuxActive.value ? 1 : 0),
+    () =>
+      offline.value.length +
+      (remuxActive.value ? 1 : 0) +
+      (cbzActive.value ? 1 : 0),
   );
 
   const refreshOffline = async () => {
@@ -105,10 +111,49 @@ export const useDownloadJobsStore = defineStore("download-jobs", () => {
     remuxAbort?.abort();
   };
 
+  const beginCbz = (label: string, abort: AbortController) => {
+    cbzAbort = abort;
+    cbzActive.value = true;
+    cbzLabel.value = label;
+  };
+
+  const updateCbzLabel = (label: string) => {
+    if (cbzActive.value) cbzLabel.value = label;
+  };
+
+  const endCbz = (
+    summary?: string,
+    state: DownloadSessionRow["state"] = "done",
+  ) => {
+    cbzActive.value = false;
+    cbzLabel.value = "";
+    cbzAbort = null;
+    if (summary) {
+      session.value.unshift({
+        id: `cbz-${Date.now()}`,
+        label: summary,
+        state,
+        at: Date.now(),
+      });
+      session.value = session.value.slice(0, 12);
+    }
+  };
+
+  const cancelCbz = () => {
+    cbzAbort?.abort();
+  };
+
+  const inFlightBusy = computed(
+    () => remuxActive.value || cbzActive.value,
+  );
+
   return {
     offline,
     remuxActive,
     remuxLabel,
+    cbzActive,
+    cbzLabel,
+    inFlightBusy,
     session,
     pendingCount,
     ensureListening,
@@ -119,6 +164,10 @@ export const useDownloadJobsStore = defineStore("download-jobs", () => {
     updateRemuxLabel,
     endRemux,
     cancelRemux,
+    beginCbz,
+    updateCbzLabel,
+    endCbz,
+    cancelCbz,
     labelFor,
   };
 });

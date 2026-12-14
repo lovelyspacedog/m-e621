@@ -371,7 +371,12 @@ import {
   type U18chanDumpPage,
   type U18chanThreadViewMode,
 } from "@/misc/util/u18chanImageDump";
-import { useSavedPostsStore, useSnackbarStore, useWatchedU18chanStore } from "@/services";
+import {
+  useDownloadJobsStore,
+  useSavedPostsStore,
+  useSnackbarStore,
+  useWatchedU18chanStore,
+} from "@/services";
 import { downloadU18chanImage, downloadU18chanImages } from "@/misc/util/u18chanDownload";
 import {
   buildComicCbzFilename,
@@ -392,6 +397,7 @@ const router = useRouter();
 const watchedStore = useWatchedU18chanStore();
 const savedPosts = useSavedPostsStore();
 const snackbar = useSnackbarStore();
+const downloadJobs = useDownloadJobsStore();
 
 const loading = ref(false);
 const downloading = ref(false);
@@ -497,23 +503,33 @@ const downloadDumpCbz = async () => {
     .map((p) => p.image.fullUrl)
     .filter(Boolean)
     .map((u) => u18chanMediaUrl(u));
-  if (urls.length < 2 || cbzDownloading.value) return;
+  if (urls.length < 2 || cbzDownloading.value || downloadJobs.inFlightBusy) {
+    return;
+  }
+  const subject = thread.value?.subject || `thread-${topicId.value}`;
+  const baseLabel = `u18chan CBZ · /${indexBoard.value}/${topicId.value}`;
+  const abort = new AbortController();
+  downloadJobs.beginCbz(baseLabel, abort);
   cbzDownloading.value = true;
   try {
-    const subject = thread.value?.subject || `thread-${topicId.value}`;
     const { ok, failed } = await downloadComicCbz(entriesFromUrls(urls), {
       filename: buildComicCbzFilename(indexBoard.value, subject),
+      signal: abort.signal,
       onProgress: ({ done, total }) => {
-        if (done % 10 === 0 || done === total) {
-          snackbar.addMessage(`CBZ: ${done}/${total}…`);
-        }
+        downloadJobs.updateCbzLabel(`${baseLabel} · ${done}/${total}`);
       },
     });
-    snackbar.addMessage(
-      `Downloaded CBZ (${ok} pages${failed ? `, ${failed} failed` : ""})`,
-    );
+    const summary = `u18chan CBZ (${ok} pages${failed ? `, ${failed} failed` : ""})`;
+    downloadJobs.endCbz(summary);
+    snackbar.addMessage(summary);
   } catch (e) {
-    snackbar.addMessage(e instanceof Error ? e.message : "CBZ download failed");
+    if (abort.signal.aborted) {
+      downloadJobs.endCbz("u18chan CBZ cancelled", "failed");
+    } else {
+      const msg = e instanceof Error ? e.message : "CBZ download failed";
+      downloadJobs.endCbz(msg, "failed");
+      snackbar.addMessage(msg);
+    }
   } finally {
     cbzDownloading.value = false;
   }

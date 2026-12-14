@@ -20,6 +20,7 @@ export type DownloadComicCbzOptions = {
   concurrency?: number;
   confirmOver?: number;
   onProgress?: (p: ComicCbzProgress) => void;
+  signal?: AbortSignal;
 };
 
 export const CBZ_MIME = "application/vnd.comicbook+zip";
@@ -98,19 +99,31 @@ async function fetchPageBlob(proxiedUrl: string): Promise<{ blob: Blob; archiveN
   return { blob };
 }
 
+const throwIfAborted = (signal?: AbortSignal) => {
+  if (signal?.aborted) {
+    throw new DOMException("Aborted", "AbortError");
+  }
+};
+
 async function mapWithConcurrency<T, R>(
   items: T[],
   concurrency: number,
   fn: (item: T, index: number) => Promise<R>,
+  signal?: AbortSignal,
 ): Promise<R[]> {
+  throwIfAborted(signal);
   const out: R[] = new Array(items.length);
   let next = 0;
-  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
-    while (next < items.length) {
-      const i = next++;
-      out[i] = await fn(items[i], i);
-    }
-  });
+  const workers = Array.from(
+    { length: Math.min(concurrency, items.length) },
+    async () => {
+      while (next < items.length) {
+        throwIfAborted(signal);
+        const i = next++;
+        out[i] = await fn(items[i], i);
+      }
+    },
+  );
   await Promise.all(workers);
   return out;
 }
@@ -123,12 +136,14 @@ export async function downloadComicCbz(
   if (!total) throw new Error("Nothing to download");
   const confirmOver = opts.confirmOver ?? 50;
   if (total > confirmOver) {
+    throwIfAborted(opts.signal);
     const ok = window.confirm(
       `Download ${total} pages as one CBZ file? This may take a while and uses memory while zipping.`,
     );
     if (!ok) return { ok: 0, failed: 0 };
   }
 
+  throwIfAborted(opts.signal);
   const concurrency = Math.max(1, opts.concurrency ?? 2);
   let done = 0;
   let failed = 0;
@@ -137,7 +152,10 @@ export async function downloadComicCbz(
   const zip = new JSZip();
   const usedNames = new Set<string>();
 
-  await mapWithConcurrency(entries, concurrency, async (entry) => {
+  await mapWithConcurrency(
+    entries,
+    concurrency,
+    async (entry) => {
     const proxied = proxyDownloadUrl(entry.url) || entry.url;
     try {
       const { blob } = await fetchPageBlob(proxied);
@@ -161,8 +179,11 @@ export async function downloadComicCbz(
       failed += 1;
     }
     report();
-  });
+  },
+    opts.signal,
+  );
 
+  throwIfAborted(opts.signal);
   if (done === 0) {
     throw new Error("All pages failed to download");
   }
