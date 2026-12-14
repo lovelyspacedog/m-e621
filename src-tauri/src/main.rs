@@ -237,7 +237,7 @@ fn write_local_file(root: String, relative_path: String, bytes: Vec<u8>) -> Resu
     .ok_or_else(|| "Invalid relative path".to_string())?
     .canonicalize()
     .map_err(|e| format!("Invalid parent path: {}", e))?;
-  if (!parent_canon.starts_with(&root_path) {
+  if !parent_canon.starts_with(&root_path) {
     return Err("Path escapes Local browse root".into());
   }
   // Do not follow symlinks: fs::write would overwrite an off-root target.
@@ -273,8 +273,53 @@ fn read_local_text(root: String, relative_path: String) -> Result<String, String
 
 mod desktop_login;
 
+use tauri::{
+  CustomMenuItem, Manager, SystemTray, SystemTrayEvent, SystemTrayMenu, SystemTrayMenuItem,
+};
+
+const TRAY_ID_SHOW: &str = "tray_show";
+const TRAY_ID_CHECK: &str = "tray_check";
+const TRAY_ID_QUIT: &str = "tray_quit";
+
+fn focus_main_window(app: &tauri::AppHandle) {
+  if let Some(window) = app.get_window("main") {
+    let _ = window.unminimize();
+    let _ = window.show();
+    let _ = window.set_focus();
+  }
+}
+
 fn main() {
+  let show = CustomMenuItem::new(TRAY_ID_SHOW.to_string(), "Show PawDeck");
+  let check = CustomMenuItem::new(TRAY_ID_CHECK.to_string(), "Check for updates");
+  let quit = CustomMenuItem::new(TRAY_ID_QUIT.to_string(), "Quit");
+  let tray_menu = SystemTrayMenu::new()
+    .add_item(show)
+    .add_item(check)
+    .add_native_item(SystemTrayMenuItem::Separator)
+    .add_item(quit);
+  let tray = SystemTray::new().with_menu(tray_menu);
+
   tauri::Builder::default()
+    .system_tray(tray)
+    .on_system_tray_event(|app, event| match event {
+      SystemTrayEvent::MenuItemClick { id, .. } => {
+        if id == TRAY_ID_SHOW {
+          focus_main_window(app);
+        } else if id == TRAY_ID_CHECK {
+          focus_main_window(app);
+          if let Some(window) = app.get_window("main") {
+            let _ = window.emit("tray-wake-check", ());
+          }
+        } else if id == TRAY_ID_QUIT {
+          app.exit(0);
+        }
+      }
+      SystemTrayEvent::LeftClick { .. } => {
+        focus_main_window(app);
+      }
+      _ => {}
+    })
     .invoke_handler(tauri::generate_handler![
       pick_local_folder,
       list_local_media,

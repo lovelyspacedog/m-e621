@@ -28,6 +28,7 @@ export const changelogSections: ChangelogSection[] = [
       "Artist tag menus on posts and feed cards can Watch or Unwatch for the Home Artist watch list (Federated e621-family posts included)",
       "App bar Downloads shows pool and u18chan CBZ jobs with progress and Cancel while zipping",
       "Regression tests for collection continue in settings backup JSON and pool ?post= vs resume focus",
+      "Tauri desktop: system tray (Show, Check for updates, Quit) runs saved-search wake refresh and opens Home with a summary",
     ],
   },
   {

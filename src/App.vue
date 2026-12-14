@@ -116,6 +116,7 @@ import { useHead } from '@unhead/vue';
 import { useDisplay } from 'vuetify';
 import { useSyncedTheme } from "./misc/util/syncTheme";
 import { installOfflineSaveQueueListeners, flushOfflineSaveQueue } from "./misc/util/offlineSaveQueue";
+import { installTauriTrayBridge } from "./misc/util/tauriTray";
 import SettingsOverlay from "./Settings/SettingsOverlay.vue";
 import {
   applySettingsOverlay,
@@ -162,6 +163,7 @@ onMounted(async () => {
   if (navigator.onLine) {
     void flushOfflineSaveQueue();
   }
+  void installTauriTrayBridge(router);
 });
 
 watch(() => siteMode.isUnified, tryFederatedTip);

@@ -80,7 +80,7 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 - [x] **2** Cross-site artist watchlist — **v1 e621-only** shipped; FA/IB/Itaku + chips [open](#progress-2-artist-watchlist)
 - [x] **3** Video → Saved — v1 shipped; [manual playback / sync QA](#progress-3-video--saved)
 - [x] **4** Unified download manager — v1 app-bar panel shipped; [CBZ + manual QA](#progress-4-download-manager)
-- [ ] **5** Tauri tray + wake digest
+- [x] **5** Tauri tray + wake digest — v1 manual Check (tray menu); interval notifications deferred
 
 ### Honorable mentions
 
@@ -372,7 +372,7 @@ List offline queue (retry/remove), active bulk remux with cancel, session rows a
 
 ## 5. Tauri tray + wake digest
 
-**Status:** open · **FEATURE-IDEAS:** Tauri tray + wake digest
+**Status:** v1 shipped (2026-12-14): tray Show / Check / Quit + wake digest; interval timer deferred · **FEATURE-IDEAS:** Tauri tray + wake digest `[~]`
 
 ### User outcome
 
@@ -455,3 +455,4 @@ Tray icon + menu (Show / Check now / Quit); notification when `sum(wakeCount) > 
 | 2026-11-30 | Progress checklist; #1 sidebar resume, pool/comic Home rows, Tailspace resume. |
 | 2026-12-14 | Synced with tree + audit: v1 #1–#4 marked shipped; fixed stale §1/§3 anchors; blep/Floofgens watch gap; `configVersion` 63; download touch paths. |
 | 2026-12-14 | Artist watch `byMode` cursors (config 64); audit item closed. |
+| 2026-12-14 | Tauri tray v1 (Check → wake digest + Home); CBZ download panel; continue/video tests. |
