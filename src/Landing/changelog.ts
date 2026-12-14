@@ -24,6 +24,7 @@ export const changelogSections: ChangelogSection[] = [
       "Domain migration answers settings export on request only (no second-by-second broadcast to the new host)",
       "Profile sync keeps blep and Floofgens base URLs when legacy misc.e621 still points at e621.net",
       "Federated duplicate detection no longer treats e926.net sources as Floofgens posts",
+      "Home Artist watch keeps separate +N cursors per e621-family host (e621, blep, Floofgens); Check and open follow your active site",
     ],
   },
   {

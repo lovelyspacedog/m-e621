@@ -5,12 +5,40 @@ import {
   normalizeArtistWatchName,
 } from "@/misc/util/artistWatch";
 import { useMainStore } from "./state";
-import type { ArtistWatchEntry } from "./types";
+import type {
+  ArtistWatchE621Mode,
+  ArtistWatchEntry,
+  ArtistWatchModeCursor,
+} from "./types";
+
+const emptyCursor = (): ArtistWatchModeCursor => ({
+  lastSeenPostId: null,
+  newestPostId: null,
+  newer: 0,
+  checkedAt: null,
+});
 
 const ensure = (main: ReturnType<typeof useMainStore>) => {
   if (!main.artistWatchlist || !Array.isArray(main.artistWatchlist.entries)) {
     main.artistWatchlist = { entries: [] };
   }
+};
+
+const ensureByMode = (entry: ArtistWatchEntry): void => {
+  if (!entry.byMode || typeof entry.byMode !== "object") {
+    entry.byMode = {};
+  }
+};
+
+export const cursorFor = (
+  entry: ArtistWatchEntry,
+  mode: ArtistWatchE621Mode,
+): ArtistWatchModeCursor => {
+  ensureByMode(entry);
+  if (!entry.byMode[mode]) {
+    entry.byMode[mode] = emptyCursor();
+  }
+  return entry.byMode[mode]!;
 };
 
 export const useArtistWatchStore = defineStore("artist-watch", () => {
@@ -26,10 +54,7 @@ export const useArtistWatchStore = defineStore("artist-watch", () => {
     if (existing) return existing;
     const entry: ArtistWatchEntry = {
       name,
-      lastSeenPostId: null,
-      newestPostId: null,
-      newer: 0,
-      checkedAt: null,
+      byMode: {},
     };
     main.artistWatchlist.entries.push(entry);
     return entry;
@@ -48,28 +73,37 @@ export const useArtistWatchStore = defineStore("artist-watch", () => {
     return entries.value.some((e) => e.name === name);
   };
 
-  const applyCheck = (name: string, postIds: number[]) => {
+  const applyCheck = (
+    name: string,
+    mode: ArtistWatchE621Mode,
+    postIds: number[],
+  ) => {
     ensure(main);
     const key = normalizeArtistWatchName(name);
     const entry = main.artistWatchlist.entries.find((e) => e.name === key);
     if (!entry) return;
-    const delta = artistWatchDelta(postIds, entry.lastSeenPostId);
-    if (delta.seeded) entry.lastSeenPostId = delta.newest || null;
-    entry.newestPostId = delta.newest || null;
-    entry.newer = delta.newer;
-    entry.checkedAt = Date.now();
+    const state = cursorFor(entry, mode);
+    const delta = artistWatchDelta(postIds, state.lastSeenPostId);
+    if (delta.seeded) state.lastSeenPostId = delta.newest || null;
+    state.newestPostId = delta.newest || null;
+    state.newer = delta.newer;
+    state.checkedAt = Date.now();
   };
 
-  const markSeen = (name: string) => {
+  const markSeen = (name: string, mode: ArtistWatchE621Mode) => {
     ensure(main);
     const key = normalizeArtistWatchName(name);
     const entry = main.artistWatchlist.entries.find((e) => e.name === key);
     if (!entry) return;
-    if (entry.newestPostId && entry.newestPostId > 0) {
-      entry.lastSeenPostId = entry.newestPostId;
+    const state = cursorFor(entry, mode);
+    if (state.newestPostId && state.newestPostId > 0) {
+      state.lastSeenPostId = state.newestPostId;
     }
-    entry.newer = 0;
+    state.newer = 0;
   };
+
+  const newerFor = (entry: ArtistWatchEntry, mode: ArtistWatchE621Mode) =>
+    cursorFor(entry, mode).newer;
 
   return {
     entries,
@@ -78,5 +112,7 @@ export const useArtistWatchStore = defineStore("artist-watch", () => {
     isWatched,
     applyCheck,
     markSeen,
+    newerFor,
+    cursorFor,
   };
 });

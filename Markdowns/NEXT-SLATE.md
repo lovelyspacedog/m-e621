@@ -102,7 +102,7 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 - [x] Opening a row switches to e621 and searches `artist:`
 - [ ] Other origins (FA, Inkbunny, Itaku) on the same row
 - [ ] Watch from a post artist chip
-- [ ] **blep / Floofgens:** per-site cursors when `activeMode` is not e621 ([audit deferred](./AUDIT-2026-12-14.md))
+- [x] **blep / Floofgens:** per-site `byMode` cursors; Check/open use active e621-family site (2026-12-14)
 
 ### Progress: #4 Download manager {#progress-4-download-manager}
 
@@ -227,7 +227,7 @@ Artist chip on `Post.vue` / tag chips; per-origin cursors (FA/IB/Itaku); Radar/C
 
 | Question | Resolution |
 | --- | --- |
-| v1 origins? | **Shipped:** e621 API only in `checkArtists` (profile `baseUrl`); **not** blep/Floofgens-aware yet. |
+| v1 origins? | **Shipped:** Check uses active **e621 / blep / floofgens** (else e621); cursors stored per host in `byMode`. |
 | Unified watch key? | **Shipped v1:** flat `name` per row; multi-origin array deferred to v2. |
 | Background poll vs Home-only? | **Shipped:** manual **Check** on Home; no sidebar timer until #5. |
 
@@ -453,3 +453,4 @@ Tray icon + menu (Show / Check now / Quit); notification when `sum(wakeCount) > 
 | 2026-11-29 | v1 spikes, touch lists, size key, open decisions; fixed Tailspace comic resume gap. |
 | 2026-11-30 | Progress checklist; #1 sidebar resume, pool/comic Home rows, Tailspace resume. |
 | 2026-12-14 | Synced with tree + audit: v1 #1–#4 marked shipped; fixed stale §1/§3 anchors; blep/Floofgens watch gap; `configVersion` 63; download touch paths. |
+| 2026-12-14 | Artist watch `byMode` cursors (config 64); audit item closed. |

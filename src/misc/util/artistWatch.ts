@@ -1,4 +1,13 @@
-/** e621 artist watch: first check seeds the cursor; later checks count higher ids. */
+import type { ArtistWatchE621Mode, SiteMode } from "@/services/types";
+
+export const artistWatchE621Mode = (active: SiteMode): ArtistWatchE621Mode => {
+  if (active === "blep" || active === "floofgens" || active === "e621") {
+    return active;
+  }
+  return "e621";
+};
+
+/** e621-family artist watch: first check seeds the cursor; later checks count higher ids. */
 export const artistWatchDelta = (
   postIds: number[],
   lastSeenPostId: number | null,

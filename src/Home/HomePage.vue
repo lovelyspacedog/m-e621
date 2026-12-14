@@ -151,7 +151,7 @@
             density="compact"
             class="mb-0"
           >
-            Watch an e621 artist. Check counts posts newer than the last time you opened them.
+            Watch an e621-family artist. Check uses e621, blep, or Floofgens when that site is active; otherwise e621.
           </v-alert>
           <v-list v-else lines="one" border rounded density="compact">
             <v-list-item
@@ -162,12 +162,12 @@
               <v-list-item-title>{{ entry.name }}</v-list-item-title>
               <template #append>
                 <v-chip
-                  v-if="entry.newer > 0"
+                  v-if="artistWatch.newerFor(entry, artistWatchMode) > 0"
                   size="x-small"
                   color="primary"
                   class="mr-1"
                 >
-                  +{{ entry.newer }}
+                  +{{ artistWatch.newerFor(entry, artistWatchMode) }}
                 </v-chip>
                 <v-btn
                   icon
@@ -304,9 +304,10 @@ import { useRoute, type RouteLocationRaw } from "vue-router";
 import { peekNewsCachedArticles } from "@/worker/news/api";
 import { savedPostKeySubtitle } from "@/misc/util/savedCollectionContinue";
 import { listRecentReaderContinues } from "@/misc/util/readerContinue";
+import { artistWatchE621Mode } from "@/misc/util/artistWatch";
 import { authFromAccount } from "@/misc/util/postOrigin";
 import { ensureSiteProfile } from "@/services/siteProfiles";
-import { BlacklistMode } from "@/services/types";
+import { BlacklistMode, SITE_MODE_URLS } from "@/services/types";
 import { getApiService } from "@/worker/services";
 import { useRouter } from "vue-router";
 
@@ -321,14 +322,19 @@ const main = useMainStore();
 const postsStore = usePostsStore();
 
 const promptWatchArtist = () => {
-  const name = window.prompt("e621 artist tag");
+  const name = window.prompt("Artist tag (e621 family)");
   if (name == null) return;
   artistWatch.watch(name);
 };
 
+const artistWatchMode = computed(() =>
+  artistWatchE621Mode(siteMode.activeMode),
+);
+
 const openArtist = (name: string) => {
-  artistWatch.markSeen(name);
-  siteMode.setMode("e621", { silent: true });
+  const mode = artistWatchMode.value;
+  artistWatch.markSeen(name, mode);
+  siteMode.setMode(mode, { silent: true });
   void router.push({ name: "Posts", query: { tags: `artist:${name}` } });
 };
 
@@ -336,8 +342,9 @@ const checkArtists = async () => {
   const list = artistWatch.entries.slice(0, 8);
   if (!list.length || artistChecking.value) return;
   artistChecking.value = true;
+  const mode = artistWatchMode.value;
   try {
-    const profile = ensureSiteProfile(main.$state, "e621");
+    const profile = ensureSiteProfile(main.$state, mode);
     const service = await getApiService();
     for (const entry of list) {
       const { posts } = await service.getPosts({
@@ -346,14 +353,15 @@ const checkArtists = async () => {
         tags: [`artist:${entry.name}`, "order:id_desc"],
         blacklist: profile.blacklist?.tags || [],
         blacklistMode: profile.blacklist?.mode || BlacklistMode.hide,
-        auth: authFromAccount("e621", profile.account),
-        baseUrl: profile.baseUrl || "https://e621.net/",
-        mode: "e621",
+        auth: authFromAccount(mode, profile.account),
+        baseUrl: profile.baseUrl || SITE_MODE_URLS[mode],
+        mode,
         sfwOnly: postsStore.sfwOnly,
         mergeSlot: "side",
       });
       artistWatch.applyCheck(
         entry.name,
+        mode,
         posts.map((post) => post.id),
       );
     }

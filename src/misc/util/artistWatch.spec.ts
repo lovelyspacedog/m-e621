@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { artistWatchDelta, normalizeArtistWatchName } from "./artistWatch";
+import {
+  artistWatchDelta,
+  artistWatchE621Mode,
+  normalizeArtistWatchName,
+} from "./artistWatch";
 
 describe("artistWatch", () => {
   it("normalizes artist tags", () => {
     expect(normalizeArtistWatchName(" Artist:Cool Name ")).toBe("cool_name");
+  });
+
+  it("maps active site to an e621-family watch mode", () => {
+    expect(artistWatchE621Mode("blep")).toBe("blep");
+    expect(artistWatchE621Mode("floofgens")).toBe("floofgens");
+    expect(artistWatchE621Mode("unified")).toBe("e621");
   });
 
   it("seeds on the first check and counts later ids", () => {

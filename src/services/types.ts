@@ -110,14 +110,20 @@ export interface SavedCollectionContinue {
   updatedAt: number;
 }
 
-/** e621-only artist watch (v1). */
-export interface ArtistWatchEntry {
-  /** Tag body without the `artist:` prefix. */
-  name: string;
+export type ArtistWatchE621Mode = "e621" | "blep" | "floofgens";
+
+export interface ArtistWatchModeCursor {
   lastSeenPostId: number | null;
   newestPostId: number | null;
   newer: number;
   checkedAt: number | null;
+}
+
+/** e621-family artist watch; post ids are tracked per host. */
+export interface ArtistWatchEntry {
+  /** Tag body without the `artist:` prefix. */
+  name: string;
+  byMode: Partial<Record<ArtistWatchE621Mode, ArtistWatchModeCursor>>;
 }
 
 export interface NewsSavedArticle {
@@ -414,7 +420,8 @@ export interface ISettingsServiceState {
     | 60
     | 61
     | 62
-    | 63;
+    | 63
+    | 64;
   activeMode: SiteMode;
   /** Mode before entering Federated; restored when leaving or demoting on landing. */
   previousModeBeforeUnified: SiteMode | null;
@@ -544,7 +551,7 @@ export interface ISettingsServiceState {
   watchedU18chan: {
     entries: WatchedU18chanEntry[];
   };
-  /** Local e621 artist watches (+N vs last seen post id). Not under profiles. */
+  /** e621-family artist watches (+N per host cursor). Not under profiles. */
   artistWatchlist: {
     entries: ArtistWatchEntry[];
   };

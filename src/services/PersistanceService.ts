@@ -12,6 +12,7 @@ import { applyActiveProfileToMirrors, createEmptySiteProfile, profileFromMirrors
 import { normalizeSavedSearches } from "./savedSearchNormalize";
 import { supportsLocalBrowse } from "@/misc/util/tauriLocalFs";
 import { clampDedicatedGridMinPx } from "@/misc/util/dedicatedGridMin";
+import { migrateArtistWatchByMode } from "@/services/migrateArtistWatchByMode";
 import { migrateE6aiToBlepFloofgens } from "@/services/migrateBlepFloofgens";
 
 localforage.config({
@@ -1102,6 +1103,10 @@ class PersistanceService {
     if (newState.configVersion < 63) {
       migrateE6aiToBlepFloofgens(newState);
       newState.configVersion = 63;
+    }
+    if (newState.configVersion < 64) {
+      migrateArtistWatchByMode(newState);
+      newState.configVersion = 64;
     }
     if (
       newState.previousModeBeforeUnified !== null &&

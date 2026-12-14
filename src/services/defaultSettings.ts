@@ -33,7 +33,7 @@ export const historyNavigationShortcuts: Shortcut[] = [
 ];
 
 export const defaultSettings: ISettingsServiceState = {
-  configVersion: 63,
+  configVersion: 64,
   activeMode: "e621",
   previousModeBeforeUnified: null,
   profiles: {
