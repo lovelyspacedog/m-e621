@@ -25,6 +25,7 @@ export const changelogSections: ChangelogSection[] = [
       "Profile sync keeps blep and Floofgens base URLs when legacy misc.e621 still points at e621.net",
       "Federated duplicate detection no longer treats e926.net sources as Floofgens posts",
       "Home Artist watch keeps separate +N cursors per e621-family host (e621, blep, Floofgens); Check and open follow your active site",
+      "Artist tag menus on posts and feed cards can Watch or Unwatch for the Home Artist watch list (Federated e621-family posts included)",
     ],
   },
   {

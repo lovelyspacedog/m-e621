@@ -29,6 +29,7 @@
             v-for="name in creatorTags"
             :key="name"
             :tag="{ name, category: creatorCategory }"
+            :origin-mode="artistWatchOrigin"
           />
         </td>
       </tr>
@@ -230,6 +231,11 @@ const siteMode = useSiteModeStore();
 const originMode = computed(() =>
   originModeOf(props.post as EnhancedPost, siteMode.activeMode),
 );
+const artistWatchOrigin = computed(() => {
+  const o = originMode.value;
+  if (o === "e621" || o === "blep" || o === "floofgens") return o;
+  return null;
+});
 const isLocal = computed(() => siteMode.isLocal);
 const isFurbooru = computed(() => originMode.value === "furbooru");
 const isInkbunny = computed(() => originMode.value === "inkbunny");

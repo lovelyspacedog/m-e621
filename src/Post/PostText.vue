@@ -54,6 +54,7 @@
         v-for="name in visibleCreatorTags"
         :key="name"
         :tag="{ name, category: creatorCategory }"
+        :origin-mode="artistWatchOrigin"
       />
       <v-chip
         v-if="hiddenCreatorCount > 0 || creatorsExpanded"
@@ -253,6 +254,11 @@ export default defineComponent({
       }
       return null;
     });
+    const artistWatchOrigin = computed(() => {
+      const o = origin.value;
+      if (o === "e621" || o === "blep" || o === "floofgens") return o;
+      return null;
+    });
     return {
       fileSize,
       score,
@@ -278,6 +284,7 @@ export default defineComponent({
       tagDraft,
       onAddLocalTags,
       onRemoveLocalTag,
+      artistWatchOrigin,
     };
   },
   components: { DateDisplay, TagWithMenu },

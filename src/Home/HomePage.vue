@@ -328,7 +328,7 @@ const promptWatchArtist = () => {
 };
 
 const artistWatchMode = computed(() =>
-  artistWatchE621Mode(siteMode.activeMode),
+  artistWatchE621Mode(siteMode.activeMode, null),
 );
 
 const openArtist = (name: string) => {

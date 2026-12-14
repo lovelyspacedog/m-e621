@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   artistWatchDelta,
   artistWatchE621Mode,
+  artistWatchMenuVisible,
+  artistWatchOriginForPost,
   normalizeArtistWatchName,
 } from "./artistWatch";
 
@@ -14,6 +16,13 @@ describe("artistWatch", () => {
     expect(artistWatchE621Mode("blep")).toBe("blep");
     expect(artistWatchE621Mode("floofgens")).toBe("floofgens");
     expect(artistWatchE621Mode("unified")).toBe("e621");
+    expect(artistWatchE621Mode("unified", "blep")).toBe("blep");
+  });
+
+  it("shows watch menu on artist tags for e621-family posts", () => {
+    expect(artistWatchMenuVisible("artist", "unified", "floofgens")).toBe(true);
+    expect(artistWatchMenuVisible("general", "e621", null)).toBe(false);
+    expect(artistWatchOriginForPost("unified", "blep")).toBe("blep");
   });
 
   it("seeds on the first check and counts later ids", () => {

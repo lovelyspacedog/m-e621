@@ -14,7 +14,12 @@
 
 <script lang="ts">
 import PoolInfo from "@/Pool/PoolInfo.vue";
-import { useBlacklistStore, useSiteModeStore, useUrlStore } from "@/services";
+import {
+  useArtistWatchStore,
+  useBlacklistStore,
+  useSiteModeStore,
+  useUrlStore,
+} from "@/services";
 import { useFavoritesStore } from "@/services/FavoriteStore";
 import { useMainStore } from "@/services/state";
 import { computed, defineComponent, type PropType } from "vue";
@@ -28,7 +33,8 @@ import {
   isPoolOriginMode,
 } from "@/misc/util/poolOrigin";
 import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
-import type { PoolOriginMode } from "@/services/types";
+import type { PoolOriginMode, SiteMode } from "@/services/types";
+import { artistWatchMenuVisible } from "@/misc/util/artistWatch";
 
 export default defineComponent({
     props: {
@@ -48,9 +54,30 @@ export default defineComponent({
     setup(props) {
         const blacklist = useBlacklistStore();
         const favorites = useFavoritesStore();
+        const artistWatch = useArtistWatchStore();
         const urlStore = useUrlStore();
         const siteMode = useSiteModeStore();
         const main = useMainStore();
+        const postOrigin = computed((): SiteMode | null => {
+          if (
+            props.originMode === "e621" ||
+            props.originMode === "blep" ||
+            props.originMode === "floofgens"
+          ) {
+            return props.originMode;
+          }
+          return null;
+        });
+        const artistWatchEligible = computed(() =>
+          artistWatchMenuVisible(
+            props.category,
+            siteMode.activeMode,
+            postOrigin.value,
+          ),
+        );
+        const artistWatched = computed(() =>
+          artistWatch.isWatched(props.name),
+        );
         const route = useRoute();
         const wikiUrl = computed(() => `${urlStore.e621Url}wiki/show?title=${props.name}`);
         const e621Url = computed(() => `${urlStore.e621Url}posts?tags=${props.name}`);
@@ -109,6 +136,19 @@ export default defineComponent({
                     toggleFavorite();
                 },
                 visible: true,
+            },
+            {
+                text: artistWatched.value
+                  ? "Unwatch artist on Home"
+                  : "Watch artist on Home",
+                action: () => {
+                  if (artistWatched.value) {
+                    artistWatch.unwatch(props.name);
+                  } else {
+                    artistWatch.watch(props.name);
+                  }
+                },
+                visible: artistWatchEligible.value,
             },
             {
                 text: "Browse pool",

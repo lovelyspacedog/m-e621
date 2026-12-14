@@ -101,7 +101,7 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 - [x] First check seeds the cursor; later checks show +N
 - [x] Opening a row switches to e621 and searches `artist:`
 - [ ] Other origins (FA, Inkbunny, Itaku) on the same row
-- [ ] Watch from a post artist chip
+- [x] Watch from a post artist chip (tag menu on feed cards + post info, 2026-12-14)
 - [x] **blep / Floofgens:** per-site `byMode` cursors; Check/open use active e621-family site (2026-12-14)
 
 ### Progress: #4 Download manager {#progress-4-download-manager}

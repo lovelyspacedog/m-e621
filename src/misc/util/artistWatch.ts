@@ -1,10 +1,42 @@
+import { isCreatorCategory } from "@/misc/util/siteLabels";
+import { isE621FamilyMode } from "@/misc/util/siteCapabilities";
 import type { ArtistWatchE621Mode, SiteMode } from "@/services/types";
 
-export const artistWatchE621Mode = (active: SiteMode): ArtistWatchE621Mode => {
-  if (active === "blep" || active === "floofgens" || active === "e621") {
-    return active;
-  }
-  return "e621";
+/** Tag menu: artist/director chips on e621-family posts (incl. Federated child origin). */
+export const artistWatchMenuVisible = (
+  category: string | undefined,
+  activeMode: SiteMode,
+  postOrigin?: SiteMode | null,
+): boolean => {
+  if (!isCreatorCategory(category)) return false;
+  if (isE621FamilyMode(activeMode)) return true;
+  if (postOrigin && isE621FamilyMode(postOrigin)) return true;
+  return false;
+};
+
+const asArtistWatchE621Mode = (
+  mode: SiteMode,
+): ArtistWatchE621Mode | null => {
+  if (mode === "e621" || mode === "blep" || mode === "floofgens") return mode;
+  return null;
+};
+
+export const artistWatchE621Mode = (
+  active: SiteMode,
+  postOrigin?: SiteMode | null,
+): ArtistWatchE621Mode => {
+  const fromPost = postOrigin ? asArtistWatchE621Mode(postOrigin) : null;
+  if (fromPost) return fromPost;
+  return asArtistWatchE621Mode(active) ?? "e621";
+};
+
+export const artistWatchOriginForPost = (
+  activeMode: SiteMode,
+  postOrigin?: SiteMode | null,
+): ArtistWatchE621Mode | null => {
+  const fromPost = postOrigin ? asArtistWatchE621Mode(postOrigin) : null;
+  if (fromPost) return fromPost;
+  return asArtistWatchE621Mode(activeMode);
 };
 
 /** e621-family artist watch: first check seeds the cursor; later checks count higher ids. */
