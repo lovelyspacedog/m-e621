@@ -26,6 +26,20 @@ export const changelogSections: ChangelogSection[] = [
     ],
   },
   {
+    date: "2026-11-30",
+    title: "Continue reading",
+    items: [
+      "Saved collections remember the last post you opened in that collection",
+      "Home shows a Continue reading row (up to three collections) with a shortcut that reopens the collection and resumes fullscreen on that post",
+      "Continue positions sync with sanitized backup and host settings sync",
+      "Home Continue reading also lists recent pool and Tailspace comic progress (browser localStorage); picking a Saved collection in the sidebar resumes the last post when one was saved",
+      "Tailspace comic reader remembers your page and reopens it when you return without a page link",
+      "Video mode (Murrtube / Badpups): bookmark clips into Saved and collections; Saved stays in the nav while Video is active",
+      "App bar Downloads lists queued Save Locally jobs (retry or remove) and the Local bulk remux job (cancel)",
+      "Home Artist watch tracks e621 artists and shows +N after Check when newer posts exist",
+    ],
+  },
+  {
     date: "2026-11-20",
     title: "e621 feed fix",
     items: [

@@ -23,7 +23,7 @@ const post = (
   },
   sources: extras.sources || [],
   tags: extras.tags || { artist: ["wolfy"] },
-  __meta: { originMode, ...(extras.__meta || {}) },
+  __meta: { originMode, ...extras.__meta },
 });
 
 describe("parseSourcePostRef", () => {

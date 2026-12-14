@@ -71,7 +71,7 @@ function httpsRequest(
         headers: {
           "User-Agent": UA,
           Accept: "*/*",
-          ...(opts.headers || {}),
+          ...opts.headers,
         },
       },
       (resp) => {

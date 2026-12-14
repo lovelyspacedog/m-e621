@@ -120,6 +120,69 @@
           </v-list>
         </section>
 
+        <section v-if="continueRows.length" class="mb-6">
+          <div class="text-subtitle-2 mb-2">Continue reading</div>
+          <v-list lines="two" border rounded density="compact">
+            <v-list-item
+              v-for="row in continueRows"
+              :key="row.key"
+              :to="row.to"
+            >
+              <v-list-item-title>{{ row.title }}</v-list-item-title>
+              <v-list-item-subtitle>{{ row.subtitle }}</v-list-item-subtitle>
+            </v-list-item>
+          </v-list>
+        </section>
+
+        <section class="mb-6">
+          <div class="d-flex flex-wrap align-center ga-2 mb-2">
+            <div class="text-subtitle-2 mb-0">Artist watch</div>
+            <v-spacer />
+            <v-btn size="small" variant="text" :loading="artistChecking" @click="checkArtists">
+              Check
+            </v-btn>
+            <v-btn size="small" variant="text" @click="promptWatchArtist">
+              Watch
+            </v-btn>
+          </div>
+          <v-alert
+            v-if="!artistWatch.entries.length"
+            type="info"
+            density="compact"
+            class="mb-0"
+          >
+            Watch an e621 artist. Check counts posts newer than the last time you opened them.
+          </v-alert>
+          <v-list v-else lines="one" border rounded density="compact">
+            <v-list-item
+              v-for="entry in artistWatch.entries"
+              :key="entry.name"
+              @click="openArtist(entry.name)"
+            >
+              <v-list-item-title>{{ entry.name }}</v-list-item-title>
+              <template #append>
+                <v-chip
+                  v-if="entry.newer > 0"
+                  size="x-small"
+                  color="primary"
+                  class="mr-1"
+                >
+                  +{{ entry.newer }}
+                </v-chip>
+                <v-btn
+                  icon
+                  size="x-small"
+                  variant="text"
+                  aria-label="Unwatch artist"
+                  @click.stop="artistWatch.unwatch(entry.name)"
+                >
+                  <v-icon size="small">mdi-eye-off</v-icon>
+                </v-btn>
+              </template>
+            </v-list-item>
+          </v-list>
+        </section>
+
         <section v-if="siteMode.supportsSavedPosts" class="mb-6">
           <div class="d-flex flex-wrap align-center ga-2 mb-2">
             <div class="text-subtitle-2 mb-0">Saved</div>
@@ -209,9 +272,12 @@
 
 <script setup lang="ts">
 import {
+  useArtistWatchStore,
   useDiscoveryStore,
   useHistoryStore,
+  useMainStore,
   useNewsStore,
+  usePostsStore,
   useSavedPostsStore,
   useSavedSearchStore,
   useSiteModeStore,
@@ -234,12 +300,67 @@ import { useHead } from "@unhead/vue";
 import { feedSeenKeyFor } from "@/misc/util/feedSeen";
 import { refreshFeedSeenBadges } from "@/misc/util/refreshFeedSeen";
 import { computed, onMounted, ref, watch } from "vue";
-import type { RouteLocationRaw } from "vue-router";
+import { useRoute, type RouteLocationRaw } from "vue-router";
 import { peekNewsCachedArticles } from "@/worker/news/api";
+import { savedPostKeySubtitle } from "@/misc/util/savedCollectionContinue";
+import { listRecentReaderContinues } from "@/misc/util/readerContinue";
+import { authFromAccount } from "@/misc/util/postOrigin";
+import { ensureSiteProfile } from "@/services/siteProfiles";
+import { BlacklistMode } from "@/services/types";
+import { getApiService } from "@/worker/services";
+import { useRouter } from "vue-router";
 
 useHead({ title: "Home" });
 
+const route = useRoute();
+const router = useRouter();
 const siteMode = useSiteModeStore();
+const artistWatch = useArtistWatchStore();
+const artistChecking = ref(false);
+const main = useMainStore();
+const postsStore = usePostsStore();
+
+const promptWatchArtist = () => {
+  const name = window.prompt("e621 artist tag");
+  if (name == null) return;
+  artistWatch.watch(name);
+};
+
+const openArtist = (name: string) => {
+  artistWatch.markSeen(name);
+  siteMode.setMode("e621", { silent: true });
+  void router.push({ name: "Posts", query: { tags: `artist:${name}` } });
+};
+
+const checkArtists = async () => {
+  const list = artistWatch.entries.slice(0, 8);
+  if (!list.length || artistChecking.value) return;
+  artistChecking.value = true;
+  try {
+    const profile = ensureSiteProfile(main.$state, "e621");
+    const service = await getApiService();
+    for (const entry of list) {
+      const { posts } = await service.getPosts({
+        page: 1,
+        limit: 20,
+        tags: [`artist:${entry.name}`, "order:id_desc"],
+        blacklist: profile.blacklist?.tags || [],
+        blacklistMode: profile.blacklist?.mode || BlacklistMode.hide,
+        auth: authFromAccount("e621", profile.account),
+        baseUrl: profile.baseUrl || "https://e621.net/",
+        mode: "e621",
+        sfwOnly: postsStore.sfwOnly,
+        mergeSlot: "side",
+      });
+      artistWatch.applyCheck(
+        entry.name,
+        posts.map((post) => post.id),
+      );
+    }
+  } finally {
+    artistChecking.value = false;
+  }
+};
 const discovery = useDiscoveryStore();
 const savedSearches = useSavedSearchStore();
 const savedPosts = useSavedPostsStore();
@@ -252,6 +373,7 @@ const newsStore = useNewsStore();
 const { open: tipOpen, tryOpen } = useTipOpen(TIP_IDS.homeOverview);
 onMounted(() => {
   tryOpen();
+  readerContinueTick.value += 1;
   void refreshFeedSeenBadges();
 });
 watch(() => siteMode.activeMode, () => {
@@ -283,6 +405,51 @@ const showWatchedSection = computed(
 
 const galleryEntries = computed(() =>
   savedSearches.entries.filter((e) => !e.news),
+);
+
+const readerContinueTick = ref(0);
+
+type HomeContinueRow = {
+  key: string;
+  title: string;
+  subtitle: string;
+  updatedAt: number;
+  to: RouteLocationRaw;
+};
+
+const continueRows = computed((): HomeContinueRow[] => {
+  void readerContinueTick.value;
+  const collectionRows: HomeContinueRow[] = siteMode.supportsSavedPosts
+    ? savedPosts.recentCollectionContinues(5).map((row) => ({
+        key: `collection:${row.collectionId}`,
+        title: row.collectionName,
+        subtitle: savedPostKeySubtitle(row.postKey),
+        updatedAt: row.updatedAt,
+        to: {
+          name: "SavedPosts" as const,
+          query: { collection: row.collectionId, resume: "1" },
+        },
+      }))
+    : [];
+  const readerRows: HomeContinueRow[] = listRecentReaderContinues(5).map(
+    (row) => ({
+      key: row.key,
+      title: row.title,
+      subtitle: row.subtitle,
+      updatedAt: row.updatedAt,
+      to: row.to,
+    }),
+  );
+  return [...collectionRows, ...readerRows]
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, 5);
+});
+
+watch(
+  () => route.name,
+  (name) => {
+    if (name === "Home") readerContinueTick.value += 1;
+  },
 );
 
 const wakeTick = ref(0);

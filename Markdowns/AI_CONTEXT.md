@@ -1,6 +1,6 @@
 # AI_CONTEXT — PawDeck
 
-Onboarding for other AI agents. Prefer this file plus `README.md` / `README-CONTINUED.md`. Tip toast inventory: `TIP_CHECKLIST.md` / `TIP_DIALOGS.md`.
+Onboarding for other AI agents. Prefer this file plus `README.md` / `README-CONTINUED.md`. Prioritized build slate (code anchors + acceptance checks): `Markdowns/NEXT-SLATE.md`. Backlog checkboxes: `Markdowns/FEATURE-IDEAS.md`. Tip toast inventory: `TIP_CHECKLIST.md` / `TIP_DIALOGS.md`.
 
 ## Purpose
 

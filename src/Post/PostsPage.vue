@@ -329,7 +329,7 @@ import { useRouterTagManager } from "@/Post/routerTagManager";
 import TipDialog from "@/misc/TipDialog.vue";
 import { TIP_IDS } from "@/misc/tipIds";
 import { useTipOpen } from "@/misc/useTipOpen";
-import { useAccountStore, useBlacklistStore, useMainStore, usePostsStore, useShortcutService, useSiteModeStore, useSnackbarStore, useTipQueueStore, useUrlStore } from "@/services";
+import { useAccountStore, useBlacklistStore, useDownloadJobsStore, useMainStore, usePostsStore, useShortcutService, useSiteModeStore, useSnackbarStore, useTipQueueStore, useUrlStore } from "@/services";
 import type { ITag } from "@/Tag/ITag";
 import { debounce, isEqual } from "lodash";
 import { computed, onBeforeUnmount, onMounted, provide, ref, toRaw, watch } from "vue";
@@ -406,6 +406,7 @@ const compactToolbarActions = computed(
 );
 const siteMode = useSiteModeStore();
 const snackbar = useSnackbarStore();
+const downloads = useDownloadJobsStore();
 const tipQueue = useTipQueueStore();
 const main = useMainStore();
 const unifiedSidebarChildren = computed(() =>
@@ -721,6 +722,7 @@ const toggleBulkRemux = async () => {
   }
   bulkRemuxing.value = true;
   remuxAbort = new AbortController();
+  downloads.beginRemux("Remuxing unplayable local files…", remuxAbort);
   let lastLabel = "";
   try {
     const result = await remuxUnplayableLocal({
@@ -729,6 +731,7 @@ const toggleBulkRemux = async () => {
       onProgress: (p) => {
         const name = p.path.split("/").pop() || p.path;
         const label = `Remux ${p.index + 1}/${p.total}: ${name}`;
+        downloads.updateRemuxLabel(label);
         if (label !== lastLabel) {
           lastLabel = label;
           snackbar.addMessage(label);
@@ -737,17 +740,21 @@ const toggleBulkRemux = async () => {
     });
     if (!result.done && !result.failed && !result.aborted) {
       snackbar.addMessage("No unplayable videos in this Local filter");
+      downloads.endRemux();
     } else {
       const parts = [`${result.done} remuxed`];
       if (result.failed) parts.push(`${result.failed} failed`);
       if (result.aborted) parts.push("cancelled");
-      snackbar.addMessage(parts.join(", "));
+      const summary = parts.join(", ");
+      snackbar.addMessage(summary);
+      downloads.endRemux(summary);
       if (result.done) reloadLocal();
     }
   } catch (err) {
     snackbar.addMessage(
       err instanceof Error ? err.message : "Bulk remux failed",
     );
+    downloads.endRemux();
   } finally {
     bulkRemuxing.value = false;
     remuxAbort = null;

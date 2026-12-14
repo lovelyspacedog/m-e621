@@ -51,6 +51,7 @@
         <v-toolbar-title>{{ toolbarTitle }}</v-toolbar-title>
       </portal-target>
       <v-spacer />
+      <download-manager-button v-if="!minimalHeader" />
       <v-tooltip v-if="!minimalHeader" text="SFW only (safe rating)" location="bottom">
         <template #activator="{ props: tipProps }">
           <v-btn
@@ -97,6 +98,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import AppLogo from "./App/AppLogo.vue";
 import AppSnackbar from "./App/AppSnackbar.vue";
+import DownloadManagerButton from "./App/DownloadManagerButton.vue";
 import HistoryNavButtons from "./App/HistoryNavButtons.vue";
 import InstallMenu from "./App/InstallMenu.vue";
 import MainContent from "./App/MainContent.vue";

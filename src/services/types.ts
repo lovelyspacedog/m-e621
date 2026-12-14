@@ -77,7 +77,7 @@ export type VideoSites = Record<VideoChildMode, boolean>;
 
 export type UnifiedChildMode = "e621" | "e6ai" | "furbooru" | "inkbunny" | "furaffinity" | "weasyl" | "itaku" | "sofurry";
 
-export type SavedPostOrigin = UnifiedChildMode | "u18chan";
+export type SavedPostOrigin = UnifiedChildMode | VideoChildMode | "u18chan";
 
 export interface SavedPostEntry {
   originMode: SavedPostOrigin;
@@ -88,6 +88,11 @@ export interface SavedPostEntry {
   u18chanIndexBoard?: string;
   u18chanSubject?: string;
   u18chanThumbUrl?: string | null;
+  /** Murrtube / Badpups snapshot for Saved when listings age off. */
+  videoTitle?: string;
+  videoThumbUrl?: string | null;
+  videoPageUrl?: string;
+  videoUploader?: string;
 }
 
 /** Named folder of Saved posts; a post key may appear in more than one. */
@@ -97,6 +102,22 @@ export interface SavedPostCollection {
   order: number;
   /** `postFeedKey` values (`${originMode}:${id}`). */
   postKeys: string[];
+}
+
+/** Last-opened bookmark inside a named Saved collection (Continue reading). */
+export interface SavedCollectionContinue {
+  postKey: string;
+  updatedAt: number;
+}
+
+/** e621-only artist watch (v1). */
+export interface ArtistWatchEntry {
+  /** Tag body without the `artist:` prefix. */
+  name: string;
+  lastSeenPostId: number | null;
+  newestPostId: number | null;
+  newer: number;
+  checkedAt: number | null;
 }
 
 export interface NewsSavedArticle {
@@ -387,7 +408,10 @@ export interface ISettingsServiceState {
     | 56
     | 57
     | 58
-    | 59;
+    | 59
+    | 60
+    | 61
+    | 62;
   activeMode: SiteMode;
   /** Mode before entering Federated; restored when leaving or demoting on landing. */
   previousModeBeforeUnified: SiteMode | null;
@@ -500,6 +524,8 @@ export interface ISettingsServiceState {
   savedPosts: {
     entries: SavedPostEntry[];
     collections: SavedPostCollection[];
+    /** Collection id → last viewed post (`savedEntryFeedKey` / `postFeedKey`). */
+    continueByCollectionId: Record<string, SavedCollectionContinue>;
   };
   /** News (Flayrah + Dogpatch) read-state, saved articles, and feed layout. Not under profiles. */
   news: NewsState;
@@ -514,6 +540,10 @@ export interface ISettingsServiceState {
   /** Local u18chan thread watches with new-reply badges. Not under profiles. */
   watchedU18chan: {
     entries: WatchedU18chanEntry[];
+  };
+  /** Local e621 artist watches (+N vs last seen post id). Not under profiles. */
+  artistWatchlist: {
+    entries: ArtistWatchEntry[];
   };
   /** Recently viewed e621-family artist dashboard tags (MRU). */
   artistDashboard: {

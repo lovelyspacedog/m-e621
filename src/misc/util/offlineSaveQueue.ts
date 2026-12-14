@@ -30,6 +30,23 @@ export const loadOfflineSaveQueue = async (): Promise<QueuedOfflineSave[]> => {
 
 const persistQueue = async (items: QueuedOfflineSave[]) => {
   await localforage.setItem(QUEUE_KEY, items);
+  notifyOfflineQueueChanged();
+};
+
+const queueListeners = new Set<() => void>();
+
+export const onOfflineQueueChanged = (listener: () => void): (() => void) => {
+  queueListeners.add(listener);
+  return () => queueListeners.delete(listener);
+};
+
+const notifyOfflineQueueChanged = () => {
+  for (const listener of queueListeners) listener();
+};
+
+export const removeOfflineSave = async (id: string): Promise<void> => {
+  const items = await loadOfflineSaveQueue();
+  await persistQueue(items.filter((entry) => entry.id !== id));
 };
 
 export const offlineSaveQueueCount = async (): Promise<number> =>

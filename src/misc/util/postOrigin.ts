@@ -51,10 +51,13 @@ export const buildVideoFetchArgs = (
   return { children };
 };
 
-/** Unified itself or any federated child backend (not Local / Tailspace). */
+/** Federated children, Video hub, u18chan — not Local / Tailspace / News alone. */
 export const modeSupportsSavedPosts = (mode: SiteMode): boolean =>
   mode === "u18chan" ||
   mode === "unified" ||
+  mode === "video" ||
+  mode === "murrtube" ||
+  mode === "badpups" ||
   (UNIFIED_CHILD_MODES as readonly string[]).includes(mode);
 
 export const unifiedChildLabel = (mode: SiteMode | UnifiedChildMode): string => {

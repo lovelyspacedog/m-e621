@@ -95,6 +95,9 @@ export const loadPoolResumePost = (
   }
 };
 
+const poolResumeMetaKey = (originMode: string, poolId: number) =>
+  `pools-resume-at:${originMode}:${poolId}`;
+
 export const savePoolResumePost = (
   originMode: string,
   poolId: number,
@@ -105,6 +108,81 @@ export const savePoolResumePost = (
     localStorage.setItem(
       poolResumeStorageKey(originMode, poolId),
       String(postId),
+    );
+    localStorage.setItem(poolResumeMetaKey(originMode, poolId), String(Date.now()));
+  } catch {
+    /* ignore */
+  }
+};
+
+export const tailspaceComicResumeStorageKey = (comicId: number) =>
+  `comics-resume:tailspace:${comicId}`;
+
+export type TailspaceComicResume = {
+  /** 0-based index into `comic.pages`. */
+  pageIndex: number;
+  /** Comic page number (Tailspace `pageNumber` field). */
+  pageNumber?: number;
+  /** Route param (`/tailspace/comic/:name`). */
+  comicSlug?: string;
+  /** Human title for Home continue rows. */
+  comicTitle?: string;
+  updatedAt: number;
+};
+
+export const loadTailspaceComicResume = (
+  comicId: number,
+): TailspaceComicResume | null => {
+  if (!comicId) return null;
+  try {
+    const raw = localStorage.getItem(tailspaceComicResumeStorageKey(comicId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<TailspaceComicResume>;
+    const pageIndex = Number(parsed.pageIndex);
+    const updatedAt = Number(parsed.updatedAt);
+    if (!Number.isFinite(pageIndex) || pageIndex < 0) return null;
+    if (!Number.isFinite(updatedAt)) return null;
+    const pageNumber = Number(parsed.pageNumber);
+    return {
+      pageIndex: Math.floor(pageIndex),
+      pageNumber: Number.isFinite(pageNumber) && pageNumber > 0
+        ? Math.floor(pageNumber)
+        : undefined,
+      comicSlug:
+        typeof parsed.comicSlug === "string"
+          ? parsed.comicSlug
+          : typeof (parsed as { comicName?: string }).comicName === "string"
+            ? (parsed as { comicName?: string }).comicName
+            : undefined,
+      comicTitle:
+        typeof parsed.comicTitle === "string" ? parsed.comicTitle : undefined,
+      updatedAt,
+    };
+  } catch {
+    return null;
+  }
+};
+
+export const saveTailspaceComicResume = (
+  comicId: number,
+  pageIndex: number,
+  meta?: { comicSlug?: string; comicTitle?: string; pageNumber?: number },
+) => {
+  if (!comicId || pageIndex < 0) return;
+  const payload: TailspaceComicResume = {
+    pageIndex: Math.floor(pageIndex),
+    pageNumber:
+      meta?.pageNumber != null && meta.pageNumber > 0
+        ? Math.floor(meta.pageNumber)
+        : undefined,
+    comicSlug: meta?.comicSlug?.trim() || undefined,
+    comicTitle: meta?.comicTitle?.trim() || undefined,
+    updatedAt: Date.now(),
+  };
+  try {
+    localStorage.setItem(
+      tailspaceComicResumeStorageKey(comicId),
+      JSON.stringify(payload),
     );
   } catch {
     /* ignore */

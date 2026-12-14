@@ -465,18 +465,20 @@ import {
   comicCbzArchiveName,
   downloadComicCbz as downloadComicCbzArchive,
 } from "@/misc/util/comicCbzDownload";
-
-const gridStyle = useDedicatedGridStyle([110, 130, 140]);
 import {
   buildChunkButtons,
   GALLERY_CHUNK_SIZE,
   loadComicFullWidthScroll,
   loadComicViewMode,
+  loadTailspaceComicResume,
   saveComicFullWidthScroll,
   saveComicViewMode,
+  saveTailspaceComicResume,
   SCROLL_CHUNK_SIZE,
   type ComicReaderViewMode,
 } from "@/misc/util/comicReader";
+
+const gridStyle = useDedicatedGridStyle([110, 130, 140]);
 
 type ViewMode = ComicReaderViewMode;
 const VIEW_MODE_KEY = "tailspace-comic-view-mode";
@@ -719,7 +721,16 @@ async function loadComic(name: string) {
     } else if (qChunk > 0) {
       chunkPage.value = Math.min(Math.max(1, qChunk), chunkCount.value);
     } else {
-      chunkPage.value = 1;
+      const resume = loadTailspaceComicResume(comic.value.id);
+      if (resume && resume.pageIndex < comic.value.pages.length) {
+        const page = comic.value.pages[resume.pageIndex];
+        chunkPage.value = chunkForPageIndex(resume.pageIndex);
+        if (page?.pageNumber) {
+          openPage(page.pageNumber);
+        }
+      } else {
+        chunkPage.value = 1;
+      }
     }
   } catch (e: unknown) {
     error.value = e instanceof Error ? e.message : "Failed to load comic.";
@@ -787,12 +798,23 @@ const onSendComment = async () => {
   }
 };
 
+const rememberComicPage = () => {
+  if (!comic.value) return;
+  const page = comic.value.pages[pageIndex.value];
+  saveTailspaceComicResume(comic.value.id, pageIndex.value, {
+    comicSlug: comicName.value,
+    comicTitle: comic.value.name,
+    pageNumber: page?.pageNumber,
+  });
+};
+
 function openPage(pageNumber: number) {
   if (!comic.value) return;
   const idx = comic.value.pages.findIndex((p) => p.pageNumber === pageNumber);
   if (idx < 0) return;
   pageIndex.value = idx;
   viewerOpen.value = true;
+  rememberComicPage();
   router.replace({
     query: { ...route.query, page: String(pageNumber) },
   });
@@ -804,6 +826,7 @@ function goPage(idx: number) {
   if (idx < 0 || idx >= comic.value.pages.length) return;
   pageIndex.value = idx;
   const pageNumber = comic.value.pages[idx].pageNumber;
+  rememberComicPage();
   router.replace({
     query: { ...route.query, page: String(pageNumber) },
   });

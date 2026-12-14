@@ -2528,7 +2528,7 @@ export const exportLocalSidecars = async (
   return {
     version: 1,
     folder: browse.label,
-    tags: { ...(extraTagsByFolder[browse.folderKey] || {}) },
+    tags: { ...extraTagsByFolder[browse.folderKey] },
     favorites: [...(favoritedByFolder[browse.folderKey] || new Set())].sort(),
   };
 };

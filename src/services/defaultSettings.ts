@@ -33,7 +33,7 @@ export const historyNavigationShortcuts: Shortcut[] = [
 ];
 
 export const defaultSettings: ISettingsServiceState = {
-  configVersion: 60,
+  configVersion: 62,
   activeMode: "e621",
   previousModeBeforeUnified: null,
   profiles: {
@@ -146,6 +146,7 @@ export const defaultSettings: ISettingsServiceState = {
   savedPosts: {
     entries: [],
     collections: [],
+    continueByCollectionId: {},
   },
   news: {
     readIds: [],
@@ -200,6 +201,9 @@ export const defaultSettings: ISettingsServiceState = {
       openInLocalAfterSave: false,
     },
     localDirectoryNames: [],
+  },
+  artistWatchlist: {
+    entries: [],
   },
   artistDashboard: {
     recentArtists: [],

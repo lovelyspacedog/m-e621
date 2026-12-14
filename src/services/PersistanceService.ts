@@ -264,7 +264,11 @@ class PersistanceService {
         this.main.favorites = clone(d.favorites);
         break;
       case "savedPosts":
-        this.main.savedPosts = { entries: [], collections: [] };
+        this.main.savedPosts = {
+          entries: [],
+          collections: [],
+          continueByCollectionId: {},
+        };
         break;
       case "news":
         this.main.news = {
@@ -622,7 +626,11 @@ class PersistanceService {
     }
     if (newState.configVersion < 28) {
       if (!newState.savedPosts) {
-        newState.savedPosts = { entries: [], collections: [] };
+        newState.savedPosts = {
+        entries: [],
+        collections: [],
+        continueByCollectionId: {},
+      };
       } else if (!Array.isArray(newState.savedPosts.entries)) {
         newState.savedPosts.entries = [];
       }
@@ -936,7 +944,11 @@ class PersistanceService {
     }
     if (newState.configVersion < 52) {
       if (!newState.savedPosts) {
-        newState.savedPosts = { entries: [], collections: [] };
+        newState.savedPosts = {
+        entries: [],
+        collections: [],
+        continueByCollectionId: {},
+      };
       } else if (!Array.isArray(newState.savedPosts.collections)) {
         newState.savedPosts.collections = [];
       }
@@ -989,7 +1001,7 @@ class PersistanceService {
       const sites = {
         murrtube: true,
         badpups: true,
-        ...(newState.profiles.video.videoSites || {}),
+        ...newState.profiles.video.videoSites,
       };
       if (newState.activeMode === "murrtube" || newState.activeMode === "badpups") {
         const child = newState.activeMode;
@@ -1048,6 +1060,31 @@ class PersistanceService {
       }
       newState.configVersion = 60;
     }
+    if (newState.configVersion < 61) {
+      if (!newState.savedPosts) {
+        newState.savedPosts = {
+        entries: [],
+        collections: [],
+        continueByCollectionId: {},
+      };
+      }
+      if (
+        !newState.savedPosts.continueByCollectionId ||
+        typeof newState.savedPosts.continueByCollectionId !== "object"
+      ) {
+        newState.savedPosts.continueByCollectionId = {};
+      }
+      newState.configVersion = 61;
+    }
+    if (newState.configVersion < 62) {
+      if (
+        !newState.artistWatchlist ||
+        !Array.isArray(newState.artistWatchlist.entries)
+      ) {
+        newState.artistWatchlist = { entries: [] };
+      }
+      newState.configVersion = 62;
+    }
     if (
       newState.previousModeBeforeUnified !== null &&
       newState.previousModeBeforeUnified !== undefined &&
@@ -1069,9 +1106,21 @@ class PersistanceService {
       newState.watchedU18chan = { entries: [] };
     }
     if (!newState.savedPosts || !Array.isArray(newState.savedPosts.entries)) {
-      newState.savedPosts = { entries: [], collections: [] };
-    } else if (!Array.isArray(newState.savedPosts.collections)) {
-      newState.savedPosts.collections = [];
+      newState.savedPosts = {
+        entries: [],
+        collections: [],
+        continueByCollectionId: {},
+      };
+    } else {
+      if (!Array.isArray(newState.savedPosts.collections)) {
+        newState.savedPosts.collections = [];
+      }
+      if (
+        !newState.savedPosts.continueByCollectionId ||
+        typeof newState.savedPosts.continueByCollectionId !== "object"
+      ) {
+        newState.savedPosts.continueByCollectionId = {};
+      }
     }
     if (!newState.news) {
       newState.news = {

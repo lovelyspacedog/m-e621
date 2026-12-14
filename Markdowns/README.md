@@ -7,6 +7,8 @@
     ·
     <a href="./README-CONTINUED.md">Documentation</a>
     ·
+    <a href="./NEXT-SLATE.md">Next slate</a>
+    ·
     <a href="https://github.com/lovelyspacedog/m-e621">Repository</a>
     ·
     <a href="https://material-e621.avoonix.com">Upstream</a>

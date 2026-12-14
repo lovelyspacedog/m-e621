@@ -44,6 +44,7 @@ import {
   type VideoFetchArgs,
   unifiedChildLabel,
 } from "@/misc/util/postOrigin";
+import { savedVideoStubFromEntry } from "@/misc/util/savedVideoPosts";
 import {
   bufferedCount,
   initUnifiedMergeState,
@@ -773,6 +774,9 @@ export class ApiService {
     const groups = new Map<UnifiedChildMode, number[]>();
     for (const entry of args.entries) {
       if (entry.originMode === "u18chan") continue;
+      if (entry.originMode === "murrtube" || entry.originMode === "badpups") {
+        continue;
+      }
       const mode = entry.originMode;
       const list = groups.get(mode) || [];
       list.push(entry.id);
@@ -801,9 +805,37 @@ export class ApiService {
       }),
     );
 
+    await Promise.all(
+      args.entries
+        .filter(
+          (e) => e.originMode === "murrtube" || e.originMode === "badpups",
+        )
+        .map(async (entry) => {
+          const key = `${entry.originMode}:${entry.id}`;
+          if (byKey.has(key)) return;
+          const stub = savedVideoStubFromEntry(entry);
+          if (!stub) return;
+          try {
+            const enriched =
+              entry.originMode === "murrtube"
+                ? await this.enrichMurrtubePost(stub, {
+                    blacklist: shared,
+                  })
+                : await this.enrichBadpupsPost(stub, { blacklist: shared });
+            byKey.set(key, enriched);
+          } catch (error: unknown) {
+            warnings.push(
+              `${unifiedChildLabel(entry.originMode)}: ${error instanceof Error ? error.message : String(error)}`,
+            );
+            byKey.set(key, stub);
+          }
+        }),
+    );
+
     const posts: EnhancedPost[] = [];
     const missing: string[] = [];
     for (const entry of args.entries) {
+      if (entry.originMode === "u18chan") continue;
       const post = byKey.get(`${entry.originMode}:${entry.id}`);
       if (post) posts.push(post);
       else missing.push(`${unifiedChildLabel(entry.originMode)} #${entry.id}`);
@@ -2051,7 +2083,7 @@ export class ApiService {
         pageNumber: post.__meta.pageNumber,
         murrtube: {
           ...(prevMt || { id: code, shortCode: code }),
-          ...(nextMt || {}),
+          ...nextMt,
           viewsCount: nextMt?.viewsCount ?? prevMt?.viewsCount,
           title: nextMt?.title || prevMt?.title,
           detailsLoaded: true,

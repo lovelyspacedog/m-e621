@@ -68,7 +68,7 @@ async function fetchUpstream(
       "User-Agent": UA,
       Accept: "text/html,application/xhtml+xml,application/json,*/*",
       Referer: `${U18CHAN_BASE}/`,
-      ...(init?.headers || {}),
+      ...init?.headers,
     },
   });
 }

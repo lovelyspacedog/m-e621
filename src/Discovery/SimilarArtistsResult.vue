@@ -96,10 +96,7 @@ const username = computed(() => route.query.name?.toString() || "");
 
 const suggesterLink = computed(() => ({
   name: "SuggesterResult" as const,
-  query: {
-    ...(username.value ? { name: username.value } : {}),
-    // Bias artist weight; seed via opening Posts for now — Suggester uses fav profile.
-  },
+  query: (username.value ? { name: username.value } : {}),
 }));
 
 const openArtist = (artist: string) => {

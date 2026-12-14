@@ -275,6 +275,7 @@ import { useTipOpen } from "@/misc/useTipOpen";
 import {
   buildUnifiedFetchArgs,
   modeSupportsSavedPosts,
+  postFeedKey,
 } from "@/misc/util/postOrigin";
 import { blockedToolRedirectName } from "@/misc/util/blockedToolRedirect";
 import {
@@ -286,7 +287,7 @@ import {
 import type { SavedPostEntry } from "@/services/types";
 import { getApiService } from "@/worker/services";
 import { onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useHead } from "@unhead/vue";
 import { u18chanMediaUrl } from "@/worker/u18chan/api";
 
@@ -295,6 +296,7 @@ useHead({ title: "Saved posts" });
 const u18Media = (url: string) => u18chanMediaUrl(url);
 
 const router = useRouter();
+const route = useRoute();
 const siteMode = useSiteModeStore();
 const savedPosts = useSavedPostsStore();
 const snackbar = useSnackbarStore();
@@ -305,6 +307,44 @@ const { open: savedPostsTipOpen, tryOpen: trySavedPostsTip } = useTipOpen(
 onMounted(() => trySavedPostsTip());
 
 const activeCollectionId = ref<string | null>(null);
+const resumeAfterLoad = ref(false);
+
+const recordCollectionContinue = (post: { id: number; __meta?: { originMode?: string } } | null) => {
+  if (!post || !activeCollectionId.value) return;
+  savedPosts.setCollectionContinue(
+    activeCollectionId.value,
+    postFeedKey(post),
+  );
+};
+
+const tryOpenCollectionContinue = () => {
+  const collectionId = activeCollectionId.value;
+  if (!collectionId || !resumeAfterLoad.value) return;
+  resumeAfterLoad.value = false;
+  const cont = savedPosts.getCollectionContinue(collectionId);
+  if (!cont) return;
+  const idx = posts.value.findIndex(
+    (p) => postFeedKey(p) === cont.postKey,
+  );
+  if (idx < 0) return;
+  const target = posts.value[idx];
+  openFullscreenPost({
+    postId: target.id,
+    originMode: target.__meta?.originMode,
+  });
+};
+
+const syncRouteCollection = () => {
+  const raw = route.query.collection;
+  const id = typeof raw === "string" ? raw : Array.isArray(raw) ? raw[0] : null;
+  if (!id) return;
+  const exists = savedPosts.collections.some((c) => c.id === id);
+  if (!exists) return;
+  activeCollectionId.value = id;
+  const resume =
+    route.query.resume === "1" || route.query.resume === "true";
+  resumeAfterLoad.value = resume;
+};
 const editOpen = ref(false);
 const editCollectionId = ref<string | null>(null);
 const editSelected = ref(new Set<string>());
@@ -359,6 +399,8 @@ const closeDetails = () => {
 
 const selectCollection = (id: string | null) => {
   activeCollectionId.value = id;
+  resumeAfterLoad.value =
+    id != null && savedPosts.getCollectionContinue(id) != null;
   void reload();
 };
 
@@ -449,6 +491,7 @@ const reload = async () => {
       snackbar.addMessage(warning);
     }
     replacePosts(result.posts);
+    tryOpenCollectionContinue();
   } catch (error: unknown) {
     snackbar.addMessage(error instanceof Error ? error.message : String(error));
     replacePosts([]);
@@ -465,10 +508,27 @@ const ensureSavedPostsMode = () => {
   return true;
 };
 
+watch(fullscreenPost, (post) => {
+  recordCollectionContinue(post);
+});
+
+watch(detailsPost, (post) => {
+  recordCollectionContinue(post);
+});
+
 onMounted(() => {
   if (!ensureSavedPostsMode()) return;
+  syncRouteCollection();
   reload();
 });
+
+watch(
+  () => route.query.collection,
+  () => {
+    syncRouteCollection();
+    void reload();
+  },
+);
 
 watch(
   () => siteMode.activeMode,

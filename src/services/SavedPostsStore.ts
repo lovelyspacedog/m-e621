@@ -2,14 +2,22 @@ import { defineStore } from "pinia";
 import { computed } from "vue";
 import { originModeOf, postFeedKey } from "@/misc/util/postOrigin";
 import {
+  videoSnapshotFromPost,
+  type SavedVideoSnapshot,
+} from "@/misc/util/savedVideoPosts";
+import { isVideoChildMode } from "@/misc/util/videoMode";
+import {
   parseU18chanSavedKey,
   savedEntryFeedKey,
   type U18chanSavedMeta,
 } from "@/misc/util/u18chanSavedPosts";
+import type { EnhancedPost } from "@/worker/ApiService";
 import { useMainStore } from "./state";
 import type {
+  SavedCollectionContinue,
   SavedPostCollection,
   SavedPostEntry,
+  SavedPostOrigin,
   UnifiedChildMode,
 } from "./types";
 import { UNIFIED_CHILD_MODES } from "./types";
@@ -17,12 +25,23 @@ import { UNIFIED_CHILD_MODES } from "./types";
 const isUnifiedChild = (mode: string | undefined): mode is UnifiedChildMode =>
   !!mode && (UNIFIED_CHILD_MODES as string[]).includes(mode);
 
+type GallerySavedOrigin = Exclude<SavedPostOrigin, "u18chan">;
+
+const isGallerySavedOrigin = (
+  mode: string | undefined,
+): mode is GallerySavedOrigin =>
+  !!mode && (isUnifiedChild(mode) || isVideoChildMode(mode));
+
 const makeCollectionId = () =>
   `scol-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 const ensureSavedPosts = (main: ReturnType<typeof useMainStore>) => {
   if (!main.savedPosts) {
-    main.savedPosts = { entries: [], collections: [] };
+    main.savedPosts = {
+      entries: [],
+      collections: [],
+      continueByCollectionId: {},
+    };
   }
   if (!Array.isArray(main.savedPosts.collections)) {
     main.savedPosts.collections = [];
@@ -30,12 +49,31 @@ const ensureSavedPosts = (main: ReturnType<typeof useMainStore>) => {
   if (!Array.isArray(main.savedPosts.entries)) {
     main.savedPosts.entries = [];
   }
+  if (
+    !main.savedPosts.continueByCollectionId ||
+    typeof main.savedPosts.continueByCollectionId !== "object"
+  ) {
+    main.savedPosts.continueByCollectionId = {};
+  }
+};
+
+const pruneContinueForPostKey = (
+  main: ReturnType<typeof useMainStore>,
+  feedKey: string,
+) => {
+  ensureSavedPosts(main);
+  const map = main.savedPosts.continueByCollectionId;
+  for (const [collectionId, cont] of Object.entries(map)) {
+    if (cont?.postKey === feedKey) {
+      delete map[collectionId];
+    }
+  }
 };
 
 const ensureBookmarkFromFeedKey = (
   main: ReturnType<typeof useMainStore>,
   feedKey: string,
-  addUnified: (originMode: UnifiedChildMode, id: number) => void,
+  addGallery: (originMode: GallerySavedOrigin, id: number) => void,
   addU18: (liveBoard: string, topicId: number) => void,
 ) => {
   const u18 = parseU18chanSavedKey(feedKey);
@@ -45,8 +83,8 @@ const ensureBookmarkFromFeedKey = (
   }
   const [originMode, idRaw] = feedKey.split(":");
   const id = Number(idRaw);
-  if (isUnifiedChild(originMode) && Number.isFinite(id)) {
-    addUnified(originMode, id);
+  if (isGallerySavedOrigin(originMode) && Number.isFinite(id)) {
+    addGallery(originMode, id);
   }
 };
 
@@ -67,15 +105,15 @@ export const useSavedPostsStore = defineStore("saved-posts", () => {
 
   const count = computed(() => main.savedPosts?.entries?.length || 0);
 
-  const keyOf = (originMode: UnifiedChildMode, id: number) =>
+  const keyOf = (originMode: GallerySavedOrigin, id: number) =>
     `${originMode}:${id}`;
 
   const resolveOrigin = (post: {
     id: number;
     __meta?: { originMode?: string };
-  }): UnifiedChildMode | null => {
+  }): GallerySavedOrigin | null => {
     const mode = originModeOf(post, main.activeMode);
-    return isUnifiedChild(mode) ? mode : null;
+    return isGallerySavedOrigin(mode) ? mode : null;
   };
 
   const isSaved = (
@@ -86,9 +124,7 @@ export const useSavedPostsStore = defineStore("saved-posts", () => {
     if (!mode) return false;
     const key = keyOf(mode, post.id);
     return (main.savedPosts?.entries || []).some(
-      (e) =>
-        e.originMode !== "u18chan" &&
-        keyOf(e.originMode as UnifiedChildMode, e.id) === key,
+      (e) => savedEntryFeedKey(e) === key,
     );
   };
 
@@ -109,22 +145,21 @@ export const useSavedPostsStore = defineStore("saved-posts", () => {
     }
   };
 
-  const add = (originMode: UnifiedChildMode, id: number) => {
+  const add = (
+    originMode: GallerySavedOrigin,
+    id: number,
+    extra?: SavedVideoSnapshot,
+  ) => {
     ensureSavedPosts(main);
     const key = keyOf(originMode, id);
-    if (
-      main.savedPosts.entries.some(
-        (e) =>
-          e.originMode !== "u18chan" &&
-          keyOf(e.originMode as UnifiedChildMode, e.id) === key,
-      )
-    ) {
+    if (main.savedPosts.entries.some((e) => savedEntryFeedKey(e) === key)) {
       return;
     }
     const entry: SavedPostEntry = {
       originMode,
       id,
       savedAt: Date.now(),
+      ...extra,
     };
     main.savedPosts.entries.push(entry);
   };
@@ -148,15 +183,14 @@ export const useSavedPostsStore = defineStore("saved-posts", () => {
     main.savedPosts.entries.push(entry);
   };
 
-  const remove = (originMode: UnifiedChildMode, id: number) => {
+  const remove = (originMode: GallerySavedOrigin, id: number) => {
     if (!main.savedPosts?.entries) return;
     const key = keyOf(originMode, id);
     main.savedPosts.entries = main.savedPosts.entries.filter(
-      (e) =>
-        e.originMode === "u18chan" ||
-        keyOf(e.originMode as UnifiedChildMode, e.id) !== key,
+      (e) => savedEntryFeedKey(e) !== key,
     );
     stripKeyFromCollections(key);
+    pruneContinueForPostKey(main, key);
   };
 
   const removeU18chan = (liveBoard: string, topicId: number) => {
@@ -171,6 +205,7 @@ export const useSavedPostsStore = defineStore("saved-posts", () => {
       (e) => savedEntryFeedKey(e) !== key,
     );
     stripKeyFromCollections(key);
+    pruneContinueForPostKey(main, key);
   };
 
   const toggle = (post: {
@@ -186,7 +221,8 @@ export const useSavedPostsStore = defineStore("saved-posts", () => {
       remove(mode, post.id);
       return false;
     }
-    add(mode, post.id);
+    const snap = videoSnapshotFromPost(post as EnhancedPost);
+    add(mode, post.id, snap);
     return true;
   };
 
@@ -246,6 +282,59 @@ export const useSavedPostsStore = defineStore("saved-posts", () => {
     main.savedPosts.collections = main.savedPosts.collections.filter(
       (c) => c.id !== id,
     );
+    delete main.savedPosts.continueByCollectionId[id];
+  };
+
+  const setCollectionContinue = (collectionId: string, postKey: string) => {
+    if (!postKey.trim()) return;
+    ensureSavedPosts(main);
+    const col = main.savedPosts.collections.find((c) => c.id === collectionId);
+    if (!col?.postKeys.includes(postKey)) return;
+    const next: SavedCollectionContinue = {
+      postKey,
+      updatedAt: Date.now(),
+    };
+    main.savedPosts.continueByCollectionId[collectionId] = next;
+  };
+
+  const getCollectionContinue = (
+    collectionId: string,
+  ): SavedCollectionContinue | null => {
+    ensureSavedPosts(main);
+    const col = main.savedPosts.collections.find((c) => c.id === collectionId);
+    const cont = main.savedPosts.continueByCollectionId[collectionId];
+    if (!col || !cont?.postKey) return null;
+    if (!col.postKeys.includes(cont.postKey)) {
+      delete main.savedPosts.continueByCollectionId[collectionId];
+      return null;
+    }
+    return cont;
+  };
+
+  type RecentCollectionContinue = {
+    collectionId: string;
+    collectionName: string;
+    postKey: string;
+    updatedAt: number;
+  };
+
+  const recentCollectionContinues = (
+    limit = 3,
+  ): RecentCollectionContinue[] => {
+    ensureSavedPosts(main);
+    const rows: RecentCollectionContinue[] = [];
+    for (const col of main.savedPosts.collections) {
+      const cont = getCollectionContinue(col.id);
+      if (!cont) continue;
+      rows.push({
+        collectionId: col.id,
+        collectionName: col.name,
+        postKey: cont.postKey,
+        updatedAt: cont.updatedAt,
+      });
+    }
+    rows.sort((a, b) => b.updatedAt - a.updatedAt);
+    return rows.slice(0, Math.max(0, limit));
   };
 
   const isInCollection = (collectionId: string, feedKey: string) => {
@@ -323,5 +412,8 @@ export const useSavedPostsStore = defineStore("saved-posts", () => {
     u18chanEntriesForCollection,
     keyOf,
     savedEntryFeedKey,
+    setCollectionContinue,
+    getCollectionContinue,
+    recentCollectionContinues,
   };
 });

@@ -37,4 +37,41 @@ describe("SavedPostsStore collections", () => {
     expect(saved.count).toBe(2);
     expect(saved.isInCollection(col.id, "itaku:3")).toBe(true);
   });
+
+  it("bookmarks murrtube and badpups video posts", () => {
+    const saved = useSavedPostsStore();
+    const mt = {
+      id: 42,
+      __meta: { originMode: "murrtube", murrtube: { id: "x", shortCode: "ab12" } },
+      preview: { url: "https://example.com/thumb.jpg" },
+      uploader_name: "artist",
+      tags: { meta: ["title:Clip title"] },
+    } as const;
+    expect(saved.toggle(mt as never)).toBe(true);
+    expect(saved.isSaved(mt as never)).toBe(true);
+    const entry = saved.entries.find((e) => e.originMode === "murrtube");
+    expect(entry?.videoTitle).toBeTruthy();
+    const col = saved.createCollection("Clips")!;
+    saved.setInCollection(col.id, "murrtube:42", true);
+    expect(saved.entriesForCollection(col.id)).toHaveLength(1);
+  });
+
+  it("tracks and resumes collection continue reading", () => {
+    const saved = useSavedPostsStore();
+    saved.add("e621", 10);
+    saved.add("e621", 11);
+    const col = saved.createCollection("Queue")!;
+    saved.setInCollection(col.id, "e621:10", true);
+    saved.setInCollection(col.id, "e621:11", true);
+    saved.setCollectionContinue(col.id, "e621:10");
+    expect(saved.getCollectionContinue(col.id)?.postKey).toBe("e621:10");
+    saved.setCollectionContinue(col.id, "e621:11");
+    expect(saved.recentCollectionContinues(1)[0]?.postKey).toBe("e621:11");
+    saved.remove("e621", 11);
+    expect(saved.getCollectionContinue(col.id)).toBeNull();
+    saved.setCollectionContinue(col.id, "e621:10");
+    expect(saved.getCollectionContinue(col.id)?.postKey).toBe("e621:10");
+    saved.deleteCollection(col.id);
+    expect(saved.getCollectionContinue(col.id)).toBeNull();
+  });
 });
