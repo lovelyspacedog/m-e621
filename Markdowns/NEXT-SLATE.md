@@ -248,7 +248,7 @@ Home watch list + **Check** runs `artist:` search page 1 on e621; `lastSeenPostI
 ### Acceptance checks
 
 - [x] Watch from Home; Check seeds cursor and later runs show +N (e621).
-- [x] Row opens e621 search for `artist:{name}`.
+- [x] Row opens e621 search for `{name}` (+ `order:id_desc`).
 - [ ] Same artist on FA + e621 shares one watch row with two origin chips.
 - [ ] Federated mode does not double-count the same physical post.
 - [x] Blacklist + sfwOnly passed into `getPosts` during Check (code path).
