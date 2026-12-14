@@ -88,41 +88,28 @@ export const useMigrator = () => {
         }
     }
 
-    function setupMigrationDataListener(allowedOrigin: string): void {
-        const timer = window.setInterval(() => {
-            if (!window.opener || window.opener.closed) {
-                window.clearInterval(timer);
-                return;
-            }
-            const state = persistanceService.getState();
-            if (hasMigratableState(state)) {
-                const response: MigrationMessage = {
-                    type: "migrationDataResponse",
-                    migrationData: state
-                };
+    function setupMigrationDataListener(allowedOrigin: string): () => void {
+        if (!allowedOrigin) return () => undefined;
 
-                window.opener.postMessage(response, {
-                    targetOrigin: allowedOrigin
-                });
-            }
-        }, 1000);
-        window.addEventListener("message", (event: MessageEvent<MigrationMessage>) => {
+        const onMessage = (event: MessageEvent<MigrationMessage>) => {
             if (event.origin !== allowedOrigin) return;
+            if (event.data?.type !== "requestMigrationData") return;
 
-            if (event.data?.type === "requestMigrationData") {
-                const state = persistanceService.getState();
-                if (hasMigratableState(state)) {
-                    const response: MigrationMessage = {
-                        type: "migrationDataResponse",
-                        migrationData: state
-                    };
+            const state = persistanceService.getState();
+            if (!hasMigratableState(state)) return;
 
-                    event.source?.postMessage(response, {
-                        targetOrigin: allowedOrigin
-                    });
-                }
-            }
-        });
+            const response: MigrationMessage = {
+                type: "migrationDataResponse",
+                migrationData: state,
+            };
+
+            event.source?.postMessage(response, {
+                targetOrigin: allowedOrigin,
+            });
+        };
+
+        window.addEventListener("message", onMessage);
+        return () => window.removeEventListener("message", onMessage);
     }
 
     return {

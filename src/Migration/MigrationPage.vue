@@ -30,7 +30,7 @@ import Footer from '@/Landing/Footer.vue';
 import { APP_NAME } from '@/misc/util/brand';
 import { usePersistanceService } from '@/services';
 import { downloadjs } from '@/Settings/download';
-import { onMounted } from 'vue';
+import { onMounted, onUnmounted } from 'vue';
 import { useSyncedTheme } from '@/misc/util/syncTheme';
 import { useMigrator } from '@/misc/util/migration';
 
@@ -47,8 +47,16 @@ const download = async () => {
 };
 
 const migrator = useMigrator();
+let stopMigrationListener: (() => void) | undefined;
 
 onMounted(() => {
-  migrator.setupMigrationDataListener(domain)
+  if (domain) {
+    stopMigrationListener = migrator.setupMigrationDataListener(domain);
+  }
+});
+
+onUnmounted(() => {
+  stopMigrationListener?.();
+  stopMigrationListener = undefined;
 });
 </script>

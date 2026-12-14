@@ -21,6 +21,9 @@ export const changelogSections: ChangelogSection[] = [
       "Removed defunct e6ai mode; added blep.art and floofgens.net as full e621-family site modes (browse, pools, Federated, accounts)",
       "Saved settings migrate e6ai profiles and e6ai:* bookmarks to Floofgens; Federated defaults include e621, blep, and Floofgens",
       "Media and favorites proxies allow blep and Floofgens CDN hosts",
+      "Domain migration answers settings export on request only (no second-by-second broadcast to the new host)",
+      "Profile sync keeps blep and Floofgens base URLs when legacy misc.e621 still points at e621.net",
+      "Federated duplicate detection no longer treats e926.net sources as Floofgens posts",
     ],
   },
   {

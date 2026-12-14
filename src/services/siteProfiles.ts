@@ -59,10 +59,28 @@ export const createEmptySiteProfile = (mode: SiteMode): SiteProfile => ({
   ...(mode === "video" ? { videoSites: defaultVideoSites() } : {}),
 });
 
+/** Base URL when copying live mirrors into profiles[activeMode]. */
+export const activeMirrorBaseUrl = (state: ISettingsServiceState): string => {
+  const mode = state.activeMode || "e621";
+  const existing = state.profiles?.[mode];
+  const fallback = SITE_MODE_URLS[mode] ?? SITE_MODE_URLS.e621;
+  if (mode === "unified") {
+    return (
+      state.profiles?.e621?.baseUrl ||
+      state.misc?.urls?.e621 ||
+      SITE_MODE_URLS.e621
+    );
+  }
+  if (mode === "e621") {
+    return state.misc?.urls?.e621 || existing?.baseUrl || SITE_MODE_URLS.e621;
+  }
+  return existing?.baseUrl || state.misc?.urls?.e621 || fallback;
+};
+
 export const profileFromMirrors = (state: ISettingsServiceState): SiteProfile => {
   const existing = state.profiles?.[state.activeMode];
   return {
-    baseUrl: state.misc?.urls?.e621 || SITE_MODE_URLS[state.activeMode || "e621"],
+    baseUrl: activeMirrorBaseUrl(state),
     account: cloneRaw(state.account, emptyAccount()),
     favorites: cloneRaw(state.favorites, emptyFavorites()),
     blacklist: cloneRaw(state.blacklist, {
@@ -172,10 +190,17 @@ export const setLiveAccount = (
 };
 
 export const liveBaseUrl = (state: ISettingsServiceState, mode: SiteMode) => {
+  const profile = ensureSiteProfile(state, mode);
   if (state.activeMode === mode) {
-    return state.misc?.urls?.e621 || ensureSiteProfile(state, mode).baseUrl || SITE_MODE_URLS[mode];
+    if (mode === "unified") {
+      return state.profiles?.e621?.baseUrl || SITE_MODE_URLS.e621;
+    }
+    if (mode === "e621") {
+      return state.misc?.urls?.e621 || profile.baseUrl || SITE_MODE_URLS.e621;
+    }
+    return profile.baseUrl || state.misc?.urls?.e621 || SITE_MODE_URLS[mode];
   }
-  return ensureSiteProfile(state, mode).baseUrl || SITE_MODE_URLS[mode];
+  return profile.baseUrl || SITE_MODE_URLS[mode];
 };
 
 export const setLiveBaseUrl = (

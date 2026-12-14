@@ -38,8 +38,6 @@ const HOST_TO_MODE: Record<string, UnifiedChildMode> = {
   "www.floofgens.net": "floofgens",
   "e6ai.net": "floofgens",
   "www.e6ai.net": "floofgens",
-  "e926.net": "floofgens",
-  "www.e926.net": "floofgens",
   "furbooru.org": "furbooru",
   "www.furbooru.org": "furbooru",
   "inkbunny.net": "inkbunny",

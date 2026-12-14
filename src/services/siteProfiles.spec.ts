@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import clone from "clone";
 import { defaultSettings } from "./defaultSettings";
 import {
+  activeMirrorBaseUrl,
   applyActiveProfileToMirrors,
   createEmptySiteProfile,
   profileHasAuthMaterial,
   syncActiveProfileFromLive,
+  syncMirrorsToActiveProfile,
 } from "./siteProfiles";
+import { SITE_MODE_URLS } from "./types";
 import type { ISettingsServiceState } from "./types";
 
 const fresh = (): ISettingsServiceState => {
@@ -41,6 +44,19 @@ describe("syncActiveProfileFromLive / applyActiveProfileToMirrors", () => {
     syncActiveProfileFromLive(state);
     expect(state.profiles.furbooru.blacklist.tags).toEqual([["pony"]]);
     expect(state.profiles.e621.blacklist.tags).toEqual([["fox"]]);
+  });
+});
+
+describe("activeMirrorBaseUrl", () => {
+  it("keeps blep profile URL when misc.urls.e621 is still e621.net", () => {
+    const state = fresh();
+    state.activeMode = "blep";
+    state.profiles.blep = createEmptySiteProfile("blep");
+    state.profiles.blep.baseUrl = SITE_MODE_URLS.blep;
+    state.misc.urls.e621 = SITE_MODE_URLS.e621;
+    expect(activeMirrorBaseUrl(state)).toBe(SITE_MODE_URLS.blep);
+    syncMirrorsToActiveProfile(state);
+    expect(state.profiles.blep.baseUrl).toBe(SITE_MODE_URLS.blep);
   });
 });
 
