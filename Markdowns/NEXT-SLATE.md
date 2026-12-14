@@ -118,7 +118,8 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 - [x] `modeSupportsSavedPosts("video")` + bookmark on video cards
 - [x] `getPostsByIds` enrich (fallback to snapshot stub)
 - [x] Unit test: murrtube toggle + collection membership
-- [ ] Manual: reopen saved clip with playback
+- [x] Unit: saved video stub/snapshot for reopen (`savedVideoPosts.spec.ts`)
+- [ ] Manual: reopen saved clip with playback in browser
 - [ ] Manual: host sync includes video saved rows
 
 ### Progress: #1 Continue reading {#progress-1-continue-reading}
@@ -130,8 +131,8 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 - [x] Tailspace comic resume (`comics-resume:tailspace:*`) + open on load
 - [x] Pool continue timestamps (`pools-resume-at:*`) on Home
 - [x] Unit tests (`SavedPostsStore`, `readerContinue.spec.ts`)
-- [ ] Manual: backup → restore preserves collection continue
-- [ ] Manual: pool `?post=` still wins over resume (no regression)
+- [x] Unit: backup JSON + sanitized export preserve `continueByCollectionId` (2026-12-14)
+- [x] Unit: pool `?post=` vs resume (`resolvePoolFocusPostId`, 2026-12-14)
 - [ ] Optional Playwright e2e (Saved → Home → resume)
 - [ ] Migrate pool resume fully into `main` state (optional; still localStorage)
 

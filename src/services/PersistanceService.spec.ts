@@ -47,6 +47,32 @@ describe("stripSettingsCredentials", () => {
     expect(state.profiles.e621.account.apiKey).toBeNull();
     expect(state.profiles.e621.account.username).toBe("e621user");
   });
+
+  it("keeps savedPosts.continueByCollectionId when sanitizing", () => {
+    const state = clone(defaultSettings);
+    state.savedPosts.continueByCollectionId = {
+      c_abc: { postKey: "e621:42", updatedAt: 1_700_000_000_000 },
+    };
+    state.savedPosts.collections = [
+      {
+        id: "c_abc",
+        name: "Queue",
+        postKeys: ["e621:42"],
+        order: 0,
+      },
+    ];
+    stripSettingsCredentials(state);
+    expect(state.savedPosts.continueByCollectionId.c_abc).toEqual({
+      postKey: "e621:42",
+      updatedAt: 1_700_000_000_000,
+    });
+    const roundTrip = JSON.parse(
+      JSON.stringify(toPlain(state)),
+    ) as typeof state;
+    expect(roundTrip.savedPosts.continueByCollectionId).toEqual(
+      state.savedPosts.continueByCollectionId,
+    );
+  });
 });
 
 describe("summarizeSettingsImport", () => {

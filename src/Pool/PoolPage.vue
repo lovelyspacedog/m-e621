@@ -101,6 +101,7 @@ import {
   isComicTypingTarget,
   loadPoolResumePost,
   parsePositiveIntQuery,
+  resolvePoolFocusPostId,
   savePoolResumePost,
   SCROLL_CHUNK_SIZE,
 } from "@/misc/util/comicReader";
@@ -584,17 +585,13 @@ const fetchChunk = async () => {
   }
 };
 
-const resolveFocusPostId = (ids: number[]): { postId: number; fromQuery: boolean } => {
-  const fromQuery = queryPostId.value;
-  if (fromQuery && ids.includes(fromQuery)) return { postId: fromQuery, fromQuery: true };
-  // Resume when the URL does not pin a post (?chunk= alone should not block resume).
-  if (route.query.post != null) {
-    return { postId: 0, fromQuery: false };
-  }
-  const resumed = loadPoolResumePost(resumeOrigin.value, poolId.value);
-  if (resumed && ids.includes(resumed)) return { postId: resumed, fromQuery: false };
-  return { postId: 0, fromQuery: false };
-};
+const resolveFocusPostId = (ids: number[]): { postId: number; fromQuery: boolean } =>
+  resolvePoolFocusPostId({
+    postIds: ids,
+    queryPostId: queryPostId.value,
+    hasPostQueryParam: route.query.post != null,
+    resumePostId: loadPoolResumePost(resumeOrigin.value, poolId.value),
+  });
 
 const applyFocus = async (
   postId: number,

@@ -27,6 +27,7 @@ export const changelogSections: ChangelogSection[] = [
       "Home Artist watch keeps separate +N cursors per e621-family host (e621, blep, Floofgens); Check and open follow your active site",
       "Artist tag menus on posts and feed cards can Watch or Unwatch for the Home Artist watch list (Federated e621-family posts included)",
       "App bar Downloads shows pool and u18chan CBZ jobs with progress and Cancel while zipping",
+      "Regression tests for collection continue in settings backup JSON and pool ?post= vs resume focus",
     ],
   },
   {

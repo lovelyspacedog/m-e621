@@ -83,6 +83,31 @@ export const parsePositiveIntQuery = (raw: unknown): number => {
 export const poolResumeStorageKey = (originMode: string, poolId: number) =>
   `pools-resume:${originMode}:${poolId}`;
 
+export type PoolFocusResolution = {
+  postId: number;
+  fromQuery: boolean;
+};
+
+/** ?post= deep links win over resume; stale/invalid ?post= blocks resume. */
+export const resolvePoolFocusPostId = (args: {
+  postIds: number[];
+  queryPostId: number;
+  hasPostQueryParam: boolean;
+  resumePostId: number;
+}): PoolFocusResolution => {
+  const { postIds, queryPostId, hasPostQueryParam, resumePostId } = args;
+  if (queryPostId && postIds.includes(queryPostId)) {
+    return { postId: queryPostId, fromQuery: true };
+  }
+  if (hasPostQueryParam) {
+    return { postId: 0, fromQuery: false };
+  }
+  if (resumePostId && postIds.includes(resumePostId)) {
+    return { postId: resumePostId, fromQuery: false };
+  }
+  return { postId: 0, fromQuery: false };
+};
+
 export const loadPoolResumePost = (
   originMode: string,
   poolId: number,

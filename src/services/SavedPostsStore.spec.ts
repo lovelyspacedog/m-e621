@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
+import { toPlain } from "./PersistanceService";
 import { useSavedPostsStore } from "./SavedPostsStore";
 import { useMainStore } from "./state";
 
@@ -73,5 +74,20 @@ describe("SavedPostsStore collections", () => {
     expect(saved.getCollectionContinue(col.id)?.postKey).toBe("e621:10");
     saved.deleteCollection(col.id);
     expect(saved.getCollectionContinue(col.id)).toBeNull();
+  });
+
+  it("collection continue survives JSON backup round-trip", () => {
+    const saved = useSavedPostsStore();
+    const main = useMainStore();
+    saved.add("e621", 88);
+    const col = saved.createCollection("Backup test")!;
+    saved.setInCollection(col.id, "e621:88", true);
+    saved.setCollectionContinue(col.id, "e621:88");
+    const blob = JSON.parse(JSON.stringify(toPlain(main.$state)));
+    setActivePinia(createPinia());
+    const restored = useMainStore();
+    Object.assign(restored.$state, blob);
+    const saved2 = useSavedPostsStore();
+    expect(saved2.getCollectionContinue(col.id)?.postKey).toBe("e621:88");
   });
 });

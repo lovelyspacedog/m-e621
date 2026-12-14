@@ -4,6 +4,7 @@ import {
   chunkForIndex,
   GALLERY_CHUNK_SIZE,
   parsePositiveIntQuery,
+  resolvePoolFocusPostId,
   SCROLL_CHUNK_SIZE,
   comicChunkKeyDelta,
   isComicTypingTarget,
@@ -29,6 +30,54 @@ describe("chunkForIndex", () => {
     expect(chunkForIndex(0, 10)).toBe(1);
     expect(chunkForIndex(9, 10)).toBe(1);
     expect(chunkForIndex(10, 10)).toBe(2);
+  });
+});
+
+describe("resolvePoolFocusPostId", () => {
+  const ids = [100, 200, 300];
+
+  it("prefers a valid ?post= over resume", () => {
+    expect(
+      resolvePoolFocusPostId({
+        postIds: ids,
+        queryPostId: 200,
+        hasPostQueryParam: true,
+        resumePostId: 300,
+      }),
+    ).toEqual({ postId: 200, fromQuery: true });
+  });
+
+  it("uses resume when ?post= is absent", () => {
+    expect(
+      resolvePoolFocusPostId({
+        postIds: ids,
+        queryPostId: 0,
+        hasPostQueryParam: false,
+        resumePostId: 300,
+      }),
+    ).toEqual({ postId: 300, fromQuery: false });
+  });
+
+  it("does not resume when ?post= is present but invalid", () => {
+    expect(
+      resolvePoolFocusPostId({
+        postIds: ids,
+        queryPostId: 999,
+        hasPostQueryParam: true,
+        resumePostId: 300,
+      }),
+    ).toEqual({ postId: 0, fromQuery: false });
+  });
+
+  it("allows resume with ?chunk= only (no post param)", () => {
+    expect(
+      resolvePoolFocusPostId({
+        postIds: ids,
+        queryPostId: 0,
+        hasPostQueryParam: false,
+        resumePostId: 100,
+      }),
+    ).toEqual({ postId: 100, fromQuery: false });
   });
 });
 
