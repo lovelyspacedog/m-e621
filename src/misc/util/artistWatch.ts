@@ -39,13 +39,29 @@ export const artistWatchOriginForPost = (
   return asArtistWatchE621Mode(activeMode);
 };
 
+const coercePostId = (raw: unknown): number | null => {
+  if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Normalize id list from worker / Comlink (numbers or numeric strings). */
+export const artistWatchPostIds = (
+  posts: readonly { id?: unknown }[],
+): number[] =>
+  posts
+    .map((p) => coercePostId(p?.id))
+    .filter((id): id is number => id != null && id > 0);
+
 /** e621-family artist watch: first check seeds the cursor; later checks count higher ids. */
 export const artistWatchDelta = (
   postIds: number[],
   lastSeenPostId: number | null,
 ): { newer: number; newest: number; seeded: boolean } => {
-  const ids = postIds.filter((id) => Number.isFinite(id) && id > 0);
-  const newest = ids.length ? Math.max(...ids) : lastSeenPostId || 0;
+  const ids = postIds
+    .map((id) => coercePostId(id))
+    .filter((id): id is number => id != null && id > 0);
+  const newest = ids.length ? Math.max(...ids) : lastSeenPostId ?? 0;
   if (lastSeenPostId == null || lastSeenPostId <= 0) {
     return { newer: 0, newest, seeded: true };
   }

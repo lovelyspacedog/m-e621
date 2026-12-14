@@ -4264,11 +4264,15 @@ class SpaHandler(SimpleHTTPRequestHandler):
             if not self._murrtube_media_allowed(target):
                 self._json(400, {"ok": False, "message": "host not allowed"})
                 return
+            if ".m3u8" not in target.split("?", 1)[0]:
+                # Segments / init: stream with Range (same as /api/download).
+                self._proxy_media(target)
+                return
             try:
                 body, status, ct, _ = self._murrtube_http(
                     target, headers={"Referer": f"{MURRTUBE_ORIGIN}/"}
                 )
-                if ".m3u8" in target.split("?", 1)[0] or "mpegurl" in (ct or "").lower():
+                if "mpegurl" in (ct or "").lower():
                     body = self._murrtube_rewrite_m3u8(
                         body.decode("utf-8", "ignore"),
                         target,

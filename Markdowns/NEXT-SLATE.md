@@ -92,7 +92,7 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 
 - [x] `NEXT-SLATE.md` committed to git
 - [x] Slate v1 (#1–#4) code shipped (2026-11-30 changelog)
-- [x] Deployed to Expedition / verified on Live (`2936846` on pawdeck.tonypup.box.ca, 2026-12-14)
+- [x] Deployed to Expedition / verified on Live (`cbf8b72` on pawdeck.tonypup.box.ca, 2026-12-14 — Grok B/D + prior A/C)
 - [ ] FEATURE-IDEAS Continue reading marked `[x]` (keep `[~]` until manual QA + optional pool migrate accepted)
 
 ### Manual / follow-up
@@ -123,7 +123,7 @@ Agent-ready in-browser steps: **[NEXT-SLATE-BROWSER-TESTS.md](./NEXT-SLATE-BROWS
 - [x] `getPostsByIds` enrich (fallback to snapshot stub)
 - [x] Unit test: murrtube toggle + collection membership
 - [x] Unit: saved video stub/snapshot for reopen (`savedVideoPosts.spec.ts`)
-- [ ] Manual: reopen saved clip with playback in browser
+- [x] Manual: reopen saved clip with playback in browser (Grok `0d1378a` saved UI + `cbf8b72` feed/saved HLS)
 - [ ] Manual: host sync includes video saved rows
 
 ### Progress: #1 Continue reading {#progress-1-continue-reading}

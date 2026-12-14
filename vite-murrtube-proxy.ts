@@ -29,12 +29,21 @@ function sendBuffer(
   status: number,
   body: Buffer,
   contentType: string,
+  extraHeaders?: IncomingMessage["headers"],
 ): void {
   res.statusCode = status;
   res.setHeader("Content-Type", contentType);
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
   res.setHeader("Cache-Control", "private, max-age=3600");
+  if (extraHeaders) {
+    const cr = extraHeaders["content-range"];
+    const cl = extraHeaders["content-length"];
+    const ar = extraHeaders["accept-ranges"];
+    if (cr) res.setHeader("Content-Range", cr);
+    if (cl) res.setHeader("Content-Length", cl);
+    if (ar) res.setHeader("Accept-Ranges", ar);
+  }
   res.end(body);
 }
 
@@ -211,8 +220,12 @@ export function murrtubeProxy(): Plugin {
               sendJson(res, 400, { ok: false, message: "host not allowed" });
               return;
             }
+            const range = req.headers.range;
             const upstream = await httpsRequest(target, {
-              headers: { Referer: ORIGIN + "/" },
+              headers: {
+                Referer: ORIGIN + "/",
+                ...(range ? { Range: range } : {}),
+              },
             });
             const ct =
               (upstream.headers["content-type"] as string) ||
@@ -233,7 +246,7 @@ export function murrtubeProxy(): Plugin {
               );
               return;
             }
-            sendBuffer(res, upstream.status, upstream.body, ct);
+            sendBuffer(res, upstream.status, upstream.body, ct, upstream.headers);
             return;
           }
           sendJson(res, 404, { ok: false, message: "not found" });

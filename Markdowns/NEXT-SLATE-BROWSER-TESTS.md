@@ -167,7 +167,7 @@ Date: …
 | `/#/home` (e621 mode OK) | Row `zackary911` visible. |
 | Click **Check** | Snackbar: `Artist check (e621): … updated.` |
 | Network filter `posts` / e621 | At least one Booru API request while Check runs. |
-| DevTools → Application → Local Storage state or exported backup | `artistWatchlist.entries[].byMode.e621.checkedAt` is a **number** (timestamp), not null. |
+| DevTools → Application → Local Storage state or exported backup | `artistWatchlist.entries[].byMode.e621.checkedAt` is a **number**; **`lastSeenPostId` / `newestPostId` live under `byMode.e621` only** (root-level fields are legacy / stripped). After seeding, `lastSeenPostId` should equal the newest id from the page. |
 
 **Note:** `+N` chip may stay **0** on first check (seeding cursor is expected). Do not fail on `newer: 0` alone.
 
@@ -197,3 +197,12 @@ B Artist Check: pass / fail — …
 C SFW reload: pass / fail — …
 D Feed HLS: pass / fail / n/a — segment URL if fail
 ```
+
+---
+
+## Grok verified (2026-12-14)
+
+| Build | A Saved | B Artist | C SFW | D HLS |
+| --- | --- | --- | --- | --- |
+| `0d1378a` | pass (Refresh + enrich; playback blocked by D) | fail (Comlink proxies) | pass | fail (`EXT-X-MAP` bare `.m4s`) |
+| `cbf8b72` | (not re-run; A still valid on `0d1378a`) | **pass** — snackbar + `posts.json` 200; `byMode.e621.checkedAt` set | (not re-run; pass on `0d1378a`) | **pass** — init + segments 200; post plays |

@@ -33,6 +33,7 @@ export const changelogSections: ChangelogSection[] = [
       "Home Artist watch Check reports errors in a snackbar and stores cursors under byMode for the active e621-family host",
       "Hard reload no longer turns SFW only on from URL safe tags alone; adding rating:safe while browsing still trips SFW",
       "Murrtube HLS init segments (#EXT-X-MAP URI) proxy correctly; Home Artist watch Check uses worker-safe plain args",
+      "Artist watch Check seeds post ids into byMode cursors; Murrtube media proxy forwards HTTP Range for faster HLS start",
     ],
   },
   {

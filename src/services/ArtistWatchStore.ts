@@ -84,8 +84,9 @@ export const useArtistWatchStore = defineStore("artist-watch", () => {
     if (!entry) return;
     const state = cursorFor(entry, mode);
     const delta = artistWatchDelta(postIds, state.lastSeenPostId);
-    if (delta.seeded) state.lastSeenPostId = delta.newest || null;
-    state.newestPostId = delta.newest || null;
+    const newestId = delta.newest > 0 ? delta.newest : null;
+    if (delta.seeded && newestId != null) state.lastSeenPostId = newestId;
+    if (newestId != null) state.newestPostId = newestId;
     state.newer = delta.newer;
     state.checkedAt = Date.now();
   };

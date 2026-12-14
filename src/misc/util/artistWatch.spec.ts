@@ -4,6 +4,7 @@ import {
   artistWatchE621Mode,
   artistWatchMenuVisible,
   artistWatchOriginForPost,
+  artistWatchPostIds,
   normalizeArtistWatchName,
 } from "./artistWatch";
 
@@ -23,6 +24,13 @@ describe("artistWatch", () => {
     expect(artistWatchMenuVisible("artist", "unified", "floofgens")).toBe(true);
     expect(artistWatchMenuVisible("general", "e621", null)).toBe(false);
     expect(artistWatchOriginForPost("unified", "blep")).toBe("blep");
+  });
+
+  it("coerces string post ids from worker payloads", () => {
+    expect(artistWatchPostIds([{ id: "42" }, { id: 7 }])).toEqual([42, 7]);
+    expect(artistWatchDelta(["100", 99] as unknown as number[], null).newest).toBe(
+      100,
+    );
   });
 
   it("seeds on the first check and counts later ids", () => {

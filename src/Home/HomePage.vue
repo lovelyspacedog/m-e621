@@ -305,7 +305,10 @@ import { useRoute, type RouteLocationRaw } from "vue-router";
 import { peekNewsCachedArticles } from "@/worker/news/api";
 import { savedPostKeySubtitle } from "@/misc/util/savedCollectionContinue";
 import { listRecentReaderContinues } from "@/misc/util/readerContinue";
-import { artistWatchE621Mode } from "@/misc/util/artistWatch";
+import {
+  artistWatchE621Mode,
+  artistWatchPostIds,
+} from "@/misc/util/artistWatch";
 import { authFromAccount } from "@/misc/util/postOrigin";
 import { ensureSiteProfile } from "@/services/siteProfiles";
 import { BlacklistMode, SITE_MODE_URLS } from "@/services/types";
@@ -366,11 +369,7 @@ const checkArtists = async () => {
           mergeSlot: "side",
         }),
       );
-      artistWatch.applyCheck(
-        name,
-        mode,
-        posts.map((post) => post.id),
-      );
+      artistWatch.applyCheck(name, mode, artistWatchPostIds(posts));
       checked += 1;
     }
     if (checked) {
