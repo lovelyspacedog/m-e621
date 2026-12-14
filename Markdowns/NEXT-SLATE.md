@@ -1,6 +1,8 @@
 # PawDeck — next slate (felt improvement per diff)
 
-Curated 2026-11-29. Five builds on surfaces that already exist (Federated merge, Saved/collections, Home +N, Video hub, download/remux paths, Tauri). Ranked for **daily-use payoff vs implementation scope** — not for novelty or another site adapter.
+Curated 2026-11-29; **progress synced 2026-12-14** (code + [AUDIT-2026-12-14.md](./AUDIT-2026-12-14.md)). Five builds on surfaces that already exist (Federated merge, Saved/collections, Home +N, Video hub, download/remux paths, Tauri). Ranked for **daily-use payoff vs implementation scope** — not for novelty or another site adapter.
+
+**v1 shipped (manual QA still open):** #1–#4 core spikes are in the tree; treat **[Progress checklist](#progress-checklist)** and per-section **Status** as source of truth — section bodies below separate *shipped* vs *next*.
 
 | # | Item | Build when… |
 | --- | --- | --- |
@@ -68,16 +70,16 @@ Suggested solo order: **1 → 3 → 4 → 2 → 5** if Saved workflow matters mo
 
 ---
 
-## Progress checklist
+## Progress checklist {#progress-checklist}
 
-Track overall slate progress here (edit checkboxes as you ship). Item **#1** has a finer-grained list under [§1](#1-continue-reading--collection-position).
+Track overall slate progress here (edit checkboxes as you ship). Item **#1** has a finer-grained list under [Progress: #1](#progress-1-continue-reading).
 
 ### Slate (#1–#5)
 
-- [ ] **1** Continue reading — [details](#progress-1-continue-reading)
-- [ ] **2** Cross-site artist watchlist on Home
-- [ ] **3** Video → Saved (+ collections)
-- [ ] **4** Unified download manager
+- [x] **1** Continue reading — v1 shipped; [manual QA open](#progress-1-continue-reading)
+- [x] **2** Cross-site artist watchlist — **v1 e621-only** shipped; FA/IB/Itaku + chips [open](#progress-2-artist-watchlist)
+- [x] **3** Video → Saved — v1 shipped; [manual playback / sync QA](#progress-3-video--saved)
+- [x] **4** Unified download manager — v1 app-bar panel shipped; [CBZ + manual QA](#progress-4-download-manager)
 - [ ] **5** Tauri tray + wake digest
 
 ### Honorable mentions
@@ -88,20 +90,21 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 
 ### Process / ship
 
-- [ ] `NEXT-SLATE.md` committed to git
-- [ ] Continue reading work committed
-- [ ] Deployed to Expedition / verified on Live
-- [ ] FEATURE-IDEAS **#1** marked `[x]` (when pool/comic scope accepted)
+- [x] `NEXT-SLATE.md` committed to git
+- [x] Slate v1 (#1–#4) code shipped (2026-11-30 changelog)
+- [ ] Deployed to Expedition / verified on Live (re-verify after 2026-12-14 audit fixes)
+- [ ] FEATURE-IDEAS Continue reading marked `[x]` (keep `[~]` until manual QA + optional pool migrate accepted)
 
-### Progress: #2 Artist watchlist
+### Progress: #2 Artist watchlist {#progress-2-artist-watchlist}
 
 - [x] e621 watch list on Home (Watch / Unwatch / Check)
 - [x] First check seeds the cursor; later checks show +N
 - [x] Opening a row switches to e621 and searches `artist:`
 - [ ] Other origins (FA, Inkbunny, Itaku) on the same row
 - [ ] Watch from a post artist chip
+- [ ] **blep / Floofgens:** per-site cursors when `activeMode` is not e621 ([audit deferred](./AUDIT-2026-12-14.md))
 
-### Progress: #4 Download manager
+### Progress: #4 Download manager {#progress-4-download-manager}
 
 - [x] App-bar Downloads menu (queued offline saves, remove, retry)
 - [x] Bulk remux shows in the menu with Cancel
@@ -109,7 +112,7 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 - [ ] u18chan / pool CBZ jobs in the same panel
 - [ ] Manual: airplane mode queues a save and retry clears it
 
-### Progress: #3 Video → Saved
+### Progress: #3 Video → Saved {#progress-3-video--saved}
 
 - [x] `SavedPostOrigin` includes `murrtube` / `badpups` + snapshot fields on entry
 - [x] `modeSupportsSavedPosts("video")` + bookmark on video cards
@@ -118,9 +121,9 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 - [ ] Manual: reopen saved clip with playback
 - [ ] Manual: host sync includes video saved rows
 
-### Progress: #1 Continue reading
+### Progress: #1 Continue reading {#progress-1-continue-reading}
 
-- [x] `continueByCollectionId` on `main.savedPosts` (config v61, backup / host sync)
+- [x] `continueByCollectionId` on `main.savedPosts` (`configVersion` 63 migration path; backup / host sync)
 - [x] Home **Continue reading** (collections, up to 5 mixed with readers)
 - [x] `/saved?collection=&resume=1` reopens fullscreen on last post
 - [x] Saved **sidebar collection** reopens last post when continue exists
@@ -136,47 +139,45 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 
 ## 1. Continue reading / collection position
 
-**Status:** in progress (2026-11-30) · **FEATURE-IDEAS:** Collection playlists / Continue reading `[~]`
+**Status:** v1 shipped (2026-11-30); manual QA + optional pool migrate open (2026-12-14) · **FEATURE-IDEAS:** Collection playlists / Continue reading `[~]`
 
 ### User outcome
 
 - Opening a **collection** on Saved resumes the last post (or fullscreen position) you had open in that collection.
-- **Pool** readers already resume post id (`pools-resume:…` in localStorage). **Tailspace comics do not resume yet** — add the same pattern or store page index alongside pool resume.
-- Home row **Continue reading** — collection name or pool/comic title, progress hint, origin chip.
+- **Pool** readers resume post id (`pools-resume:…` in localStorage); **Tailspace comics** resume page index (`comics-resume:tailspace:{comicId}` in `comicReader.ts`).
+- Home row **Continue reading** merges collection continues with recent pool/comic progress (up to **5** rows total, newest first).
 
 ### Already in the tree
 
 | Piece | Location |
 | --- | --- |
-| Pool resume (per origin + pool id) | `src/misc/util/comicReader.ts` — `savePoolResumePost` / `loadPoolResumePost` (localStorage `pools-resume:…`) |
+| Collection continue map | `main.savedPosts.continueByCollectionId` — `SavedPostsStore`, `savedCollectionContinue.ts`, `PersistanceService` |
+| Pool / comic resume | `src/misc/util/comicReader.ts`, `src/misc/util/readerContinue.ts` |
 | Pool reader wiring | `src/Pool/PoolPage.vue` |
-| Saved + collections | `src/services/SavedPostsStore.ts`, `src/Post/SavedPostsPage.vue`, `main.savedPosts` in `PersistanceService` / `types.ts` |
-| Home shell | `src/Home/HomePage.vue` |
-| Bookmark entry point | `src/Post/PostButton.vue` (`bookmark` → `SavedPostsStore.toggle`) |
-| Pool resume keys | `poolResumeStorageKey()` in `src/misc/util/comicReader.ts` |
+| Tailspace comic resume | `src/Tailspace/TailspaceComicReader.vue` |
+| Saved + collections UI | `src/Post/SavedPostsPage.vue` (`?resume=1`) |
+| Home row | `src/Home/HomePage.vue` — `continueRows` |
 
-### Touch list (expected)
+### Touch list (shipped)
 
-`src/services/types.ts`, `src/services/defaultSettings.ts`, `src/services/PersistanceService.ts`, `SavedPostsStore` or new `ContinueReadingStore`, `src/Post/SavedPostsPage.vue`, `src/Home/HomePage.vue`, optionally `TailspaceComicReader.vue` + `comicReader.ts`.
+`types.ts`, `defaultSettings.ts`, `PersistanceService.ts`, `SavedPostsStore.ts`, `SavedPostsPage.vue`, `HomePage.vue`, `comicReader.ts`, `readerContinue.ts`, `TailspaceComicReader.vue`.
 
 ### Open decisions
 
-| Question | Default recommendation |
+| Question | Resolution |
 | --- | --- |
-| Store continue map on `main` vs localStorage? | **`main.savedPosts.continueByCollectionId`** (or sibling) so host sync picks it up — pool resume can stay localStorage until migrated. |
-| Resume on collection open vs only via Home? | Both: Home advertises; Saved collection filter scrolls/focuses last post. |
-| Tailspace comic progress? | Mirror pool: `comics-resume:tailspace:{comicId}` → page index in `comicReader.ts`. |
+| Store continue map on `main` vs localStorage? | **Shipped:** `main.savedPosts.continueByCollectionId`; pool/comic resume still localStorage (optional migrate). |
+| Resume on collection open vs only via Home? | **Shipped:** Home row + Saved sidebar collection + `resume=1`. |
+| Tailspace comic progress? | **Shipped:** `comics-resume:tailspace:*` keys. |
 
-### v1 spike
+### v1 spike (shipped)
 
-Home section listing up to 3 recent **collection** continues only (no pool/comic until comic resume exists). Persist `collectionId → { postKey, updatedAt }`.
+Home **Continue reading** up to five mixed rows (collections + pool/comic). Persist `collectionId → { postKey, updatedAt }` on `main.savedPosts`.
 
-### Likely work
+### Next (v1.1 / optional)
 
-- New persisted map: `collectionId → { postKey, pageIndex?, updatedAt }` (and optionally merge pool/comic resume keys for Home).
-- On Saved collection filter + post open: read/write position; deep link still uses existing post routes.
-- Home: query recent continue entries (cap 3–5), link into Saved filtered collection or pool/comic URL.
-- Include in **sanitized backup / host sync** if stored on `main` state (same as Saved).
+- Manual: backup → restore preserves continue map; pool `?post=` still wins over resume.
+- Optional Playwright e2e; optional migrate pool resume into `main` state.
 
 ### Acceptance checks
 
@@ -195,104 +196,104 @@ Home section listing up to 3 recent **collection** continues only (no pool/comic
 
 ## 2. Cross-site artist watchlist on Home
 
-**Status:** v1 in progress (2026-11-30) · **FEATURE-IDEAS:** Cross-site artist watchlist `[~]`
+**Status:** v1 e621-only shipped (2026-11-30); cross-site + chips open · **FEATURE-IDEAS:** Cross-site artist watchlist `[~]`
 
 ### User outcome
 
 - **Watch artist** from post chips, Artist Radar, or Cross-post Finder (canonical name + known aliases per origin).
-- **Home** lists watched artists with **+N** new posts since `lastCheckedAt` per origin; origin chips on each row.
+- **Home** lists watched artists with **+N** new posts since last check; origin chips on each row (v2).
 - Distinct from **Artist Radar** (one-shot sample) and **Saved-search wake** (query-based).
 
 ### Already in the tree
 
 | Piece | Location |
 | --- | --- |
-| Artist Radar | `src/Discovery/ArtistRadar.vue`, `ArtistRadarResult.vue` |
-| Cross-post | `src/Discovery/CrossPostFinder.vue` |
-| Wake / stale cursors | `src/services/DiscoveryStore.ts`, `src/misc/util/savedSearchWakeCheck.ts`, `src/misc/util/feedSeen.ts` |
-| Home wake UI pattern | `src/Home/HomePage.vue` (saved-search wake rows) |
-| Fluffle / artist tags | post cards, `ApiService` workers |
-| Tauri detect (for later digest overlap) | `src/misc/util/tauriLocalFs.ts` — `isTauriShell()` |
+| Watch store | `src/services/ArtistWatchStore.ts` — `main.artistWatchlist.entries` (`ArtistWatchEntry`) |
+| +N math | `src/misc/util/artistWatch.ts` (+ `artistWatch.spec.ts`) |
+| Home UI | `src/Home/HomePage.vue` — Watch / Check / row open → `artist:` on **e621** |
+| Artist Radar (seed later) | `src/Discovery/ArtistRadar.vue` |
+| Cross-post (link hints later) | `src/Discovery/CrossPostFinder.vue` |
+| Tauri detect (for #5) | `src/misc/util/tauriLocalFs.ts` — `isTauriShell()` |
 
-### Touch list (expected)
+### Touch list (shipped v1)
 
-`types.ts`, `defaultSettings.ts`, `PersistanceService.ts`, new store module, `HomePage.vue`, artist chip UI on `Post.vue` / tag chips, optional `ArtistRadar.vue` actions, worker search helpers per origin.
+`types.ts`, `defaultSettings.ts`, `PersistanceService.ts`, `ArtistWatchStore.ts`, `artistWatch.ts`, `HomePage.vue`.
+
+### Touch list (v2)
+
+Artist chip on `Post.vue` / tag chips; per-origin cursors (FA/IB/Itaku); Radar/Cross-post seed actions; blep/Floofgens when not on e621 ([audit](./AUDIT-2026-12-14.md)).
 
 ### Open decisions
 
-| Question | Default recommendation |
+| Question | Resolution |
 | --- | --- |
-| v1 origins? | **e621 (+ e6ai)** only; add FA/IB after rate-limit story is documented. |
-| Unified watch key? | Normalized `artist:` tag string per origin row; manual “link origins” in v2. |
-| Background poll vs Home-only? | **Home mount + Saved-wake-style stale refresh** — no sidebar timer until #5. |
+| v1 origins? | **Shipped:** e621 API only in `checkArtists` (profile `baseUrl`); **not** blep/Floofgens-aware yet. |
+| Unified watch key? | **Shipped v1:** flat `name` per row; multi-origin array deferred to v2. |
+| Background poll vs Home-only? | **Shipped:** manual **Check** on Home; no sidebar timer until #5. |
 
-### v1 spike
+### v1 spike (shipped)
 
-Single-origin watch list + Home rows with +N from `artist:tag` search page 1 vs `lastSeenPostId`.
+Home watch list + **Check** runs `artist:` search page 1 on e621; `lastSeenPostId` / `newer` on each `ArtistWatchEntry`.
 
-### Likely work
+### Next (cross-site v2)
 
-- New `main.artistWatchlist.entries[]`: `{ key, displayName, origins: { mode, artistTag, lastSeenPostId? }[], lastCheckedAt }`.
-- Background or Home-mount check: lightweight “newer than” query per origin (respect auth + rate limits; FA scrape delay).
-- Actions: watch / unwatch on artist chip menu; seed from Radar/Cross-post.
+- `origins: { mode, artistTag, lastSeenPostId? }[]` (or per-site cursors on blep/Floofgens).
+- Watch from post artist chip; FA/IB rate limits documented.
 
 ### Acceptance checks
 
-- [ ] Watch from e621 post; +N increments when artist uploads before next Home visit.
-- [ ] Same artist on FA + e621 can share one watch row with two origin chips (manual link or Cross-post hint).
-- [ ] Federated mode does not double-count the same physical post (reuse dedupe keys where possible).
-- [ ] SFW-only and blacklist apply to preview fetches.
+- [x] Watch from Home; Check seeds cursor and later runs show +N (e621).
+- [x] Row opens e621 search for `artist:{name}`.
+- [ ] Same artist on FA + e621 shares one watch row with two origin chips.
+- [ ] Federated mode does not double-count the same physical post.
+- [x] Blacklist + sfwOnly passed into `getPosts` during Check (code path).
 
 ### Tests
 
-- Unit: cursor merge, +N math with mocked post lists.
+- [x] Unit: `artistWatch.spec.ts` (+N / seed).
 - Contract: none required unless new proxy endpoints.
 
 ---
 
 ## 3. Video → Saved (+ collections)
 
-**Status:** v1 in progress (2026-11-30) · **FEATURE-IDEAS:** Video Saved + collections `[~]`
+**Status:** v1 shipped (2026-11-30); manual playback / host-sync QA open · **FEATURE-IDEAS:** Video Saved + collections `[~]`
 
 ### User outcome
 
 - Bookmark Murrtube / Badpups items into **Saved** and **collections** like federated posts.
-- Sidebar **Saved** available while **Video** mode is active (today it is gated off).
+- Sidebar **Saved** available while **Video** mode is active.
 
 ### Already in the tree
 
 | Piece | Location |
 | --- | --- |
-| Saved gating | `modeSupportsSavedPosts()` in `src/misc/util/postOrigin.ts` — includes unified children, **not** `video` / `murrtube` / `badpups` |
-| Router guard | `src/router/index.ts` (`SavedPosts` + `modeSupportsSavedPosts`) |
-| Saved types | `SavedPostOrigin` = `UnifiedChildMode \| "u18chan"` in `src/services/types.ts` |
-| Video children | `VideoChildMode` = `murrtube` \| `badpups`; posts carry `__meta.originMode` |
-| Bookmark UI | `src/Post/PostButton.vue` — `resolveOrigin()` must return a mode for video posts |
-| Saved fetch | `src/worker/ApiService.ts` — video post shape / `__meta.murrtube` / `__meta.badpups` |
+| Saved gating | `modeSupportsSavedPosts()` in `postOrigin.ts` — `video`, `murrtube`, `badpups`, unified children, `u18chan` |
+| Router guard | `src/router/index.ts` |
+| Saved types | `SavedPostOrigin` = `UnifiedChildMode \| VideoChildMode \| "u18chan"` in `types.ts` |
+| Snapshots / enrich | `savedVideoPosts.ts`, `SavedPostsStore`, `ApiService` `getPostsByIds` fallback |
+| Bookmark UI | `PostButton.vue` |
+| Docs | `README-CONTINUED.md` Video + Saved bullets |
 
-### Touch list (expected)
+### Touch list (shipped)
 
-`types.ts` (`SavedPostOrigin`, optional metadata fields), `postOrigin.ts`, `router/index.ts`, `SavedPostsStore.ts`, `SavedPostsPage.vue`, video post cards / `PostButton`, worker refetch for saved video keys, `PersistanceService` migration for new fields.
+`types.ts`, `postOrigin.ts`, `router/index.ts`, `SavedPostsStore.ts`, `SavedPostsPage.vue`, `savedVideoPosts.ts`, worker video refetch, `PostButton` / video cards.
 
 ### Open decisions
 
-| Question | Default recommendation |
+| Question | Resolution |
 | --- | --- |
-| Include `murrtube` / `badpups` in `SavedPostOrigin`? | **Yes** — same pattern as u18chan extras (optional title/thumb/url on entry). |
-| Stable id when listing expires? | Store **slug or canonical URL + thumb** on save; numeric id if the worker already guarantees one. |
-| Fetch on Saved page? | Lightweight re-enrich per entry (like News saved body snapshots), not full feed merge. |
+| Include `murrtube` / `badpups` in `SavedPostOrigin`? | **Shipped.** |
+| Stable id when listing expires? | **Shipped:** snapshot fields on entry (`videoTitle`, thumb, etc.). |
+| Fetch on Saved page? | **Shipped:** re-enrich with snapshot stub fallback. |
 
-### v1 spike
+### v1 spike (shipped)
 
-`modeSupportsSavedPosts("video")`, extend `toggle`/`isSaved` for murrtube/badpups ids, show entries in Saved without perfect re-enrich (title from snapshot).
+Bookmark murrtube/badpups, `/saved` in Video mode, collections via `murrtube:…` / `badpups:…` keys.
 
-### Likely work
+### Next
 
-- Extend `SavedPostOrigin` (or parallel video entries with stable `feedKey` like `murrtube:slug` / id).
-- Persist minimal metadata (title, thumb, uploader, canonical URL) on `SavedPostEntry` for reopen when listing ages off.
-- Enable `modeSupportsSavedPosts("video")` (and/or per-child) + bookmark control on video cards / fullscreen.
-- `SavedPostsStore.add` / fetch path for video origins in worker or dedicated video refetch.
-- Collections: reuse `postKeys` naming convention (`murrtube:…`, `badpups:…`).
+- Manual: reopen saved clip with playback; confirm Expedition host sync for video rows ([audit suspected](./AUDIT-2026-12-14.md)).
 
 ### Acceptance checks
 
@@ -303,65 +304,68 @@ Single-origin watch list + Home rows with +N from `artist:tag` search page 1 vs 
 
 ### Tests
 
-- `SavedPostsStore.spec.ts`: add video key, collection membership.
-- Router: Video mode can navigate to `/saved`.
+- [x] `SavedPostsStore.spec.ts`: murrtube/badpups bookmark + collection.
+- [ ] Router spec: Video mode navigates to `/saved` (manual or add test).
 
 ---
 
 ## 4. Unified download manager
 
-**Status:** v1 in progress (2026-11-30) · **FEATURE-IDEAS:** Unified download manager `[~]`
+**Status:** v1 app-bar panel shipped (2026-11-30); CBZ jobs + manual QA open · **FEATURE-IDEAS:** Unified download manager `[~]`
 
 ### User outcome
 
-- One panel (app bar or Settings → Downloads): **in progress**, **queued**, **failed**, **completed** (session).
-- Covers Save Locally, **offline save queue**, bulk/single **remux**, u18chan dump / CBZ, pool CBZ if not already unified.
+- One panel: **in progress**, **queued**, **failed**, **completed** (session).
+- Covers Save Locally **offline queue** + bulk **remux** in v1; u18chan/pool **CBZ** still separate actions (v1.1).
 
 ### Already in the tree
 
 | Piece | Location |
 | --- | --- |
-| Offline save queue | `src/misc/util/offlineSaveQueue.ts` (localforage `offline_save_queue_v1`) |
-| Save Locally | `src/misc/util/saveLocal.ts` (`enqueueOfflineSave`, network errors) |
-| Flush on online | `src/App.vue` — `installOfflineSaveQueueListeners`, `flushOfflineSaveQueue` |
-| Bulk remux | `src/Post/PostsPage.vue` — `remuxUnplayableLocal`, `bulkRemuxing`, `remuxAbort` |
-| Pool cover queue | `src/Pool/PoolCollection.vue` (internal cover download queue — not user-facing) |
-| u18chan / CBZ | `U18chanThreadPage.vue`, pool CBZ actions in pool reader |
-| Remux implementation | `src/misc/util/localMedia.ts` (`remuxUnplayableLocal`) |
+| Job store | `src/services/DownloadJobsStore.ts` (+ spec) |
+| App bar UI | `src/App/DownloadManagerButton.vue` (badge when `pendingCount > 0`) |
+| Offline save queue | `src/misc/util/offlineSaveQueue.ts` |
+| Save Locally | `src/misc/util/saveLocal.ts` |
+| Flush on online | `src/App.vue` |
+| Bulk remux | `src/Post/PostsPage.vue` → `DownloadJobsStore` |
+| Remux impl | `src/misc/util/localMedia.ts` |
+| Not in panel yet | u18chan/pool CBZ (`U18chanThreadPage.vue`, pool reader) |
 
-### Touch list (expected)
+### Touch list (shipped v1)
 
-New `src/misc/util/downloadJobs.ts` + optional `DownloadJobsStore`, `DownloadManagerPanel.vue`, wire from `offlineSaveQueue.ts`, `PostsPage.vue`, `saveLocal.ts`, Settings `settingsIndex.ts` entry.
+`DownloadJobsStore.ts`, `DownloadManagerButton.vue`, `offlineSaveQueue.ts`, `PostsPage.vue`, `App.vue`.
+
+### Touch list (v1.1)
+
+Register CBZ/batch jobs in store; optional Settings → Downloads entry (`settingsIndex.ts`).
 
 ### Open decisions
 
-| Question | Default recommendation |
+| Question | Resolution |
 | --- | --- |
-| App bar vs Settings? | **Settings → Downloads** first; app bar icon only when queue non-empty. |
-| Session vs persistent completed list? | **Session-only** completed rows (v1 non-goal already). |
+| App bar vs Settings? | **Shipped:** app bar **Downloads** menu with badge; Settings hash deferred. |
+| Session vs persistent completed list? | **Shipped:** session summary rows; no cross-session history. |
 
-### v1 spike
+### v1 spike (shipped)
 
-Read-only panel: list offline queue items + show `bulkRemuxing` state from shared store; cancel remux only.
+List offline queue (retry/remove), active bulk remux with cancel, session rows after flush/remux.
 
-### Likely work
+### Next
 
-- Thin **DownloadJob** registry (Pinia or module): `{ id, kind, label, state, progress?, cancel? }`.
-- Adapters: subscribe offline queue length/events; wrap remux with abort; optional u18chan batch jobs.
-- UI: `DownloadManagerDialog.vue` or Settings hash `#downloads`; snackbars optionally link “View queue”.
-- **Non-goals for v1:** persist completed history across sessions; pause pool cover prefetch.
+- Wire u18chan / pool CBZ into the same job registry.
+- Manual: airplane mode queue → online flush; verify remux cancel aborts ffmpeg.
 
 ### Acceptance checks
 
-- [ ] Offline save shows queued item; goes away after flush success.
-- [ ] Cancel bulk remux aborts in-flight ffmpeg job.
-- [ ] Failed save shows retry or remove.
-- [ ] Works in PWA and Tauri (no Tauri-only APIs required for v1).
+- [x] Queued offline saves visible in app bar menu; retry/remove actions (code path).
+- [x] Bulk remux shows in menu with Cancel (`DownloadJobsStore`).
+- [ ] Manual: item clears after successful flush; remux cancel stops job.
+- [x] No Tauri-only APIs in v1 panel.
 
 ### Tests
 
-- Unit: job registry add/update/cancel.
-- Manual: airplane mode → queue → online flush.
+- [x] Unit: `DownloadJobsStore.spec.ts` (remux registry).
+- [ ] Manual: airplane mode → queue → online flush.
 
 ---
 
@@ -379,7 +383,7 @@ Read-only panel: list offline queue items + show `bulkRemuxing` state from share
 
 | Piece | Location |
 | --- | --- |
-| Tauri shell | `src-tauri/src/main.rs`, `tauri.conf.json` (no tray today) |
+| Tauri shell | `src-tauri/src/main.rs`, `tauri.conf.json` — `system-tray` feature in `Cargo.toml`, **no `SystemTray` in `main.rs` yet** |
 | Wake persistence | `main.discovery.savedSearchWake` in `types.ts`, `DiscoveryStore` |
 | Watched stores | `WatchedPoolsStore`, `WatchedComicsStore`, `WatchedU18chanStore` |
 | Background stale refresh | changelog: sidebar quietly refreshes stale wake checks |
@@ -448,3 +452,4 @@ Tray icon + menu (Show / Check now / Quit); notification when `sum(wakeCount) > 
 | 2026-11-29 | Added code anchors, acceptance checks, build order, mermaid deps. |
 | 2026-11-29 | v1 spikes, touch lists, size key, open decisions; fixed Tailspace comic resume gap. |
 | 2026-11-30 | Progress checklist; #1 sidebar resume, pool/comic Home rows, Tailspace resume. |
+| 2026-12-14 | Synced with tree + audit: v1 #1–#4 marked shipped; fixed stale §1/§3 anchors; blep/Floofgens watch gap; `configVersion` 63; download touch paths. |
