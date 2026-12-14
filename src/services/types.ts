@@ -93,6 +93,10 @@ export interface SavedPostEntry {
   videoThumbUrl?: string | null;
   videoPageUrl?: string;
   videoUploader?: string;
+  /** Murrtube `v/{code}` — needed to re-enrich HLS after reload (worker soft-id map is session-only). */
+  videoMurrtubeShortCode?: string;
+  /** Badpups slug for re-enrich. */
+  videoBadpupsSlug?: string;
 }
 
 /** Named folder of Saved posts; a post key may appear in more than one. */

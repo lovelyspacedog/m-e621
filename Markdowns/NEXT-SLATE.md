@@ -95,6 +95,10 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 - [x] Deployed to Expedition / verified on Live (`2936846` on pawdeck.tonypup.box.ca, 2026-12-14)
 - [ ] FEATURE-IDEAS Continue reading marked `[x]` (keep `[~]` until manual QA + optional pool migrate accepted)
 
+### Manual / follow-up
+
+Agent-ready in-browser steps: **[NEXT-SLATE-BROWSER-TESTS.md](./NEXT-SLATE-BROWSER-TESTS.md)** (five sections, checkboxes, skip rules for Tauri / v2).
+
 ### Progress: #2 Artist watchlist {#progress-2-artist-watchlist}
 
 - [x] e621 watch list on Home (Watch / Unwatch / Check)
@@ -456,3 +460,4 @@ Tray icon + menu (Show / Check now / Quit); notification when `sum(wakeCount) > 
 | 2026-12-14 | Synced with tree + audit: v1 #1–#4 marked shipped; fixed stale §1/§3 anchors; blep/Floofgens watch gap; `configVersion` 63; download touch paths. |
 | 2026-12-14 | Artist watch `byMode` cursors (config 64); audit item closed. |
 | 2026-12-14 | Tauri tray v1 (Check → wake digest + Home); CBZ download panel; continue/video tests. |
+| 2026-12-14 | [NEXT-SLATE-BROWSER-TESTS.md](./NEXT-SLATE-BROWSER-TESTS.md) for Grok / in-browser agents. |

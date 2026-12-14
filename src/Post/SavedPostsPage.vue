@@ -278,6 +278,7 @@ import {
   postFeedKey,
 } from "@/misc/util/postOrigin";
 import { blockedToolRedirectName } from "@/misc/util/blockedToolRedirect";
+import { plainSavedEntryForWorker } from "@/misc/util/savedVideoPosts";
 import {
   useMainStore,
   useSavedPostsStore,
@@ -471,11 +472,7 @@ const reload = async () => {
       (e) => e.originMode !== "u18chan",
     );
     // Plain clones only — Pinia Proxies in entries break Comlink postMessage.
-    const entries = source.map((e) => ({
-      originMode: e.originMode,
-      id: e.id,
-      savedAt: e.savedAt,
-    }));
+    const entries = source.map((e) => plainSavedEntryForWorker(e));
     if (!entries.length) {
       replacePosts([]);
       return;

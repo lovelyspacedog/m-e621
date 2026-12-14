@@ -29,6 +29,9 @@ export const changelogSections: ChangelogSection[] = [
       "App bar Downloads shows pool and u18chan CBZ jobs with progress and Cancel while zipping",
       "Regression tests for collection continue in settings backup JSON and pool ?post= vs resume focus",
       "Tauri desktop: system tray (Show, Check for updates, Quit) runs saved-search wake refresh and opens Home with a summary",
+      "Saved Murrtube and Badpups bookmarks reload with title, thumb, and short code so playback can re-fetch HLS after refresh",
+      "Home Artist watch Check reports errors in a snackbar and stores cursors under byMode for the active e621-family host",
+      "Hard reload no longer turns SFW only on from URL safe tags alone; adding rating:safe while browsing still trips SFW",
     ],
   },
   {

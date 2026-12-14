@@ -3,8 +3,57 @@ import type { EnhancedPost } from "@/worker/ApiService";
 
 export type SavedVideoSnapshot = Pick<
   SavedPostEntry,
-  "videoTitle" | "videoThumbUrl" | "videoPageUrl" | "videoUploader"
+  | "videoTitle"
+  | "videoThumbUrl"
+  | "videoPageUrl"
+  | "videoUploader"
+  | "videoMurrtubeShortCode"
+  | "videoBadpupsSlug"
 >;
+
+export const murrtubeShortCodeFromUrl = (url?: string | null): string | null => {
+  if (!url) return null;
+  const m = url.match(/murrtube\.net\/v\/([^/?#]+)/i);
+  return m?.[1]?.trim() || null;
+};
+
+/** Plain clone for worker Comlink — keeps video/u18chan snapshot fields. */
+export const plainSavedEntryForWorker = (
+  entry: SavedPostEntry,
+): SavedPostEntry => ({
+  originMode: entry.originMode,
+  id: entry.id,
+  savedAt: entry.savedAt,
+  u18chanLiveBoard: entry.u18chanLiveBoard,
+  u18chanIndexBoard: entry.u18chanIndexBoard,
+  u18chanSubject: entry.u18chanSubject,
+  u18chanThumbUrl: entry.u18chanThumbUrl,
+  videoTitle: entry.videoTitle,
+  videoThumbUrl: entry.videoThumbUrl,
+  videoPageUrl: entry.videoPageUrl,
+  videoUploader: entry.videoUploader,
+  videoMurrtubeShortCode:
+    entry.videoMurrtubeShortCode ||
+    (entry.originMode === "murrtube"
+      ? murrtubeShortCodeFromUrl(entry.videoPageUrl) || undefined
+      : undefined),
+  videoBadpupsSlug:
+    entry.videoBadpupsSlug ||
+    (entry.originMode === "badpups"
+      ? badpupsSlugFromUrl(entry.videoPageUrl) || undefined
+      : undefined),
+});
+
+export const badpupsSlugFromUrl = (url?: string | null): string | null => {
+  if (!url) return null;
+  try {
+    const path = new URL(url).pathname.replace(/\/+$/, "");
+    const parts = path.split("/").filter(Boolean);
+    return parts[0] || null;
+  } catch {
+    return null;
+  }
+};
 
 export const videoSnapshotFromPost = (
   post: EnhancedPost,
@@ -32,6 +81,18 @@ export const videoSnapshotFromPost = (
     videoThumbUrl: thumb,
     videoPageUrl: pageUrl,
     videoUploader: post.uploader_name || undefined,
+    videoMurrtubeShortCode:
+      mode === "murrtube"
+        ? post.__meta.murrtube?.shortCode ||
+          murrtubeShortCodeFromUrl(pageUrl) ||
+          undefined
+        : undefined,
+    videoBadpupsSlug:
+      mode === "badpups"
+        ? post.__meta.badpups?.slug ||
+          badpupsSlugFromUrl(pageUrl) ||
+          undefined
+        : undefined,
   };
 };
 
@@ -43,6 +104,14 @@ export const savedVideoStubFromEntry = (
     return null;
   }
   const title = entry.videoTitle || `Video #${entry.id}`;
+  const murrtubeCode =
+    entry.videoMurrtubeShortCode ||
+    murrtubeShortCodeFromUrl(entry.videoPageUrl) ||
+    "";
+  const badpupsSlug =
+    entry.videoBadpupsSlug ||
+    badpupsSlugFromUrl(entry.videoPageUrl) ||
+    "";
   return {
     id: entry.id,
     created_at: "",
@@ -112,15 +181,15 @@ export const savedVideoStubFromEntry = (
       murrtube:
         entry.originMode === "murrtube"
           ? {
-              id: String(entry.id),
-              shortCode: "",
+              id: murrtubeCode || String(entry.id),
+              shortCode: murrtubeCode,
               title: entry.videoTitle,
             }
           : undefined,
       badpups:
         entry.originMode === "badpups"
           ? {
-              slug: "",
+              slug: badpupsSlug,
               pageUrl: entry.videoPageUrl || "",
             }
           : undefined,

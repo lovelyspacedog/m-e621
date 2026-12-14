@@ -1118,6 +1118,8 @@ watch(
     if (sfwTagMode() === "none") return;
     if (!tagsIncludeSfwSafeRating(next)) return;
     if (prev && tagsIncludeSfwSafeRating(prev)) return;
+    // First run mirrors route query on load — don't override persisted SFW off.
+    if (!prev) return;
     postsStore.sfwOnly = true;
   },
   { immediate: true },

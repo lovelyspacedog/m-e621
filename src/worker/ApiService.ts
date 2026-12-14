@@ -44,7 +44,11 @@ import {
   type VideoFetchArgs,
   unifiedChildLabel,
 } from "@/misc/util/postOrigin";
-import { savedVideoStubFromEntry } from "@/misc/util/savedVideoPosts";
+import {
+  badpupsSlugFromUrl,
+  murrtubeShortCodeFromUrl,
+  savedVideoStubFromEntry,
+} from "@/misc/util/savedVideoPosts";
 import {
   bufferedCount,
   initUnifiedMergeState,
@@ -2057,6 +2061,8 @@ export class ApiService {
     if (post.__meta.murrtube?.detailsLoaded && post.file?.url) return post;
     const code =
       post.__meta.murrtube?.shortCode ||
+      murrtubeShortCodeFromUrl(post.sources?.[0]) ||
+      murrtubeShortCodeFromUrl(post.description) ||
       murrtube.softIdForNumeric(post.id) ||
       null;
     if (!code) return post;
@@ -2099,7 +2105,11 @@ export class ApiService {
   ) {
     if (post.__meta.badpups?.detailsLoaded && post.file?.url) return post;
     const slug =
-      post.__meta.badpups?.slug || badpups.slugForNumeric(post.id) || null;
+      post.__meta.badpups?.slug ||
+      badpupsSlugFromUrl(post.sources?.[0]) ||
+      badpupsSlugFromUrl(post.description) ||
+      badpups.slugForNumeric(post.id) ||
+      null;
     if (!slug) return post;
     const adapted = await badpups.fetchDetail(slug);
     if (!adapted) return post;

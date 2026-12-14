@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SavedPostEntry } from "@/services/types";
 import {
+  plainSavedEntryForWorker,
   savedVideoStubFromEntry,
   videoSnapshotFromPost,
 } from "./savedVideoPosts";
@@ -19,6 +20,20 @@ describe("savedVideoPosts", () => {
       },
     } as unknown as EnhancedPost;
     expect(videoSnapshotFromPost(post)?.videoTitle).toBe("Clip");
+  });
+
+  it("plainSavedEntryForWorker keeps video snapshot for reload", () => {
+    const entry: SavedPostEntry = {
+      id: 9,
+      originMode: "murrtube",
+      savedAt: 1,
+      videoTitle: "Clip",
+      videoThumbUrl: "https://cdn/thumb.jpg",
+      videoPageUrl: "https://murrtube.net/v/ab12cd",
+    };
+    const plain = plainSavedEntryForWorker(entry);
+    expect(plain.videoMurrtubeShortCode).toBe("ab12cd");
+    expect(plain.videoTitle).toBe("Clip");
   });
 
   it("stub keeps thumb and origin for Saved reopen", () => {

@@ -281,6 +281,7 @@ import {
   useSavedPostsStore,
   useSavedSearchStore,
   useSiteModeStore,
+  useSnackbarStore,
   useWatchedComicsStore,
   useWatchedPoolsStore,
   useWatchedU18chanStore,
@@ -319,6 +320,7 @@ const siteMode = useSiteModeStore();
 const artistWatch = useArtistWatchStore();
 const artistChecking = ref(false);
 const main = useMainStore();
+const snackbar = useSnackbarStore();
 const postsStore = usePostsStore();
 
 const promptWatchArtist = () => {
@@ -339,13 +341,14 @@ const openArtist = (name: string) => {
 };
 
 const checkArtists = async () => {
-  const list = artistWatch.entries.slice(0, 8);
+  const list = (main.artistWatchlist?.entries || []).slice(0, 8);
   if (!list.length || artistChecking.value) return;
   artistChecking.value = true;
   const mode = artistWatchMode.value;
   try {
     const profile = ensureSiteProfile(main.$state, mode);
     const service = await getApiService();
+    let checked = 0;
     for (const entry of list) {
       const { posts } = await service.getPosts({
         page: 1,
@@ -364,7 +367,17 @@ const checkArtists = async () => {
         mode,
         posts.map((post) => post.id),
       );
+      checked += 1;
     }
+    if (checked) {
+      snackbar.addMessage(
+        `Artist check (${mode}): ${checked} watched artist${checked === 1 ? "" : "s"} updated.`,
+      );
+    }
+  } catch (error: unknown) {
+    snackbar.addMessage(
+      error instanceof Error ? error.message : String(error),
+    );
   } finally {
     artistChecking.value = false;
   }

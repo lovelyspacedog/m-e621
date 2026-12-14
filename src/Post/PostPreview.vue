@@ -150,6 +150,13 @@
       @load="onPreviewLoad"
       @error="onPreviewError"
     />
+    <div
+      v-else-if="isVideo && isVideoOriginChild && !imageSrc"
+      class="centered clickable play-button"
+    >
+      <v-icon size="100">mdi-play</v-icon>
+      <p v-if="title" class="pa-3 text-center text-medium-emphasis">{{ title }}</p>
+    </div>
     <div v-else-if="isImage || isVideo" class="centered clickable play-button">
       <v-chip color="red" class="text-white">Global Blacklist</v-chip>
       <p class="pa-3 text-center">
@@ -322,6 +329,9 @@ export default defineComponent({
     });
     const isImage = computed(
       () => !isSwf.value && !isVideo.value && !isAudio.value && !isDocument.value,
+    );
+    const isVideoOriginChild = computed(
+      () => props.originMode === "murrtube" || props.originMode === "badpups",
     );
     const documentLabel = computed(() => {
       if (props.documentKind === "journal") return "Journal";
@@ -716,6 +726,7 @@ export default defineComponent({
       audioPending,
       isDocument,
       isImage,
+      isVideoOriginChild,
       documentLabel,
       documentIcon,
       documentThumbSrc,
