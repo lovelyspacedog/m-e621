@@ -37,8 +37,25 @@ async function readError(res: Response): Promise<string> {
   return `HTTP ${res.status}`;
 }
 
+const SCENT_LIST_TIMEOUT_MS = 25_000;
+
 export async function listScentMarks(): Promise<ScentMark[]> {
-  const res = await fetch("/api/scent-marks", { cache: "no-store" });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), SCENT_LIST_TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch("/api/scent-marks", {
+      cache: "no-store",
+      signal: ctrl.signal,
+    });
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error("Scent trail timed out — try again.");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) throw new Error(await readError(res));
   const data = (await res.json()) as ScentMarksListResponse;
   return Array.isArray(data.marks) ? data.marks : [];

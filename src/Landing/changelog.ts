@@ -15,6 +15,17 @@ export interface ChangelogSection {
  */
 export const changelogSections: ChangelogSection[] = [
   {
+    date: "2026-12-13",
+    title: "Guest-test fixes",
+    items: [
+      "Favorite Analyzer and discovery tools categorize e621 flat tag lists again (artist, species, and other buckets)",
+      "Pool fullscreen advances across chunk boundaries; Federated duplicate-origin chips open the alternate site post",
+      "Murrtube HLS segments use absolute proxy URLs; Badpups pagination uses ?page= links",
+      "Saved-search Wake-up lists new saved searches and avoids worker clone errors; header shows recent search history",
+      "Landing tag wiki and Scent Trail loading are more resilient under quick refresh",
+    ],
+  },
+  {
     date: "2026-11-20",
     title: "e621 feed fix",
     items: [

@@ -285,6 +285,7 @@ const {
   hasNextFullscreenPost,
 } = usePostListManager({
   allowBlacklistedFullscreen: true,
+  retainAllLoadedPages: true,
   getSavedPageNumber() {
     return chunk.value;
   },
@@ -537,10 +538,12 @@ const fetchChunk = async () => {
   chunkLoading.value = true;
   try {
     const ordered = await fetchChunkPosts(chunk.value);
-    replacePosts(ordered);
+    replacePosts(ordered, {
+      reachedEnd: chunk.value >= chunkCount.value,
+    });
   } catch (err: unknown) {
     snackbar.addMessage(err instanceof Error ? err.message : String(err));
-    replacePosts([]);
+    replacePosts([], { reachedEnd: true });
   } finally {
     chunkLoading.value = false;
   }

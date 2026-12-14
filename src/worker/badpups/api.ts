@@ -383,16 +383,18 @@ export async function searchBrowse(args: {
   if (q) {
     path = `/?s=${encodeURIComponent(q)}${page > 1 ? `&paged=${page}` : ""}`;
   } else if (page <= 1) {
-    path = "/videos/";
+    path = "/videos";
   } else {
-    path = `/videos/page/${page}/`;
+    path = `/videos?page=${page}`;
   }
   const html = await fetchHtml(path);
   const cards = parseListingHtml(html);
   const posts = cards.map(cardToPost);
+  const hasNext =
+    /rel="next"|data-next-url=/i.test(html) || /<a[^>]+href="[^"]*\?page=\d+/i.test(html);
   return {
     posts: posts.slice(0, args.limit || 75),
-    hasMore: cards.length >= 12,
+    hasMore: hasNext && cards.length > 0,
   };
 }
 

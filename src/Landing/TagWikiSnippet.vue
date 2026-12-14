@@ -1,5 +1,5 @@
 <template>
-  <section v-if="snippet" class="mt-2 mb-2">
+  <section class="mt-2 mb-2">
     <v-container>
       <v-row justify="center">
         <v-col cols="12" md="8" lg="6">
@@ -15,7 +15,7 @@
                 >e621.net/wiki_pages</a
               >
             </p>
-            <div class="wiki-snippet text-center">
+            <div v-if="snippet" class="wiki-snippet text-center">
               <p class="text-h5 mb-2">
                 <a
                   class="text-primary text-decoration-underline"
@@ -47,6 +47,15 @@
                 </v-btn>
               </div>
             </div>
+            <p
+              v-else-if="loadError"
+              class="text-body-2 text-medium-emphasis text-center mb-0"
+            >
+              {{ loadError }}
+            </p>
+            <div v-else class="text-center py-4">
+              <v-progress-circular indeterminate color="primary" />
+            </div>
           </div>
         </v-col>
       </v-row>
@@ -71,6 +80,8 @@ const siteMode = useSiteModeStore();
 
 const snippet = ref<TagWikiSnippet | null>(null);
 const loading = ref(false);
+const loadError = ref("");
+const loadGeneration = ref(0);
 const homeUrl = wikiHomeUrl();
 const pageUrl = computed(() =>
   snippet.value ? wikiPageUrl(snippet.value.title) : homeUrl,
@@ -82,7 +93,6 @@ const displayTitle = computed(() =>
 async function openE621Search() {
   const tag = snippet.value?.title?.trim();
   if (!tag) return;
-  // Match SiteModeSwitcher: setMode before push so route guards see e621.
   if (siteMode.activeMode !== "e621") {
     siteMode.setMode("e621");
   }
@@ -93,14 +103,25 @@ async function openE621Search() {
 }
 
 async function loadSnippet(excludeTitle?: string) {
+  if (loading.value) return;
+  const gen = ++loadGeneration.value;
   loading.value = true;
+  loadError.value = "";
   try {
     const next = await fetchRandomTagWikiSnippet(excludeTitle);
-    if (next) snippet.value = next;
+    if (gen !== loadGeneration.value) return;
+    if (next) {
+      snippet.value = next;
+    } else if (!snippet.value) {
+      loadError.value = "Could not load a tag wiki snippet. Try again.";
+    }
   } catch {
-    if (!snippet.value) snippet.value = null;
+    if (gen !== loadGeneration.value) return;
+    if (!snippet.value) {
+      loadError.value = "Could not load a tag wiki snippet. Try again.";
+    }
   } finally {
-    loading.value = false;
+    if (gen === loadGeneration.value) loading.value = false;
   }
 }
 

@@ -35,6 +35,11 @@
           variant="tonal"
           :title="dupLabel(dup)"
           :aria-label="dupLabel(dup)"
+          role="button"
+          tabindex="0"
+          @click.stop="openDuplicate(dup)"
+          @keydown.enter.prevent.stop="openDuplicate(dup)"
+          @keydown.space.prevent.stop="openDuplicate(dup)"
         >
           <v-icon size="14" :icon="unifiedChildIcon(dup.originMode)" />
         </v-chip>
@@ -126,7 +131,14 @@ export default defineComponent({
       required: true,
     },
   },
-  emits: ["open-post", "open-post-details", "set-post-favorite", "open-fluffle-search", "remuxed"],
+  emits: [
+    "open-post",
+    "open-post-details",
+    "set-post-favorite",
+    "open-fluffle-search",
+    "open-duplicate-origin",
+    "remuxed",
+  ],
   setup(props, context) {
     const blacklist = useBlacklistStore();
     const posts = usePostsStore();
@@ -141,6 +153,12 @@ export default defineComponent({
     });
     const { stripeColor } = useStripeColor(props);
 
+    const openDuplicate = (dup: {
+      originMode: string;
+      id: number;
+    }) => {
+      context.emit("open-duplicate-origin", dup);
+    };
     const setClicked = () => {
       // Compact + touch: first activate expands chrome; second opens fullscreen.
       if (compactTouchExpand.value) {
@@ -296,6 +314,7 @@ export default defineComponent({
       duplicateOrigins,
       duplicateTitle,
       dupLabel,
+      openDuplicate,
       unifiedChildIcon,
       feedKey,
     };

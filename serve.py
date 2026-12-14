@@ -4180,8 +4180,16 @@ class SpaHandler(SimpleHTTPRequestHandler):
         except Exception:
             return False
 
-    def _murrtube_rewrite_m3u8(self, text: str, playlist_url: str) -> bytes:
+    def _public_request_origin(self) -> str:
+        host = (self.headers.get("Host") or "127.0.0.1:18621").split(",")[0].strip()
+        proto = (self.headers.get("X-Forwarded-Proto") or "https").split(",")[0].strip()
+        return f"{proto}://{host}"
+
+    def _murrtube_rewrite_m3u8(
+        self, text: str, playlist_url: str, proxy_origin: str | None = None
+    ) -> bytes:
         base = playlist_url.rsplit("/", 1)[0] + "/"
+        origin = (proxy_origin or "").rstrip("/")
         out_lines = []
         for line in text.splitlines():
             t = line.strip()
@@ -4190,9 +4198,10 @@ class SpaHandler(SimpleHTTPRequestHandler):
                 continue
             abs_url = urllib.parse.urljoin(base, t)
             if self._murrtube_media_allowed(abs_url):
-                out_lines.append(
+                proxy_path = (
                     f"/api/murrtube/media?url={urllib.parse.quote(abs_url, safe='')}"
                 )
+                out_lines.append(f"{origin}{proxy_path}" if origin else proxy_path)
             else:
                 out_lines.append(line)
         return ("\n".join(out_lines) + "\n").encode()
@@ -4235,7 +4244,11 @@ class SpaHandler(SimpleHTTPRequestHandler):
                     target, headers={"Referer": f"{MURRTUBE_ORIGIN}/"}
                 )
                 if ".m3u8" in target.split("?", 1)[0] or "mpegurl" in (ct or "").lower():
-                    body = self._murrtube_rewrite_m3u8(body.decode("utf-8", "ignore"), target)
+                    body = self._murrtube_rewrite_m3u8(
+                        body.decode("utf-8", "ignore"),
+                        target,
+                        self._public_request_origin(),
+                    )
                     ct = "application/vnd.apple.mpegurl"
                 self.send_response(status)
                 self.send_header("Content-Type", ct)

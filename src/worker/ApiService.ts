@@ -14,6 +14,7 @@ import {
   e621,
   custom
 } from "./api";
+import { categorizeE621PostsFlatTags } from "./api/e621CategorizeFlatTags";
 import * as furbooru from "./furbooru/api";
 import * as inkbunny from "./inkbunny/api";
 import type { InkbunnyMeta } from "./inkbunny/api";
@@ -450,7 +451,7 @@ export class ApiService {
             }
             slot.buffer.push(...stamp(posts, child, args.page));
           } catch {
-            slot.buffer = [];
+            slot.exhausted = true;
           }
         }),
       );
@@ -1347,7 +1348,7 @@ export class ApiService {
       }));
     }
 
-    const posts = (
+    let posts = (
       await e621.posts.list({
         ...args,
         tags: createTagQuery(
@@ -1358,6 +1359,7 @@ export class ApiService {
         baseUrl: args.baseUrl
       })
     ).posts;
+    posts = await categorizeE621PostsFlatTags(posts, args.baseUrl, args.auth);
 
     return posts.map<EnhancedPost>((post) => ({
       ...post,

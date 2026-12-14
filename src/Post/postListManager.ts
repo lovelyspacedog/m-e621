@@ -43,6 +43,8 @@ interface IUsePostListManagerArgs {
   savePageNumber(id: number | null): void;
   /** Pool reader shows blacklisted pages as blurred — allow fullscreen parity. */
   allowBlacklistedFullscreen?: boolean;
+  /** Pool chunk loader: keep every fetched chunk in memory for fullscreen advance. */
+  retainAllLoadedPages?: boolean;
 }
 
 export const usePostListManager = ({
@@ -50,6 +52,7 @@ export const usePostListManager = ({
   getSavedPageNumber,
   savePageNumber,
   allowBlacklistedFullscreen = false,
+  retainAllLoadedPages = false,
 }: IUsePostListManagerArgs) => {
   const snackbar = useSnackbarStore();
   const posts = ref<EnhancedPost[]>([]);
@@ -388,7 +391,10 @@ export const usePostListManager = ({
     }
   };
 
-  const getPostCountToRemove = () => posts.value.length - postsStore.postListFetchLimit;
+  const getPostCountToRemove = () =>
+    retainAllLoadedPages
+      ? 0
+      : posts.value.length - postsStore.postListFetchLimit;
 
   const firstPageNumber = computed(() =>
     posts.value.length ? posts.value[0].__meta.pageNumber : getSavedPageNumber(),
@@ -676,7 +682,10 @@ export const usePostListManager = ({
   };
 
   /** Replace the in-memory list without page-window trimming (Saved posts). */
-  const replacePosts = (next: EnhancedPost[]) => {
+  const replacePosts = (
+    next: EnhancedPost[],
+    opts?: { reachedEnd?: boolean },
+  ) => {
     // Keep overlays open when the same post is still in the replacement list
     // (pool chunk reload). Clearing always forced fullscreen close → reopen.
     const prevFs = fullscreenPost.value;
@@ -691,7 +700,7 @@ export const usePostListManager = ({
     faEnrichPending.clear();
     videoEnrichPending.clear();
     posts.value = next;
-    reachedEnd.value = true;
+    reachedEnd.value = opts?.reachedEnd ?? true;
     loading.value = false;
     pendingFullscreenAdvance = null;
     pendingFullscreenAdvanceOpts = null;
@@ -730,10 +739,21 @@ export const usePostListManager = ({
     const current = fullscreenPost.value;
     if (!current) return false;
     const idx = posts.value.findIndex((p) => postFeedKey(p) === postFeedKey(current));
-    if (idx < 0) return false;
+    if (idx < 0) {
+      if (retainAllLoadedPages) return !reachedEnd.value;
+      return false;
+    }
     if (hasValidPostAfter(idx)) return true;
     return !reachedEnd.value;
   });
+
+  const upsertPost = (post: EnhancedPost) => {
+    const key = postFeedKey(post);
+    const idx = posts.value.findIndex((p) => postFeedKey(p) === key);
+    if (idx >= 0) posts.value[idx] = post;
+    else posts.value.push(post);
+    reachedEnd.value = false;
+  };
 
   return {
     loadPreviousPage,
@@ -757,5 +777,6 @@ export const usePostListManager = ({
     hasPrevious,
     hasPreviousFullscreenPost,
     hasNextFullscreenPost,
+    upsertPost,
   };
 };

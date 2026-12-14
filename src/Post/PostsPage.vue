@@ -91,6 +91,7 @@
       :restore-video-time="restoreVideoTime"
       @restored="onRestored"
       @remuxed="reloadLocal"
+      @open-duplicate-origin="openDuplicateOrigin"
       :feed-seen-key="feedSeenKey" />
     <portal to="sidebar-suggestions">
       <v-list v-if="siteMode.isUnified" class="pa-0 mt-1 mb-2 unified-sidebar" density="compact">
@@ -354,7 +355,12 @@ import {
   unifiedChildLabel,
 } from "../misc/util/postOrigin";
 import { isAudioExt } from "@/misc/util/audioExts";
-import { UNIFIED_CHILD_MODES, type UnifiedFeedSource } from "@/services/types";
+import {
+  UNIFIED_CHILD_MODES,
+  type SavedPostOrigin,
+  type SiteMode,
+  type UnifiedFeedSource,
+} from "@/services/types";
 import { VIDEO_CHILD_MODES } from "@/misc/util/videoMode";
 import { modeSupportsFollowing } from "@/misc/util/siteCapabilities";
 import { feedSeenKeyFor } from "@/misc/util/feedSeen";
@@ -504,6 +510,7 @@ const {
   hasPrevious,
   hasPreviousFullscreenPost,
   hasNextFullscreenPost,
+  upsertPost,
 } = usePostListManager({
   getSavedPageNumber() {
     return Number(route.query.page) || 0;
@@ -603,6 +610,40 @@ const onNextFullscreenPost = async (opts?: {
   // Slideshow asked to skip stories/PDFs but nothing else remained.
   if (opts?.skipDocuments && !moved) {
     shortcutService.emitter.emit("fullscreenSlideshowStop");
+  }
+};
+
+const openDuplicateOrigin = async (dup: { originMode: string; id: number }) => {
+  if (!siteMode.isUnified) return;
+  try {
+    const api = await getApiService();
+    const unified = buildUnifiedFetchArgs(main.$state);
+    const { posts: fetched, warnings } = await api.getPostsByIds({
+      entries: [
+        {
+          originMode: dup.originMode as SavedPostOrigin,
+          id: dup.id,
+          savedAt: Date.now(),
+        },
+      ],
+      children: unified.children,
+      sharedBlacklist: unified.sharedBlacklist,
+    });
+    for (const w of warnings || []) snackbar.addMessage(w);
+    const post = fetched[0];
+    if (!post) {
+      snackbar.addMessage(
+        `Could not open ${unifiedChildLabel(dup.originMode as SiteMode)} #${dup.id}`,
+      );
+      return;
+    }
+    upsertPost(post);
+    await openFullscreenPost({
+      postId: post.id,
+      originMode: post.__meta.originMode,
+    });
+  } catch (err: unknown) {
+    snackbar.addMessage(err instanceof Error ? err.message : String(err));
   }
 };
 

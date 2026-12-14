@@ -20,6 +20,7 @@
           @open-post-details="$emit('open-post-details', $event)"
           @set-post-favorite="$emit('set-post-favorite', $event)"
           @open-fluffle-search="flufflePost = $event"
+          @open-duplicate-origin="$emit('open-duplicate-origin', $event)"
           @remuxed="$emit('remuxed')" />
       </template>
     </post-list>
@@ -115,7 +116,7 @@ import { useSiteModeStore } from "@/services";
 import { shouldUseInkbunnyViewer } from "@/worker/inkbunny/api";
 import { useHead } from "@unhead/vue";
 
-const emit = defineEmits(["load-next", "load-previous", "open-post", "open-post-details", "exit-fullscreen", "set-post-favorite", "set-post-vote", "close-details", "next-fullscreen-post", "previous-fullscreen-post", "restored", "remuxed"]);
+const emit = defineEmits(["load-next", "load-previous", "open-post", "open-post-details", "open-duplicate-origin", "exit-fullscreen", "set-post-favorite", "set-post-vote", "close-details", "next-fullscreen-post", "previous-fullscreen-post", "restored", "remuxed"]);
 
 const flufflePost = ref<EnhancedPost | null>(null);
 

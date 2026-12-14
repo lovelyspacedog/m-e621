@@ -154,8 +154,13 @@ function isAllowedMedia(url: string): boolean {
   }
 }
 
-function rewriteM3u8(body: string, playlistUrl: string): string {
+function rewriteM3u8(
+  body: string,
+  playlistUrl: string,
+  proxyOrigin: string,
+): string {
   const base = new URL(playlistUrl);
+  const origin = proxyOrigin.replace(/\/$/, "");
   return body
     .split("\n")
     .map((line) => {
@@ -164,7 +169,7 @@ function rewriteM3u8(body: string, playlistUrl: string): string {
       try {
         const abs = new URL(t, base).href;
         if (!isAllowedMedia(abs)) return line;
-        return `/api/murrtube/media?url=${encodeURIComponent(abs)}`;
+        return `${origin}/api/murrtube/media?url=${encodeURIComponent(abs)}`;
       } catch {
         return line;
       }
@@ -235,10 +240,13 @@ export function murrtubeProxy(): Plugin {
               (upstream.headers["content-type"] as string) ||
               "application/octet-stream";
             if (/\.m3u8(\?|$)/i.test(target) || ct.includes("mpegurl")) {
+              const proxyOrigin = `http://${req.headers.host || "127.0.0.1:5173"}`;
               sendBuffer(
                 res,
                 upstream.status,
-                Buffer.from(rewriteM3u8(upstream.body.toString("utf8"), target)),
+                Buffer.from(
+                  rewriteM3u8(upstream.body.toString("utf8"), target, proxyOrigin),
+                ),
                 "application/vnd.apple.mpegurl",
               );
               return;

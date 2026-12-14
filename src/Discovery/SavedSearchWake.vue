@@ -100,7 +100,8 @@ import { checkSavedSearchWake } from "@/misc/util/savedSearchWakeCheck";
 import { getApiService } from "@/worker/services";
 import { BlacklistMode } from "@/services/types";
 import { useHead } from "@unhead/vue";
-import { computed, onMounted, reactive, toRaw } from "vue";
+import { computed, onMounted, reactive, toRaw, watch } from "vue";
+import { buildUnifiedFetchArgs } from "@/misc/util/postOrigin";
 import { useRouter } from "vue-router";
 
 useHead({ title: "Saved-search Wake-up" });
@@ -191,10 +192,8 @@ const checkOne = async (row: WakeRow) => {
                 sfwOnly: postsStore.sfwOnly,
                 ...(siteMode.activeMode === "unified"
                   ? {
-                      unified: toRaw(
-                        (
-                          await import("@/misc/util/postOrigin")
-                        ).buildUnifiedFetchArgs(main.$state),
+                      unified: JSON.parse(
+                        JSON.stringify(buildUnifiedFetchArgs(main.$state)),
                       ),
                     }
                   : {}),
@@ -238,6 +237,8 @@ const openEntry = (row: WakeRow) => {
     query: { tags: row.tags.join(" ") },
   });
 };
+
+watch(galleryEntries, () => rebuildRows(), { deep: true });
 
 onMounted(() => {
   tryOpen();
