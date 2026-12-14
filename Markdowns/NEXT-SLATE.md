@@ -92,7 +92,7 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 
 - [x] `NEXT-SLATE.md` committed to git
 - [x] Slate v1 (#1–#4) code shipped (2026-11-30 changelog)
-- [ ] Deployed to Expedition / verified on Live (re-verify after 2026-12-14 audit fixes)
+- [x] Deployed to Expedition / verified on Live (`2936846` on pawdeck.tonypup.box.ca, 2026-12-14)
 - [ ] FEATURE-IDEAS Continue reading marked `[x]` (keep `[~]` until manual QA + optional pool migrate accepted)
 
 ### Progress: #2 Artist watchlist {#progress-2-artist-watchlist}
