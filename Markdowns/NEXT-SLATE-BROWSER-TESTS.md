@@ -209,3 +209,31 @@ D Feed HLS: pass / fail / n/a — segment URL if fail
 | `3f4077c` | — | **fail** — `artist:zackary911` returned `[]`; fixed in next deploy | — | **pass** — Range 206, fast start |
 
 **Artist Check (`3f4077c`+):** query must be `tags=zackary911+order%3Aid_desc`, **not** `artist%3Azackary911`. Expect non-empty `posts.json` and `byMode.e621.lastSeenPostId` = max id on page.
+
+---
+
+## Grok follow-up #2 — artist tag query (`ffc0704`+)
+
+**When:** after build **`ffc0704`** or **`bd8af60`** on https://pawdeck.tonypup.box.ca (unregister SW + hard reload).
+
+**Scope:** **B only** (unless something obvious regressed). A/C/D already passed on `cbf8b72` / `3f4077c`; optional 30s D smoke if you have time.
+
+### B — Artist Check (must pass)
+
+1. `/#/home`, site mode **e621**, **SFW only OFF**.
+2. Confirm **Artist watch** row **`zackary911`** (add via **Watch** if missing).
+3. Click **Check** → snackbar `Artist check (e621): 1 watched artist updated.`
+4. **Network:** `GET https://e621.net/posts.json?...` with  
+   **`tags=zackary911+order%3Aid_desc`** — must **not** contain `artist%3Azackary911`. Response **200** with **non-empty** `posts` array.
+5. Export sanitized backup or inspect state →  
+   `artistWatchlist.entries[].byMode.e621.lastSeenPostId` and `newestPostId` are **numbers** (e.g. **6907117**), matching **max `id`** on that page; `newer` may be **0** on first seed; `checkedAt` is a timestamp.
+
+6. Click the **row** (not Check) → lands on `/#/posts?tags=zackary911+order%3Aid_desc` (or space-separated equivalent) with results visible.
+
+### Paste-back
+
+```markdown
+Build hash: …
+B Artist Check: pass / fail — posts.json tag query; lastSeenPostId / newestPostId values; row-open URL
+D HLS smoke (optional): pass / skip — time to first frame if tested
+```
