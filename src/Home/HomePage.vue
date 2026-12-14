@@ -300,7 +300,7 @@ import type { SavedSearchEntry } from "@/services/types";
 import { useHead } from "@unhead/vue";
 import { feedSeenKeyFor } from "@/misc/util/feedSeen";
 import { refreshFeedSeenBadges } from "@/misc/util/refreshFeedSeen";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, toRaw, watch } from "vue";
 import { useRoute, type RouteLocationRaw } from "vue-router";
 import { peekNewsCachedArticles } from "@/worker/news/api";
 import { savedPostKeySubtitle } from "@/misc/util/savedCollectionContinue";
@@ -350,20 +350,24 @@ const checkArtists = async () => {
     const service = await getApiService();
     let checked = 0;
     for (const entry of list) {
-      const { posts } = await service.getPosts({
-        page: 1,
-        limit: 20,
-        tags: [`artist:${entry.name}`, "order:id_desc"],
-        blacklist: profile.blacklist?.tags || [],
-        blacklistMode: profile.blacklist?.mode || BlacklistMode.hide,
-        auth: authFromAccount(mode, profile.account),
-        baseUrl: profile.baseUrl || SITE_MODE_URLS[mode],
-        mode,
-        sfwOnly: postsStore.sfwOnly,
-        mergeSlot: "side",
-      });
+      const name = String(entry.name || "").trim();
+      if (!name) continue;
+      const { posts } = await service.getPosts(
+        toRaw({
+          page: 1,
+          limit: 20,
+          tags: [`artist:${name}`, "order:id_desc"],
+          blacklist: toRaw(profile.blacklist?.tags || []),
+          blacklistMode: toRaw(profile.blacklist?.mode || BlacklistMode.hide),
+          auth: toRaw(authFromAccount(mode, profile.account)),
+          baseUrl: profile.baseUrl || SITE_MODE_URLS[mode],
+          mode,
+          sfwOnly: toRaw(postsStore.sfwOnly),
+          mergeSlot: "side",
+        }),
+      );
       artistWatch.applyCheck(
-        entry.name,
+        name,
         mode,
         posts.map((post) => post.id),
       );

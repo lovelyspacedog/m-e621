@@ -4185,6 +4185,28 @@ class SpaHandler(SimpleHTTPRequestHandler):
         proto = (self.headers.get("X-Forwarded-Proto") or "https").split(",")[0].strip()
         return f"{proto}://{host}"
 
+    def _murrtube_proxy_media_path(self, abs_url: str) -> str | None:
+        if not self._murrtube_media_allowed(abs_url):
+            return None
+        return f"/api/murrtube/media?url={quote(abs_url, safe='')}"
+
+    def _murrtube_rewrite_m3u8_uri_attrs(
+        self, line: str, base: str, origin: str
+    ) -> str:
+        if 'URI="' not in line:
+            return line
+
+        def repl(m: re.Match[str]) -> str:
+            uri = m.group(1)
+            abs_url = urljoin(base, uri)
+            proxy_path = self._murrtube_proxy_media_path(abs_url)
+            if not proxy_path:
+                return m.group(0)
+            href = f"{origin}{proxy_path}" if origin else proxy_path
+            return f'URI="{href}"'
+
+        return re.sub(r'URI="([^"]+)"', repl, line)
+
     def _murrtube_rewrite_m3u8(
         self, text: str, playlist_url: str, proxy_origin: str | None = None
     ) -> bytes:
@@ -4192,15 +4214,18 @@ class SpaHandler(SimpleHTTPRequestHandler):
         origin = (proxy_origin or "").rstrip("/")
         out_lines = []
         for line in text.splitlines():
+            if 'URI="' in line:
+                out_lines.append(
+                    self._murrtube_rewrite_m3u8_uri_attrs(line, base, origin)
+                )
+                continue
             t = line.strip()
             if not t or t.startswith("#"):
                 out_lines.append(line)
                 continue
-            abs_url = urllib.parse.urljoin(base, t)
-            if self._murrtube_media_allowed(abs_url):
-                proxy_path = (
-                    f"/api/murrtube/media?url={urllib.parse.quote(abs_url, safe='')}"
-                )
+            abs_url = urljoin(base, t)
+            proxy_path = self._murrtube_proxy_media_path(abs_url)
+            if proxy_path:
                 out_lines.append(f"{origin}{proxy_path}" if origin else proxy_path)
             else:
                 out_lines.append(line)

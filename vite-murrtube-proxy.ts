@@ -7,6 +7,7 @@ import type { Plugin } from "vite";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import https from "node:https";
 import { URL } from "node:url";
+import { rewriteMurrtubeM3u8 } from "./src/misc/util/murrtubeM3u8Rewrite";
 
 const ORIGIN = "https://murrtube.net";
 const UA =
@@ -154,29 +155,6 @@ function isAllowedMedia(url: string): boolean {
   }
 }
 
-function rewriteM3u8(
-  body: string,
-  playlistUrl: string,
-  proxyOrigin: string,
-): string {
-  const base = new URL(playlistUrl);
-  const origin = proxyOrigin.replace(/\/$/, "");
-  return body
-    .split("\n")
-    .map((line) => {
-      const t = line.trim();
-      if (!t || t.startsWith("#")) return line;
-      try {
-        const abs = new URL(t, base).href;
-        if (!isAllowedMedia(abs)) return line;
-        return `${origin}/api/murrtube/media?url=${encodeURIComponent(abs)}`;
-      } catch {
-        return line;
-      }
-    })
-    .join("\n");
-}
-
 export function murrtubeProxy(): Plugin {
   return {
     name: "murrtube-proxy",
@@ -245,7 +223,11 @@ export function murrtubeProxy(): Plugin {
                 res,
                 upstream.status,
                 Buffer.from(
-                  rewriteM3u8(upstream.body.toString("utf8"), target, proxyOrigin),
+                  rewriteMurrtubeM3u8(
+                    upstream.body.toString("utf8"),
+                    target,
+                    proxyOrigin,
+                  ),
                 ),
                 "application/vnd.apple.mpegurl",
               );

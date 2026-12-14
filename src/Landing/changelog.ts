@@ -32,6 +32,7 @@ export const changelogSections: ChangelogSection[] = [
       "Saved Murrtube and Badpups bookmarks reload with title, thumb, and short code so playback can re-fetch HLS after refresh",
       "Home Artist watch Check reports errors in a snackbar and stores cursors under byMode for the active e621-family host",
       "Hard reload no longer turns SFW only on from URL safe tags alone; adding rating:safe while browsing still trips SFW",
+      "Murrtube HLS init segments (#EXT-X-MAP URI) proxy correctly; Home Artist watch Check uses worker-safe plain args",
     ],
   },
   {

@@ -133,7 +133,8 @@ Date: …
 | SFW on hard reload | `rating:safe` in URL flipped SFW on despite saved off | Deploy after `fix(saved):` / posts SFW watcher |
 | Saved Murrtube | Global Blacklist stub, no `/api/murrtube` on play | `plainSavedEntryForWorker` + enrich short code |
 | Artist Check | No e621 request, null cursors | Read `byMode`; snackbar on Check |
-| Feed `.m4s` 404 | HLS segments fail on Video feed | **Still open** — capture failing segment URL |
+| Feed `.m4s` 404 | `#EXT-X-MAP` init `.m4s` hit `/api/murrtube/*.m4s` | Fixed — rewrite `URI="…"` inside tag lines |
+| Artist Check (0d1378a) | No Booru traffic / no snackbar | Fixed — `toRaw()` on Comlink `getPosts` args |
 
 ---
 
