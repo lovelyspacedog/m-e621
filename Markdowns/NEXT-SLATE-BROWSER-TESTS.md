@@ -207,8 +207,9 @@ D Feed HLS: pass / fail / n/a — segment URL if fail
 | `0d1378a` | pass (Refresh + enrich; playback blocked by D) | fail (Comlink proxies) | pass | fail (`EXT-X-MAP` bare `.m4s`) |
 | `cbf8b72` | (not re-run; A still valid on `0d1378a`) | **pass** — snackbar + `posts.json` 200; `byMode.e621.checkedAt` set | (not re-run; pass on `0d1378a`) | **pass** — init + segments 200; post plays |
 | `3f4077c` | — | **fail** — `artist:zackary911` returned `[]`; fixed in next deploy | — | **pass** — Range 206, fast start |
+| `bd8af60` | (prior pass) | **pass** — `zackary911+order:id_desc`, ids **6907117** seeded in `byMode.e621`, row open OK | (prior pass) | (prior pass; smoke skip) |
 
-**Artist Check (`3f4077c`+):** query must be `tags=zackary911+order%3Aid_desc`, **not** `artist%3Azackary911`. Expect non-empty `posts.json` and `byMode.e621.lastSeenPostId` = max id on page.
+**Regression arc closed on `bd8af60` for Grok sections A–D.**
 
 ---
 

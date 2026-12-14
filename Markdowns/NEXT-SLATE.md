@@ -92,7 +92,7 @@ Track overall slate progress here (edit checkboxes as you ship). Item **#1** has
 
 - [x] `NEXT-SLATE.md` committed to git
 - [x] Slate v1 (#1–#4) code shipped (2026-11-30 changelog)
-- [x] Deployed to Expedition / verified on Live (`cbf8b72` on pawdeck.tonypup.box.ca, 2026-12-14 — Grok B/D + prior A/C)
+- [x] Deployed to Expedition / verified on Live (`bd8af60` on pawdeck.tonypup.box.ca, 2026-12-14 — Grok A–D per [browser tests](./NEXT-SLATE-BROWSER-TESTS.md#grok-verified-2026-12-14))
 - [ ] FEATURE-IDEAS Continue reading marked `[x]` (keep `[~]` until manual QA + optional pool migrate accepted)
 
 ### Manual / follow-up
