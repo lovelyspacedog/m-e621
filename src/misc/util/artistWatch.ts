@@ -79,3 +79,16 @@ export const normalizeArtistWatchName = (raw: string): string =>
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "_");
+
+/**
+ * e621 / blep / Floofgens search tags for an artist (category tag name only —
+ * no `artist:` metatag; Booru APIs treat that prefix as a literal tag).
+ */
+export const artistWatchSearchTags = (rawName: string): string[] => {
+  const name = normalizeArtistWatchName(rawName);
+  return name ? [name, "order:id_desc"] : ["order:id_desc"];
+};
+
+/** Route query value for Posts → artist feed. */
+export const artistWatchPostsQuery = (rawName: string): string =>
+  artistWatchSearchTags(rawName).join(" ");

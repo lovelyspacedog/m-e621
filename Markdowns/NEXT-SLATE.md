@@ -103,7 +103,7 @@ Agent-ready in-browser steps: **[NEXT-SLATE-BROWSER-TESTS.md](./NEXT-SLATE-BROWS
 
 - [x] e621 watch list on Home (Watch / Unwatch / Check)
 - [x] First check seeds the cursor; later checks show +N
-- [x] Opening a row switches to e621 and searches `artist:`
+- [x] Opening a row switches to e621 and searches the artist tag name (e621 has no `artist:` metatag)
 - [ ] Other origins (FA, Inkbunny, Itaku) on the same row
 - [x] Watch from a post artist chip (tag menu on feed cards + post info, 2026-12-14)
 - [x] **blep / Floofgens:** per-site `byMode` cursors; Check/open use active e621-family site (2026-12-14)

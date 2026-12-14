@@ -34,6 +34,7 @@ export const changelogSections: ChangelogSection[] = [
       "Hard reload no longer turns SFW only on from URL safe tags alone; adding rating:safe while browsing still trips SFW",
       "Murrtube HLS init segments (#EXT-X-MAP URI) proxy correctly; Home Artist watch Check uses worker-safe plain args",
       "Artist watch Check seeds post ids into byMode cursors; Murrtube media proxy forwards HTTP Range for faster HLS start",
+      "Home Artist watch Check and open search the artist tag name on e621-family sites (not artist: prefix)",
     ],
   },
   {

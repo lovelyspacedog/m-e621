@@ -5,12 +5,22 @@ import {
   artistWatchMenuVisible,
   artistWatchOriginForPost,
   artistWatchPostIds,
+  artistWatchPostsQuery,
+  artistWatchSearchTags,
   normalizeArtistWatchName,
 } from "./artistWatch";
 
 describe("artistWatch", () => {
   it("normalizes artist tags", () => {
     expect(normalizeArtistWatchName(" Artist:Cool Name ")).toBe("cool_name");
+  });
+
+  it("builds e621-family search without artist: metatag", () => {
+    expect(artistWatchSearchTags("zackary911")).toEqual([
+      "zackary911",
+      "order:id_desc",
+    ]);
+    expect(artistWatchPostsQuery("Artist:Fox")).toBe("fox order:id_desc");
   });
 
   it("maps active site to an e621-family watch mode", () => {

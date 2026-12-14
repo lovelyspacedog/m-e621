@@ -308,6 +308,8 @@ import { listRecentReaderContinues } from "@/misc/util/readerContinue";
 import {
   artistWatchE621Mode,
   artistWatchPostIds,
+  artistWatchPostsQuery,
+  artistWatchSearchTags,
 } from "@/misc/util/artistWatch";
 import { authFromAccount } from "@/misc/util/postOrigin";
 import { ensureSiteProfile } from "@/services/siteProfiles";
@@ -340,7 +342,7 @@ const openArtist = (name: string) => {
   const mode = artistWatchMode.value;
   artistWatch.markSeen(name, mode);
   siteMode.setMode(mode, { silent: true });
-  void router.push({ name: "Posts", query: { tags: `artist:${name}` } });
+  void router.push({ name: "Posts", query: { tags: artistWatchPostsQuery(name) } });
 };
 
 const checkArtists = async () => {
@@ -359,7 +361,7 @@ const checkArtists = async () => {
         toRaw({
           page: 1,
           limit: 20,
-          tags: [`artist:${name}`, "order:id_desc"],
+          tags: artistWatchSearchTags(name),
           blacklist: toRaw(profile.blacklist?.tags || []),
           blacklistMode: toRaw(profile.blacklist?.mode || BlacklistMode.hide),
           auth: toRaw(authFromAccount(mode, profile.account)),
