@@ -25,7 +25,8 @@ describe("modeSupportsFavoriteToggle", () => {
 describe("modeSupportsPools", () => {
   it("matches e621-family, Furbooru, Inkbunny, and Federated", () => {
     expect(modeSupportsPools("e621")).toBe(true);
-    expect(modeSupportsPools("e6ai")).toBe(true);
+    expect(modeSupportsPools("blep")).toBe(true);
+    expect(modeSupportsPools("floofgens")).toBe(true);
     expect(modeSupportsPools("furbooru")).toBe(true);
     expect(modeSupportsPools("inkbunny")).toBe(true);
     expect(modeSupportsPools("unified")).toBe(true);
@@ -52,7 +53,8 @@ describe("modeSupportsSuggester", () => {
   it("allows all modes except dedicated chrome", () => {
     const modes: SiteMode[] = [
       "e621",
-      "e6ai",
+      "blep",
+      "floofgens",
       "furbooru",
       "inkbunny",
       "furaffinity",
@@ -82,7 +84,8 @@ describe("modeSupportsSuggester", () => {
 describe("modeSupportsOtherUserFavorites", () => {
   it("is true only for public-fav modes", () => {
     expect(modeSupportsOtherUserFavorites("e621")).toBe(true);
-    expect(modeSupportsOtherUserFavorites("e6ai")).toBe(true);
+    expect(modeSupportsOtherUserFavorites("blep")).toBe(true);
+    expect(modeSupportsOtherUserFavorites("floofgens")).toBe(true);
     expect(modeSupportsOtherUserFavorites("furaffinity")).toBe(true);
     expect(modeSupportsOtherUserFavorites("sofurry")).toBe(true);
     expect(modeSupportsOtherUserFavorites("furbooru")).toBe(false);

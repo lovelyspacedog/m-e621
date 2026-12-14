@@ -30,7 +30,8 @@ export const suggesterWeightCategories = (
 ): SuggesterWeightCategory[] => {
   switch (mode) {
     case "e621":
-    case "e6ai":
+    case "blep":
+    case "floofgens":
     case "unified":
       return [...ALL_SUGGESTER_WEIGHT_CATEGORIES];
     case "furbooru":
@@ -109,7 +110,8 @@ export const resolveFavoriteTagsQuery = (args: {
       }
       return { tags: ["favs:me"], requiresAuth: true };
     case "e621":
-    case "e6ai":
+    case "blep":
+    case "floofgens":
       if (!rawName) {
         return { tags: ["favs:me"], requiresAuth: true };
       }

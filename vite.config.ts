@@ -81,8 +81,8 @@ function furbooruUpstream(
 }
 
 const MEDIA_HOST_OK = (host: string) =>
-  ['.e621.net', '.e926.net', '.e6ai.net', '.furaffinity.net', '.facdn.net'].some((s) => host.endsWith(s)) ||
-  ['e621.net', 'e926.net', 'e6ai.net', 'inkbunny.net', 'furaffinity.net', 'www.furaffinity.net', 'facdn.net', 'flayrah.com', 'www.flayrah.com', 'dogpatch.press', 'www.dogpatch.press'].includes(host) ||
+  ['.e621.net', '.blep.art', '.floofgens.net', '.furaffinity.net', '.facdn.net'].some((s) => host.endsWith(s)) ||
+  ['e621.net', 'blep.art', 'cdn.blep.art', 'floofgens.net', 'inkbunny.net', 'furaffinity.net', 'www.furaffinity.net', 'facdn.net', 'flayrah.com', 'www.flayrah.com', 'dogpatch.press', 'www.dogpatch.press'].includes(host) ||
   host === 'ib.metapix.net' ||
   host.endsWith('.metapix.net') ||
   isWeasylMediaHost(host) ||
@@ -305,7 +305,7 @@ function e621VotesProxy(): Plugin {
           res.end('invalid X-Site-Base');
           return;
         }
-        if (!['e621.net', 'e926.net', 'e6ai.net'].includes(base.hostname.toLowerCase())) {
+        if (!['e621.net', 'blep.art', 'floofgens.net'].includes(base.hostname.toLowerCase())) {
           res.statusCode = 400;
           res.end('host not allowed');
           return;
@@ -357,7 +357,7 @@ function e621FavoritesProxy(): Plugin {
         } catch {
           res.statusCode = 400; res.end('invalid X-Site-Base'); return;
         }
-        if (!['e621.net', 'e926.net', 'e6ai.net'].includes(base.hostname.toLowerCase())) {
+        if (!['e621.net', 'blep.art', 'floofgens.net'].includes(base.hostname.toLowerCase())) {
           res.statusCode = 400; res.end('host not allowed'); return;
         }
         const auth = req.headers.authorization;
@@ -455,7 +455,7 @@ function e621CommentsProxy(): Plugin {
           res.end('invalid X-Site-Base');
           return;
         }
-        if (!['e621.net', 'e926.net', 'e6ai.net'].includes(base.hostname.toLowerCase())) {
+        if (!['e621.net', 'blep.art', 'floofgens.net'].includes(base.hostname.toLowerCase())) {
           res.statusCode = 400;
           res.end('host not allowed');
           return;

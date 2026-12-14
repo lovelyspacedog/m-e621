@@ -21,7 +21,8 @@ const emptyState = (activeMode: ISettingsServiceState["activeMode"]): ISettingsS
     activeMode,
     profiles: {
       e621: createEmptySiteProfile("e621"),
-      e6ai: createEmptySiteProfile("e6ai"),
+      blep: createEmptySiteProfile("blep"),
+      floofgens: createEmptySiteProfile("floofgens"),
       furbooru: createEmptySiteProfile("furbooru"),
       inkbunny: createEmptySiteProfile("inkbunny"),
       unified: {
@@ -35,21 +36,22 @@ const emptyState = (activeMode: ISettingsServiceState["activeMode"]): ISettingsS
 describe("parsePoolOriginQuery / resolvePoolOrigin", () => {
   it("parses origin query", () => {
     expect(parsePoolOriginQuery("e621")).toBe("e621");
-    expect(parsePoolOriginQuery("e6ai")).toBe("e6ai");
+    expect(parsePoolOriginQuery("blep")).toBe("blep");
+    expect(parsePoolOriginQuery("floofgens")).toBe("floofgens");
     expect(parsePoolOriginQuery("inkbunny")).toBe("inkbunny");
     expect(parsePoolOriginQuery("furbooru")).toBe("furbooru");
-    expect(parsePoolOriginQuery(["e6ai"])).toBe("e6ai");
+    expect(parsePoolOriginQuery(["floofgens"])).toBe("floofgens");
     expect(parsePoolOriginQuery("weasyl")).toBeNull();
     expect(parsePoolOriginQuery(undefined)).toBeNull();
   });
 
   it("requires origin in Federated; falls back on pool origins", () => {
-    expect(resolvePoolOrigin("e6ai", "unified")).toBe("e6ai");
+    expect(resolvePoolOrigin("floofgens", "unified")).toBe("floofgens");
     expect(resolvePoolOrigin("inkbunny", "unified")).toBe("inkbunny");
     expect(resolvePoolOrigin("furbooru", "unified")).toBe("furbooru");
     expect(resolvePoolOrigin(undefined, "unified")).toBeNull();
     expect(resolvePoolOrigin(undefined, "e621")).toBe("e621");
-    expect(resolvePoolOrigin("e6ai", "e621")).toBe("e6ai");
+    expect(resolvePoolOrigin("blep", "e621")).toBe("blep");
     expect(resolvePoolOrigin(undefined, "inkbunny")).toBe("inkbunny");
     expect(resolvePoolOrigin(undefined, "furbooru")).toBe("furbooru");
   });
@@ -58,8 +60,8 @@ describe("parsePoolOriginQuery / resolvePoolOrigin", () => {
     expect(poolKey("e621", 12)).toBe("e621:12");
     expect(poolKey("inkbunny", 99)).toBe("inkbunny:99");
     expect(poolKey("furbooru", 7)).toBe("furbooru:7");
-    expect(poolRouteQuery("e6ai", { post: "3" })).toEqual({
-      origin: "e6ai",
+    expect(poolRouteQuery("floofgens", { post: "3" })).toEqual({
+      origin: "floofgens",
       post: "3",
     });
     expect(poolRouteQuery(null)).toEqual({});
@@ -94,7 +96,12 @@ describe("poolFamilyChildren / poolWatchChildren", () => {
   it("fans out to enabled Federated listable children for name browse", () => {
     const state = emptyState("unified");
     const kids = poolFamilyChildren(state);
-    expect(kids.map((k) => k.mode)).toEqual(["e621", "e6ai", "furbooru"]);
+    expect(kids.map((k) => k.mode)).toEqual([
+      "e621",
+      "blep",
+      "floofgens",
+      "furbooru",
+    ]);
   });
 
   it("includes Inkbunny in Federated watch children when enabled", () => {
@@ -102,7 +109,8 @@ describe("poolFamilyChildren / poolWatchChildren", () => {
     const watch = poolWatchChildren(state);
     expect(watch.map((k) => k.mode)).toEqual([
       "e621",
-      "e6ai",
+      "blep",
+      "floofgens",
       "furbooru",
       "inkbunny",
     ]);
@@ -112,13 +120,16 @@ describe("poolFamilyChildren / poolWatchChildren", () => {
     const state = emptyState("unified");
     state.profiles.unified!.unifiedSites = {
       ...defaultUnifiedSites(),
-      e6ai: false,
+      floofgens: false,
       furbooru: false,
       inkbunny: false,
     };
     const kids = poolFamilyChildren(state);
-    expect(kids.map((k) => k.mode)).toEqual(["e621"]);
-    expect(poolWatchChildren(state).map((k) => k.mode)).toEqual(["e621"]);
+    expect(kids.map((k) => k.mode)).toEqual(["e621", "blep"]);
+    expect(poolWatchChildren(state).map((k) => k.mode)).toEqual([
+      "e621",
+      "blep",
+    ]);
   });
 
   it("returns Furbooru-only list browse when e621-family children are off", () => {
@@ -126,7 +137,8 @@ describe("poolFamilyChildren / poolWatchChildren", () => {
     state.profiles.unified!.unifiedSites = {
       ...defaultUnifiedSites(),
       e621: false,
-      e6ai: false,
+      blep: false,
+      floofgens: false,
     };
     expect(poolFamilyChildren(state).map((k) => k.mode)).toEqual(["furbooru"]);
     expect(poolWatchChildren(state).map((k) => k.mode)).toEqual([
@@ -152,7 +164,7 @@ describe("sortPoolsByOrder", () => {
       post_count: 50,
       created_at: "2025-01-01T00:00:00Z",
       updated_at: "2025-06-01T00:00:00Z",
-      originMode: "e6ai" as const,
+      originMode: "floofgens" as const,
     },
     {
       id: 3,

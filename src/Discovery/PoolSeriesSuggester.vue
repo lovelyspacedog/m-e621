@@ -16,7 +16,7 @@
               density="compact"
               class="mb-4 text-start"
             >
-              Switch to e621, e6ai, Furbooru, Inkbunny, or Federated to use this
+              Switch to e621, blep, Floofgens, Furbooru, Inkbunny, or Federated to use this
               tool.
             </v-alert>
             <v-form v-else @submit.prevent="submit">

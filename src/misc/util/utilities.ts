@@ -40,15 +40,7 @@ export const categoryIdToCategoryName = (id: number) => {
     7: "meta",
     8: "lore",
   };
-  const name = categories[id] || "invalid";
-  if (name === "artist") {
-    try {
-      if (useMainStore().activeMode === "e6ai") return "director";
-    } catch {
-      // Pinia not ready (e.g. worker); keep "artist"
-    }
-  }
-  return name;
+  return categories[id] || "invalid";
 };
 
 export const useRouterQueryHelpers = () => {

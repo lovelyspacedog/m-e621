@@ -28,6 +28,6 @@ describe("accountAuth", () => {
       new Error("SessionLoader::AuthenticationFailure"),
     );
     expect(msg).toContain("SessionLoader::AuthenticationFailure");
-    expect(msg).toContain("e926.net");
+    expect(msg).toContain("blep");
   });
 });

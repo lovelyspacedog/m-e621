@@ -181,7 +181,8 @@ const sectionTitle = (section: string) =>
 const connectedSiteCount = computed(() => {
   const modes: SiteMode[] = [
     "e621",
-    "e6ai",
+    "blep",
+    "floofgens",
     "furbooru",
     "inkbunny",
     "furaffinity",

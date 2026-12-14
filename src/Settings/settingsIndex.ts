@@ -67,7 +67,7 @@ export const SETTINGS_INDEX: SettingsIndexEntry[] = [
   { label: "Federated Following", keywords: ["following", "watch", "feed source", "federated", "unified"], section: "account", hash: "unified" },
   { label: "Copy starred tags / blacklist", keywords: ["sync", "copy", "starred", "favorites"], section: "account", hash: "sync" },
   { label: "Favorites proxy", keywords: ["proxy", "favorites api", "vercel"], section: "account", hash: "proxy" },
-  { label: "e621 / e6ai API key", keywords: ["e621", "e6ai", "api key", "username", "credentials", "auth"], section: "account", hash: "accounts" },
+  { label: "e621-family API key", keywords: ["e621", "blep", "floofgens", "api key", "username", "credentials", "auth"], section: "account", hash: "accounts" },
   { label: "FurAffinity cookies", keywords: ["furaffinity", "cookie", "fa_cookie", "auth"], section: "account", hash: "accounts" },
   { label: "Inkbunny login", keywords: ["inkbunny", "password", "sid", "auth"], section: "account", hash: "accounts" },
 

@@ -88,6 +88,8 @@ export const unifiedChildLabel = (mode: SiteMode | UnifiedChildMode): string => 
       return "Tailspace";
     case "news":
       return "News";
+    case "floofgens":
+      return "Floofgens";
     default:
       return mode;
   }
@@ -95,7 +97,9 @@ export const unifiedChildLabel = (mode: SiteMode | UnifiedChildMode): string => 
 
 export const unifiedChildIcon = (mode: SiteMode | UnifiedChildMode): string => {
   switch (mode) {
-    case "e6ai":
+    case "blep":
+      return "mdi-heart";
+    case "floofgens":
       return "$tanukiAi";
     case "furbooru":
       return "mdi-dog";

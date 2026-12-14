@@ -62,11 +62,16 @@ User-operated tests for **guest functionality only**: no API keys, cookies, pass
 - [ ] **Saved posts** (`#/saved`): bookmark a post, find it in list, remove bookmark
 - [ ] Named **collections** on Saved: create, assign bookmark, filter by collection
 
-## e6ai
+## blep
 
-- [ ] Switch to e6ai mode; Posts load (default API base)
-- [ ] Search and open a post; terminology/pools behave for e6ai
-- [ ] Pools browse and open a pool reader with `?origin=e6ai` when applicable
+- [ ] Switch to blep mode; Posts load (https://blep.art/)
+- [ ] Search and open a post; pools and favorites behave like e621-family
+
+## Floofgens
+
+- [ ] Switch to Floofgens mode; Posts load (https://floofgens.net/)
+- [ ] Search and open a post; flat-tag posts categorize in feeds
+- [ ] Pools browse and open a pool reader with `?origin=floofgens` when applicable
 
 ## Federated (Search only — not Following)
 
@@ -140,7 +145,7 @@ User-operated tests for **guest functionality only**: no API keys, cookies, pass
 
 ## Discovery tools (public data only)
 
-Use a **known public username** on e621/e6ai; leave username blank only where the tool does not require own favorites.
+Use a **known public username** on e621-family sites; leave username blank only where the tool does not require own favorites.
 
 - [ ] **Post Suggester**: run for public user; ranked results load
 - [ ] **Favorite Analyzer**: sample public favorites; tag ranks and export/copy

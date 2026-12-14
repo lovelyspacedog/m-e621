@@ -388,7 +388,9 @@ export class AnalyzeService {
       });
       // e621-family needs an explicit fav:user; skip unconfigured children.
       if (
-        (child.mode === "e621" || child.mode === "e6ai") &&
+        (child.mode === "e621" ||
+          child.mode === "blep" ||
+          child.mode === "floofgens") &&
         !childUsername
       ) {
         done += 1;
@@ -739,7 +741,8 @@ export class AnalyzeService {
 
 const modeSupportsOtherUserOnChild = (mode: UnifiedChildMode) =>
   mode === "e621" ||
-  mode === "e6ai" ||
+  mode === "blep" ||
+  mode === "floofgens" ||
   mode === "furaffinity" ||
   mode === "sofurry";
 

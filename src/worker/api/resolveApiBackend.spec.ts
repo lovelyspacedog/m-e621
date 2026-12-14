@@ -4,7 +4,8 @@ import { resolveApiBackend } from "./resolveApiBackend";
 
 const MODE_BACKEND: Array<[SiteMode, string]> = [
   ["e621", "e621"],
-  ["e6ai", "e621"],
+  ["blep", "e621"],
+  ["floofgens", "e621"],
   ["local", "e621"],
   ["furbooru", "furbooru"],
   ["inkbunny", "inkbunny"],

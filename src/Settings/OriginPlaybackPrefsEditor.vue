@@ -64,7 +64,8 @@ import type { SiteMode } from "@/services/types";
 
 const ORIGIN_PREF_MODES: SiteMode[] = [
   "e621",
-  "e6ai",
+  "blep",
+  "floofgens",
   "furbooru",
   "inkbunny",
   "furaffinity",

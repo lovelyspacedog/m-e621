@@ -311,7 +311,7 @@
       v-model="poolsOriginTipOpen"
     >
       <p class="mb-3">
-        In Federated mode, Pools merges e621, e6ai, and Furbooru gallery results.
+        In Federated mode, Pools merges e621, blep, Floofgens, and Furbooru gallery results.
         Small origin icons on cards show which site a pool comes from. Inkbunny
         pools open from watches, pool chips, or by ID — there is no free-text IB
         name search.
@@ -1191,7 +1191,7 @@ const fetchPoolsByName = async (append: boolean) => {
     const withTailspace = includeTailspaceComics.value;
     if (!children.length && !withTailspace) {
       error.value =
-        "No e621, e6ai, Furbooru, or Tailspace comics sources — enable sites under Sites in Pools";
+        "No e621, blep, Floofgens, Furbooru, or Tailspace comics sources — enable sites under Sites in Pools";
       if (!append) pools.value = [];
       hasMore.value = false;
       searched.value = true;
@@ -1310,7 +1310,7 @@ const fetchPoolsByTags = async (append: boolean) => {
     if (!children.length) {
       if (generation !== tagsFetchGeneration) return;
       error.value =
-        "No e621 or e6ai sites enabled — turn them on in Federated Account settings (Furbooru galleries are name-browse only)";
+        "No e621-family list sources enabled — turn on e621, blep, or Floofgens in Federated settings (Furbooru galleries are name-browse only)";
       if (!append) pools.value = [];
       hasMore.value = false;
       searched.value = true;

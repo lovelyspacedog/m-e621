@@ -115,7 +115,8 @@ const originModeStamp = (mode?: SiteMode): UnifiedChildMode | undefined => {
   if (!mode) return undefined;
   if (
     mode === "e621" ||
-    mode === "e6ai" ||
+    mode === "blep" ||
+    mode === "floofgens" ||
     mode === "furbooru" ||
     mode === "inkbunny" ||
     mode === "furaffinity" ||

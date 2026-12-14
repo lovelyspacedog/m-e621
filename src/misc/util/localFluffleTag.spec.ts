@@ -19,13 +19,17 @@ const hit = (
 });
 
 describe("e6IdFromUrl / pickE6FluffleHit", () => {
-  it("parses e621 and e6ai post URLs", () => {
+  it("parses e621-family post URLs", () => {
     expect(e6IdFromUrl("https://e621.net/posts/123")).toEqual({
       mode: "e621",
       id: 123,
     });
+    expect(e6IdFromUrl("https://blep.art/posts/9")).toEqual({
+      mode: "blep",
+      id: 9,
+    });
     expect(e6IdFromUrl("https://e6ai.net/posts/9")).toEqual({
-      mode: "e6ai",
+      mode: "floofgens",
       id: 9,
     });
     expect(e6IdFromUrl("https://furaffinity.net/view/1")).toBeNull();

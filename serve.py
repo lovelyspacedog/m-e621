@@ -396,11 +396,11 @@ def _git_pull_enabled() -> bool:
         return False
 
 
-FAVORITE_HOSTS = frozenset({"e621.net", "e926.net", "e6ai.net"})
+FAVORITE_HOSTS = frozenset({"e621.net", "blep.art", "floofgens.net"})
 FAVORITE_PATH = re.compile(r"^/api/favorites(?:/(\d+))?$")
 VOTES_PATH = re.compile(r"^/api/votes/?$")
 COMMENTS_PATH = re.compile(r"^/api/comments/?$")
-MEDIA_HOST_SUFFIXES = (".e621.net", ".e926.net", ".e6ai.net")
+MEDIA_HOST_SUFFIXES = (".e621.net", ".blep.art", ".floofgens.net")
 TAILSPACE_BASE = "https://tailspace.com"
 TAILSPACE_CDN = "https://pics.tailspace.com"
 # Comic/post media CDN for /api/download (Pools covers, Save Locally, etc.).

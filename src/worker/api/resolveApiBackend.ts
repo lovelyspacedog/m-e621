@@ -59,7 +59,14 @@ export const resolveApiBackend = (baseUrl: string, mode?: SiteMode): ApiBackend 
   if (mode === "sofurry") return "sofurry";
   if (mode === "murrtube") return "murrtube";
   if (mode === "badpups") return "badpups";
-  if (mode === "e621" || mode === "e6ai" || mode === "local") return "e621";
+  if (
+    mode === "e621" ||
+    mode === "blep" ||
+    mode === "floofgens" ||
+    mode === "local"
+  ) {
+    return "e621";
+  }
   if (isFurbooruUrl(baseUrl)) return "furbooru";
   if (isInkbunnyUrl(baseUrl)) return "inkbunny";
   if (isFurAffinityUrl(baseUrl)) return "furaffinity";

@@ -6,7 +6,7 @@ Onboarding for other AI agents. Prefer this file plus `README.md` / `README-CONT
 
 **PawDeck** (`package.json` name `pawdeck`, GitHub `lovelyspacedog/m-e621`) is a personal, AI-assisted fork of [Material e621](https://github.com/avoonix/material-e621). It is a Vue 3 SPA that browses multiple furry imageboards and a local media folder from one UI. User-facing branding lives in `src/misc/util/brand.ts` (`APP_NAME`). Host paths, env vars (`M_E621_*`), and Local sidecars stay `m-e621`. Intended public instance: **https://pawdeck.tonypup.box.ca** (until Expedition cutover, Live may still resolve at `https://pawfeed.tonypup.box.ca`).
 
-Supported **site modes** (`SiteMode` in `src/services/types.ts`): `e621`, `e6ai`, `furbooru`, `inkbunny`, `furaffinity`, `weasyl`, `itaku`, `sofurry`, `video`, `murrtube`, `badpups`, `news`, `tailspace`, `u18chan`, `local`, `unified`. (`murrtube` / `badpups` remain for origin stamps and child profiles; the picker uses `video`.)
+Supported **site modes** (`SiteMode` in `src/services/types.ts`): `e621`, `blep`, `floofgens`, `furbooru`, `inkbunny`, `furaffinity`, `weasyl`, `itaku`, `sofurry`, `video`, `murrtube`, `badpups`, `news`, `tailspace`, `u18chan`, `local`, `unified`. (`murrtube` / `badpups` remain for origin stamps and child profiles; the picker uses `video`.)
 
 - **Federated** is the UI label for SiteMode `"unified"` (code, profiles, URLs, and merge helpers still use `unified`). Date-merges remote gallery children into a Search or Following feed.
 - **Tailspace, News, Local, and Video (`video` hub; children `murrtube` / `badpups`) are not Federated Posts children.** Greyed on landing chips (`isFederatedIncompatible`).
@@ -220,7 +220,7 @@ Load order: process env wins; then `~/.config/m-e621/env`, then `deploy.env` (`l
 
 **Auth (passwords are not stored in profiles):**
 
-- e621 / e6ai: username + API key (HTTP Basic via proxy).
+- e621-family (e621, blep, floofgens): username + API key (HTTP Basic via proxy).
 - Furbooru / Weasyl: API key.
 - Itaku: `Authorization: Token …`.
 - Inkbunny: SID login; `userId` kept on the profile.
@@ -228,7 +228,7 @@ Load order: process env wins; then `~/.config/m-e621/env`, then `deploy.env` (`l
 - SoFurry: email/password or pasted cookies (session only).
 - Tailspace: password or `tailspace_session` cookie.
 
-**External APIs / hosts:** e621.net, e6ai.net, furbooru.org (Philomena; Cloudflare bot challenge via `furbooru_cf.py`), inkbunny.net, furaffinity.net, weasyl.com, itaku.ee, sofurry.com, flayrah.com / dogpatch.press / infurnation.com / furrywritersguild.com (News RSS), tailspace.com, [Fluffle](https://api.fluffle.xyz/exact-search-by-file) reverse-image (stills only; max 4 MiB).
+**External APIs / hosts:** e621.net, blep.art, floofgens.net, furbooru.org (Philomena; Cloudflare bot challenge via `furbooru_cf.py`), inkbunny.net, furaffinity.net, weasyl.com, itaku.ee, sofurry.com, flayrah.com / dogpatch.press / infurnation.com / furrywritersguild.com (News RSS), tailspace.com, [Fluffle](https://api.fluffle.xyz/exact-search-by-file) reverse-image (stills only; max 4 MiB).
 
 PWA: `registerType: 'prompt'`, `display: "standalone"`, update poll every 10 minutes, Workbox max cache **4 MiB**, `ruffle/**` excluded from precache, `/api/` denylisted from navigate fallback. Start URL `/#/posts`.
 

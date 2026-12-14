@@ -173,7 +173,7 @@ const run = async () => {
 
     const origins: PoolOriginMode[] =
       siteMode.activeMode === "unified"
-        ? ["e621", "e6ai", "furbooru"]
+        ? ["e621", "blep", "floofgens", "furbooru"]
         : siteMode.activeMode === "furbooru"
           ? ["furbooru"]
           : isE621FamilyMode(siteMode.activeMode)

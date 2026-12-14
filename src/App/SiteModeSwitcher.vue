@@ -157,7 +157,8 @@ const chipModes = computed((): SiteMode[] => {
 
 const modeIcon = (mode: SiteMode) => {
   switch (mode) {
-    case "e6ai": return "$tanukiAi";
+    case "blep": return "mdi-heart";
+    case "floofgens": return "$tanukiAi";
     case "local": return "mdi-harddisk";
     case "tailspace": return "mdi-rocket-launch";
     case "u18chan": return "mdi-view-grid-plus";

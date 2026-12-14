@@ -33,12 +33,13 @@ export const historyNavigationShortcuts: Shortcut[] = [
 ];
 
 export const defaultSettings: ISettingsServiceState = {
-  configVersion: 62,
+  configVersion: 63,
   activeMode: "e621",
   previousModeBeforeUnified: null,
   profiles: {
     e621: createEmptySiteProfile("e621"),
-    e6ai: createEmptySiteProfile("e6ai"),
+    blep: createEmptySiteProfile("blep"),
+    floofgens: createEmptySiteProfile("floofgens"),
     local: createEmptySiteProfile("local"),
     tailspace: createEmptySiteProfile("tailspace"),
     u18chan: createEmptySiteProfile("u18chan"),
@@ -234,9 +235,10 @@ export const defaultSettings: ISettingsServiceState = {
   },
 };
 
-// Seed e621 profile from mirrors (includes Hot / Popular searches); e6ai and local stay empty.
+// Seed e621 profile from mirrors (includes Hot / Popular searches); blep/floofgens/local stay empty.
 defaultSettings.profiles.e621 = profileFromMirrors(defaultSettings);
-defaultSettings.profiles.e6ai = createEmptySiteProfile("e6ai");
+defaultSettings.profiles.blep = createEmptySiteProfile("blep");
+defaultSettings.profiles.floofgens = createEmptySiteProfile("floofgens");
 defaultSettings.profiles.local = createEmptySiteProfile("local");
 defaultSettings.profiles.tailspace = createEmptySiteProfile("tailspace");
 defaultSettings.profiles.u18chan = createEmptySiteProfile("u18chan");

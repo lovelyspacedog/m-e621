@@ -12,7 +12,7 @@ import { applyActiveProfileToMirrors, createEmptySiteProfile, profileFromMirrors
 import { normalizeSavedSearches } from "./savedSearchNormalize";
 import { supportsLocalBrowse } from "@/misc/util/tauriLocalFs";
 import { clampDedicatedGridMinPx } from "@/misc/util/dedicatedGridMin";
-import { normalizeE6aiApiBaseUrl } from "@/misc/util/e6aiBaseUrl";
+import { migrateE6aiToBlepFloofgens } from "@/services/migrateBlepFloofgens";
 
 localforage.config({
   description: "",
@@ -487,11 +487,15 @@ class PersistanceService {
       newState.configVersion = 15;
     }
     if (newState.configVersion < 16) {
-      const mode = newState.misc?.urls?.e621?.includes("e6ai") ? ("e6ai" as const) : ("e621" as const);
+      const url = newState.misc?.urls?.e621 || "";
+      const legacyAi =
+        url.includes("e6ai") || url.includes("e926");
+      const mode = legacyAi ? ("floofgens" as const) : ("e621" as const);
       newState.activeMode = mode;
       newState.profiles = {
         e621: createEmptySiteProfile("e621"),
-        e6ai: createEmptySiteProfile("e6ai"),
+        blep: createEmptySiteProfile("blep"),
+        floofgens: createEmptySiteProfile("floofgens"),
         local: createEmptySiteProfile("local"),
         tailspace: createEmptySiteProfile("tailspace"),
         u18chan: createEmptySiteProfile("u18chan"),
@@ -514,7 +518,7 @@ class PersistanceService {
         profiles: newState.profiles,
       } as ISettingsServiceState);
       if (mode === "e621") {
-        newState.profiles.e6ai = createEmptySiteProfile("e6ai");
+        newState.profiles.floofgens = createEmptySiteProfile("floofgens");
       } else {
         newState.profiles.e621 = createEmptySiteProfile("e621");
         // Keep default Hot/Popular on e621 for when user switches back.
@@ -526,7 +530,8 @@ class PersistanceService {
       if (!newState.profiles) {
         newState.profiles = {
           e621: createEmptySiteProfile("e621"),
-          e6ai: createEmptySiteProfile("e6ai"),
+          blep: createEmptySiteProfile("blep"),
+          floofgens: createEmptySiteProfile("floofgens"),
           local: createEmptySiteProfile("local"),
           tailspace: createEmptySiteProfile("tailspace"),
           u18chan: createEmptySiteProfile("u18chan"),
@@ -738,7 +743,8 @@ class PersistanceService {
       if (!newState.profiles) {
         newState.profiles = {
           e621: createEmptySiteProfile("e621"),
-          e6ai: createEmptySiteProfile("e6ai"),
+          blep: createEmptySiteProfile("blep"),
+          floofgens: createEmptySiteProfile("floofgens"),
           local: createEmptySiteProfile("local"),
           tailspace: createEmptySiteProfile("tailspace"),
           u18chan: createEmptySiteProfile("u18chan"),
@@ -1053,10 +1059,18 @@ class PersistanceService {
       newState.configVersion = 59;
     }
     if (newState.configVersion < 60) {
-      if (newState.profiles?.e6ai?.baseUrl) {
-        newState.profiles.e6ai.baseUrl = normalizeE6aiApiBaseUrl(
-          newState.profiles.e6ai.baseUrl,
-        );
+      const legacyE6ai = (newState.profiles as Record<string, SiteProfile | undefined>)
+        ?.e6ai;
+      if (legacyE6ai?.baseUrl) {
+        const raw = legacyE6ai.baseUrl.trim();
+        try {
+          const host = new URL(raw).hostname.toLowerCase();
+          if (host === "e6ai.net" || host === "www.e6ai.net") {
+            legacyE6ai.baseUrl = "https://e926.net/";
+          }
+        } catch {
+          legacyE6ai.baseUrl = "https://e926.net/";
+        }
       }
       newState.configVersion = 60;
     }
@@ -1084,6 +1098,10 @@ class PersistanceService {
         newState.artistWatchlist = { entries: [] };
       }
       newState.configVersion = 62;
+    }
+    if (newState.configVersion < 63) {
+      migrateE6aiToBlepFloofgens(newState);
+      newState.configVersion = 63;
     }
     if (
       newState.previousModeBeforeUnified !== null &&
@@ -1195,7 +1213,8 @@ class PersistanceService {
     if (!newState.profiles) {
       newState.profiles = {
         e621: createEmptySiteProfile("e621"),
-        e6ai: createEmptySiteProfile("e6ai"),
+        blep: createEmptySiteProfile("blep"),
+        floofgens: createEmptySiteProfile("floofgens"),
         local: createEmptySiteProfile("local"),
         tailspace: createEmptySiteProfile("tailspace"),
         u18chan: createEmptySiteProfile("u18chan"),
@@ -1213,7 +1232,9 @@ class PersistanceService {
       };
     }
     newState.profiles.e621 = newState.profiles.e621 || createEmptySiteProfile("e621");
-    newState.profiles.e6ai = newState.profiles.e6ai || createEmptySiteProfile("e6ai");
+    newState.profiles.blep = newState.profiles.blep || createEmptySiteProfile("blep");
+    newState.profiles.floofgens =
+      newState.profiles.floofgens || createEmptySiteProfile("floofgens");
     newState.profiles.local = newState.profiles.local || createEmptySiteProfile("local");
     newState.profiles.tailspace = newState.profiles.tailspace || createEmptySiteProfile("tailspace");
     newState.profiles.u18chan = newState.profiles.u18chan || createEmptySiteProfile("u18chan");
@@ -1239,7 +1260,8 @@ class PersistanceService {
     if (!newState.profiles.unified.unifiedSites) {
       newState.profiles.unified.unifiedSites = {
         e621: true,
-        e6ai: true,
+        blep: true,
+        floofgens: true,
         furbooru: true,
         inkbunny: true,
         furaffinity: true,
@@ -1285,7 +1307,8 @@ class PersistanceService {
     }
     if (
       newState.activeMode !== "e621" &&
-      newState.activeMode !== "e6ai" &&
+      newState.activeMode !== "blep" &&
+      newState.activeMode !== "floofgens" &&
       newState.activeMode !== "local" &&
       newState.activeMode !== "tailspace" &&
       newState.activeMode !== "furbooru" &&
@@ -1327,9 +1350,10 @@ class PersistanceService {
     }
     // Normalize base URLs
     newState.profiles.e621.baseUrl = newState.profiles.e621.baseUrl || SITE_MODE_URLS.e621;
-    newState.profiles.e6ai.baseUrl = normalizeE6aiApiBaseUrl(
-      newState.profiles.e6ai.baseUrl || SITE_MODE_URLS.e6ai,
-    );
+    newState.profiles.blep.baseUrl =
+      newState.profiles.blep.baseUrl || SITE_MODE_URLS.blep;
+    newState.profiles.floofgens.baseUrl =
+      newState.profiles.floofgens.baseUrl || SITE_MODE_URLS.floofgens;
     newState.profiles.furbooru.baseUrl = newState.profiles.furbooru.baseUrl || SITE_MODE_URLS.furbooru;
     newState.profiles.inkbunny.baseUrl = newState.profiles.inkbunny.baseUrl || SITE_MODE_URLS.inkbunny;
     newState.profiles.furaffinity.baseUrl = newState.profiles.furaffinity.baseUrl || SITE_MODE_URLS.furaffinity;

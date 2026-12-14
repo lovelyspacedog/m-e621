@@ -68,14 +68,14 @@ export interface SavedSearchEntry {
 export const UNGROUPED_FAVORITE_GROUP_ID = "ungrouped";
 export const UNGROUPED_SAVED_SEARCH_GROUP_ID = "ungrouped";
 
-export type SiteMode = "e621" | "e6ai" | "local" | "tailspace" | "u18chan" | "news" | "furbooru" | "inkbunny" | "furaffinity" | "weasyl" | "itaku" | "sofurry" | "murrtube" | "badpups" | "video" | "unified";
+export type SiteMode = "e621" | "blep" | "floofgens" | "local" | "tailspace" | "u18chan" | "news" | "furbooru" | "inkbunny" | "furaffinity" | "weasyl" | "itaku" | "sofurry" | "murrtube" | "badpups" | "video" | "unified";
 
 /** Child backends under Video mode (origin stamps / site filters). Not Federated children. */
 export type VideoChildMode = "murrtube" | "badpups";
 
 export type VideoSites = Record<VideoChildMode, boolean>;
 
-export type UnifiedChildMode = "e621" | "e6ai" | "furbooru" | "inkbunny" | "furaffinity" | "weasyl" | "itaku" | "sofurry";
+export type UnifiedChildMode = "e621" | "blep" | "floofgens" | "furbooru" | "inkbunny" | "furaffinity" | "weasyl" | "itaku" | "sofurry";
 
 export type SavedPostOrigin = UnifiedChildMode | VideoChildMode | "u18chan";
 
@@ -183,7 +183,7 @@ export type FlayrahFeedLayout = NewsFeedLayout;
 export type FlayrahNewsState = NewsState;
 
 /** Origins that can open `/pools/:id?origin=` (reader + watch). */
-export type PoolOriginMode = "e621" | "e6ai" | "inkbunny" | "furbooru";
+export type PoolOriginMode = "e621" | "blep" | "floofgens" | "inkbunny" | "furbooru";
 
 /** Federated Pools browse / watched rows — Tailspace comics join when Include is on. */
 export type PoolBrowseOrigin = PoolOriginMode | "tailspace";
@@ -226,7 +226,7 @@ export interface WatchedU18chanEntry {
   lastSeenUpdatedAt?: string;
 }
 
-export const UNIFIED_CHILD_MODES: UnifiedChildMode[] = ["e621", "e6ai", "furbooru", "inkbunny", "furaffinity", "weasyl", "itaku", "sofurry"];
+export const UNIFIED_CHILD_MODES: UnifiedChildMode[] = ["e621", "blep", "floofgens", "furbooru", "inkbunny", "furaffinity", "weasyl", "itaku", "sofurry"];
 
 export type UnifiedSites = Record<UnifiedChildMode, boolean>;
 
@@ -235,7 +235,8 @@ export type UnifiedFeedSource = "search" | "following";
 
 export const defaultUnifiedSites = (): UnifiedSites => ({
   e621: true,
-  e6ai: true,
+  blep: true,
+  floofgens: true,
   furbooru: true,
   inkbunny: true,
   furaffinity: true,
@@ -246,7 +247,8 @@ export const defaultUnifiedSites = (): UnifiedSites => ({
 
 export const SITE_MODE_URLS: Record<SiteMode, string> = {
   e621: "https://e621.net/",
-  e6ai: "https://e926.net/",
+  blep: "https://blep.art/",
+  floofgens: "https://floofgens.net/",
   local: "",
   tailspace: "https://tailspace.com/",
   u18chan: "https://u18chan.com/",
@@ -411,7 +413,8 @@ export interface ISettingsServiceState {
     | 59
     | 60
     | 61
-    | 62;
+    | 62
+    | 63;
   activeMode: SiteMode;
   /** Mode before entering Federated; restored when leaving or demoting on landing. */
   previousModeBeforeUnified: SiteMode | null;

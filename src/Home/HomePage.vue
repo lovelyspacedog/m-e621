@@ -264,7 +264,7 @@
       <p class="mb-0">
         Home gathers wake hits, watches, Saved, and browse shortcuts for the
         current site profile. Artist Dashboard stays under Tools on e621 and
-        e6ai.
+        blep / Floofgens.
       </p>
     </TipDialog>
   </v-container>

@@ -94,7 +94,8 @@ const ensureUngroupedSearches = (searches: SiteProfile["searches"]) => {
 export const queryLanguageFamily = (mode: SiteMode): string | null => {
   switch (mode) {
     case "e621":
-    case "e6ai":
+    case "blep":
+    case "floofgens":
       return "e6";
     case "furbooru":
     case "inkbunny":

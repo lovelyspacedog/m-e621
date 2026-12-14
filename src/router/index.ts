@@ -539,7 +539,7 @@ router.beforeEach((to, from) => {
     ) {
       return { name: blockedToolRedirectName(mode), query: to.query };
     }
-    // Federated pool reader needs ?origin=e621|e6ai|inkbunny|furbooru (IDs collide across sites).
+    // Federated pool reader needs ?origin=e621|blep|floofgens|inkbunny|furbooru (IDs collide across sites).
     if (
       mode === "unified" &&
       to.name === "Pool" &&

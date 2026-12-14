@@ -25,7 +25,8 @@ import type { EnhancedPost } from "@/worker/ApiService";
 const ALL_SITE_MODES: SiteMode[] = [
   "unified",
   "e621",
-  "e6ai",
+  "blep",
+  "floofgens",
   "furbooru",
   "inkbunny",
   "furaffinity",
@@ -88,7 +89,8 @@ export const useSiteModeStore = defineStore("site-mode", () => {
   const isUnified = computed(() => main.activeMode === "unified");
   const activeLabel = computed(() => {
     switch (main.activeMode) {
-      case "e6ai": return "e6ai";
+      case "blep": return "blep";
+      case "floofgens": return "floofgens";
       case "local": return "local";
       case "tailspace": return "tailspace";
       case "u18chan": return "u18chan";

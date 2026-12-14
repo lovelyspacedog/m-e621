@@ -12,23 +12,23 @@ describe("WatchedPoolsStore", () => {
     const store = useWatchedPoolsStore();
 
     store.add("e621", 42);
-    store.add("e6ai", 42);
+    store.add("blep", 42);
 
     expect(store.isWatched("e621", 42)).toBe(true);
-    expect(store.isWatched("e6ai", 42)).toBe(true);
+    expect(store.isWatched("blep", 42)).toBe(true);
     expect(store.entriesFor("e621")).toHaveLength(1);
-    expect(store.entriesFor("e6ai")).toHaveLength(1);
+    expect(store.entriesFor("blep")).toHaveLength(1);
   });
 
   it("toggles only the selected site entry", () => {
     const store = useWatchedPoolsStore();
     store.add("e621", 7);
-    store.add("e6ai", 7);
+    store.add("floofgens", 7);
 
     expect(store.toggle("e621", 7)).toBe(false);
 
     expect(store.isWatched("e621", 7)).toBe(false);
-    expect(store.isWatched("e6ai", 7)).toBe(true);
+    expect(store.isWatched("floofgens", 7)).toBe(true);
   });
 
   it("does not add a duplicate watch", () => {

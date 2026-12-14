@@ -3,7 +3,7 @@ import { originModeOf } from "@/misc/util/postOrigin";
 
 /** e621 / e6ai shaped features (pools, dashboard, wiki). */
 export const isE621FamilyMode = (mode: SiteMode): boolean =>
-  mode === "e621" || mode === "e6ai";
+  mode === "e621" || mode === "blep" || mode === "floofgens";
 
 /**
  * Modes with their own browse routes (not `/posts` / getPosts).
@@ -37,7 +37,8 @@ export const modeSupportsDiscoveryTools = (mode: SiteMode): boolean =>
  */
 export const modeSupportsOtherUserFavorites = (mode: SiteMode): boolean =>
   mode === "e621" ||
-  mode === "e6ai" ||
+  mode === "blep" ||
+  mode === "floofgens" ||
   mode === "furaffinity" ||
   mode === "sofurry";
 

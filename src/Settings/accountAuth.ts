@@ -32,8 +32,8 @@ export const formatE621FamilyAuthError = (error: unknown): string => {
   if (raw.includes("SessionLoader::AuthenticationFailure")) {
     return [
       "Credentials are invalid: SessionLoader::AuthenticationFailure.",
-      "Create the API key on the same host as your e6ai API URL (https://e926.net/).",
-      "e621 keys do not work on e6ai/e926.",
+      "Create the API key on the same host as the API URL in Settings (each booru is separate).",
+      "e621 keys do not work on blep, Floofgens, or other instances.",
     ].join(" ");
   }
   return `Credentials are invalid: ${raw}`;

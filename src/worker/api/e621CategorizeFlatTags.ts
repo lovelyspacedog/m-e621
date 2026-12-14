@@ -67,7 +67,8 @@ function partitionFlatTags(
     const name = String(raw || "").trim();
     if (!name) continue;
     const bucket = categoryByName.get(name) || "general";
-    out[bucket].push(name);
+    const list = out[bucket];
+    if (list) list.push(name);
   }
   return out;
 }

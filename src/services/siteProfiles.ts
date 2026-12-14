@@ -4,7 +4,6 @@ import type { ISettingsServiceState, SiteMode, SiteProfile } from "./types";
 import { BlacklistMode, SITE_MODE_URLS, UNGROUPED_FAVORITE_GROUP_ID, defaultUnifiedSites } from "./types";
 import { defaultVideoSites } from "@/misc/util/videoMode";
 import { emptySavedSearchGroups, normalizeSavedSearches } from "./savedSearchNormalize";
-import { normalizeE6aiApiBaseUrl } from "@/misc/util/e6aiBaseUrl";
 
 const cloneRaw = <T>(value: T, fallback: T): T => {
   if (value == null) return clone(fallback);
@@ -120,7 +119,8 @@ export const profileHasAuthMaterial = (
     case "weasyl":
       return !!key;
     case "e621":
-    case "e6ai":
+    case "blep":
+    case "floofgens":
       return !!user && !!key;
     case "inkbunny":
       return !!key; // SID; userId optional metadata
@@ -184,8 +184,7 @@ export const setLiveBaseUrl = (
   value: string,
 ) => {
   const profile = ensureSiteProfile(state, mode);
-  profile.baseUrl =
-    mode === "e6ai" ? normalizeE6aiApiBaseUrl(value) : value;
+  profile.baseUrl = value;
   if (
     state.activeMode === mode ||
     (state.activeMode === "unified" && mode === "e621")

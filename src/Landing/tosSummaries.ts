@@ -69,43 +69,33 @@ export const tosSummaries: TosSummary[] = [
     ],
   },
   {
-    id: "e6ai",
-    name: "e6AI",
-    sourceUrl: "https://e6ai.net/wiki_pages/2",
-    sourceLabel: "Terms of Service",
-    note: "Official wiki page last revised October 2, 2025. Structure matches e621; PawDeck summary checked against that revision.",
+    id: "blep",
+    name: "blep",
+    sourceUrl: "https://blep.art/help/tou",
+    sourceLabel: "Terms of Use",
+    note: "e621-family API site; read blep’s live Terms of Use and API help for the authoritative text.",
     sections: [
       {
-        heading: "Who it binds",
-        paragraphs: [
-          "Also operated by Dragon Fruit Ventures LLC. Structure mirrors e621: Terms of Use plus Code of Conduct and Privacy Policy.",
-        ],
+        heading: "API use",
         bullets: [
-          "18+ only",
-          "Changes take effect when posted; continued use accepts them",
-          "Keep credentials confidential; do not share login access",
+          "Use a descriptive User-Agent / _client query as required by their API help",
+          "Respect rate limits and site rules when automating",
         ],
       },
+    ],
+  },
+  {
+    id: "floofgens",
+    name: "Floofgens",
+    sourceUrl: "https://floofgens.net/help/tou",
+    sourceLabel: "Terms of Use",
+    note: "Stock e621ng instance; PawDeck summary is abbreviated — follow Floofgens’ published terms and API policy.",
+    sections: [
       {
-        heading: "Your content",
+        heading: "API use",
         bullets: [
-          "Limited license for hosting/display/moderation; you retain ownership",
-          "Must meet content standards and community rules",
-          "Enforcement can include removal and account disablement",
-        ],
-      },
-      {
-        heading: "Prohibited use (high level)",
-        bullets: [
-          "Illegal activity; harming or exploiting minors",
-          "Spam, impersonation, malware, or attacks on the service",
-          "Bots/crawlers only for non-malicious use that follows their published API / bot guidelines",
-        ],
-      },
-      {
-        heading: "Liability and disputes",
-        paragraphs: [
-          "As-is service with disclaimers and liability limits. US/Canada users fall under a special arbitration clause; bring claims promptly (generally within one year). Read the e6AI original for AI-site-specific wording — do not assume every e621 sentence is identical.",
+          "Non-empty User-Agent required; default library agents may be blocked",
+          "Hard rate limit of two requests per second",
         ],
       },
     ],

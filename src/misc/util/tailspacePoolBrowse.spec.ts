@@ -104,7 +104,7 @@ describe("tailspaceComicToPoolListItem", () => {
           post_count: 5,
           updated_at: "2026-09-16T00:00:00.000Z",
           created_at: "2026-01-01T00:00:00.000Z",
-          originMode: "e6ai" as const,
+          originMode: "floofgens" as const,
         },
       ],
       "updated_at",

@@ -102,7 +102,7 @@ describe("mergeFavoriteTags", () => {
 
   it("creates missing groups by name and keeps tags in them", () => {
     const target = createEmptySiteProfile("e621").favorites;
-    const source = createEmptySiteProfile("e6ai").favorites;
+    const source = createEmptySiteProfile("floofgens").favorites;
     source.groups.push({
       id: "canines",
       name: "Canines",
@@ -181,11 +181,11 @@ describe("copyProfileLists", () => {
     expect(state.blacklist.tags).toEqual([["keep-me"]]);
   });
 
-  it("merges saved searches e621→e6ai and refuses FA→e621", () => {
-    expect(canCopySavedSearches("e621", "e6ai")).toBe(true);
+  it("merges saved searches e621→floofgens and refuses FA→e621", () => {
+    expect(canCopySavedSearches("e621", "floofgens")).toBe(true);
     expect(canCopySavedSearches("furaffinity", "e621")).toBe(false);
 
-    const state = blankState("e6ai");
+    const state = blankState("floofgens");
     state.profiles.e621.searches.entries.push({
       id: "s1",
       name: "wolves",
@@ -195,7 +195,7 @@ describe("copyProfileLists", () => {
     });
     const result = copyProfileLists(state, {
       from: "e621",
-      to: "e6ai",
+      to: "floofgens",
       kind: "searches",
       mode: "merge",
     });
@@ -205,7 +205,7 @@ describe("copyProfileLists", () => {
     expect(() =>
       copyProfileLists(state, {
         from: "furaffinity",
-        to: "e6ai",
+        to: "floofgens",
         kind: "searches",
         mode: "merge",
       }),
@@ -223,7 +223,7 @@ describe("mergeSavedSearches", () => {
       groupId: UNGROUPED_SAVED_SEARCH_GROUP_ID,
       order: 0,
     });
-    const source = createEmptySiteProfile("e6ai").searches;
+    const source = createEmptySiteProfile("floofgens").searches;
     source.entries.push(
       {
         id: "b",

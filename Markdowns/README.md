@@ -57,7 +57,7 @@ Try the public instance: **[pawdeck.tonypup.box.ca](https://pawdeck.tonypup.box.
 
 ## Highlights
 
-- **Many sites, one UI** — e621, e6ai, Furbooru, Inkbunny, FurAffinity, Weasyl, Itaku, SoFurry, Tailspace, plus News, optional Video (Murrtube / Badpups), and u18chan Indices. → [Site modes](./README-CONTINUED.md#site-modes)
+- **Many sites, one UI** — e621, blep, Floofgens, Furbooru, Inkbunny, FurAffinity, Weasyl, Itaku, SoFurry, Tailspace, plus News, optional Video (Murrtube / Badpups), and u18chan Indices. → [Site modes](./README-CONTINUED.md#site-modes)
 - **Federated feed** — date-merge enabled children; duplicate collapse with alternate-origin chips; Federated pools / comics where supported. → [Site modes](./README-CONTINUED.md#site-modes)
 - **Local library** — browse folders on disk (Chromium File System Access or Tauri), fuzzy search, favorites, remux, Fluffle tagging for untagged stills. → [Local library](./README-CONTINUED.md#local-library)
 - **Per-site accounts** — auth, blacklist, favorites, history, and prefs stay independent per mode.
@@ -72,7 +72,7 @@ Federated Posts children are the eight gallery sites below. Local, News, Video, 
 
 | Site | Search | Following | Fav toggle | Comments | Pools | Federated |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| e621 / e6ai | ✓ | | ✓ | ✓ | ✓ | ✓ |
+| e621 / blep / Floofgens | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | Furbooru | ✓ | | ✓ | ✓ | ✓ | ✓ |
 | Inkbunny | ✓ | ✓ | | | ✓¹ | ✓ |
 | FurAffinity | ✓ | ✓ | ✓ | ✓ | | ✓ |

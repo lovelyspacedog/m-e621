@@ -15,6 +15,15 @@ export interface ChangelogSection {
  */
 export const changelogSections: ChangelogSection[] = [
   {
+    date: "2026-12-14",
+    title: "blep and Floofgens replace e6ai",
+    items: [
+      "Removed defunct e6ai mode; added blep.art and floofgens.net as full e621-family site modes (browse, pools, Federated, accounts)",
+      "Saved settings migrate e6ai profiles and e6ai:* bookmarks to Floofgens; Federated defaults include e621, blep, and Floofgens",
+      "Media and favorites proxies allow blep and Floofgens CDN hosts",
+    ],
+  },
+  {
     date: "2026-12-13",
     title: "Guest-test fixes",
     items: [

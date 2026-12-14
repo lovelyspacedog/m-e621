@@ -31,10 +31,15 @@ export type DuplicateOriginRef = {
 const HOST_TO_MODE: Record<string, UnifiedChildMode> = {
   "e621.net": "e621",
   "www.e621.net": "e621",
-  "e6ai.net": "e6ai",
-  "www.e6ai.net": "e6ai",
-  "e926.net": "e6ai",
-  "www.e926.net": "e6ai",
+  "blep.art": "blep",
+  "www.blep.art": "blep",
+  "cdn.blep.art": "blep",
+  "floofgens.net": "floofgens",
+  "www.floofgens.net": "floofgens",
+  "e6ai.net": "floofgens",
+  "www.e6ai.net": "floofgens",
+  "e926.net": "floofgens",
+  "www.e926.net": "floofgens",
   "furbooru.org": "furbooru",
   "www.furbooru.org": "furbooru",
   "inkbunny.net": "inkbunny",
@@ -81,7 +86,7 @@ export const parseSourcePostRef = (
   const mode = HOST_TO_MODE[host];
   if (!mode) return null;
 
-  if (mode === "e621" || mode === "e6ai") {
+  if (mode === "e621" || mode === "blep" || mode === "floofgens") {
     const m = path.match(/^\/posts\/(\d+)/);
     if (m) return { mode, id: Number(m[1]) };
   }

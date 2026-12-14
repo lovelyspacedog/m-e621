@@ -18,7 +18,8 @@ describe("buildUnifiedFetchArgs following source", () => {
     state.profiles.unified!.unifiedFeedSource = "following";
     state.profiles.unified!.unifiedSites = {
       e621: true,
-      e6ai: true,
+      blep: true,
+      floofgens: true,
       furbooru: true,
       inkbunny: true,
       furaffinity: true,
@@ -49,7 +50,8 @@ describe("buildUnifiedFetchArgs following source", () => {
     state.profiles.unified!.unifiedFeedSource = "following";
     state.profiles.unified!.unifiedSites = {
       e621: true,
-      e6ai: true,
+      blep: true,
+      floofgens: true,
       furbooru: true,
       inkbunny: true,
       furaffinity: true,
@@ -62,8 +64,9 @@ describe("buildUnifiedFetchArgs following source", () => {
     });
     expect(args.feedSource).toBe("following");
     expect(args.children.map((c) => c.mode).sort()).toEqual([
+      "blep",
       "e621",
-      "e6ai",
+      "floofgens",
       "furaffinity",
       "furbooru",
       "inkbunny",
@@ -78,7 +81,8 @@ describe("buildUnifiedFetchArgs following source", () => {
     state.profiles.unified!.unifiedFeedSource = "following";
     state.profiles.unified!.unifiedSites = {
       e621: true,
-      e6ai: false,
+      blep: true,
+      floofgens: false,
       furbooru: true,
       inkbunny: true,
       furaffinity: true,
@@ -90,6 +94,7 @@ describe("buildUnifiedFetchArgs following source", () => {
       forceAllEnabledChildren: true,
     });
     expect(args.children.map((c) => c.mode).sort()).toEqual([
+      "blep",
       "e621",
       "furaffinity",
       "furbooru",

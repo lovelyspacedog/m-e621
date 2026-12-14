@@ -4,7 +4,7 @@
       {{ kindLabel }} are per site.
       Copy from another mode into the current one.
       <template v-if="kind === 'searches'">
-        Same query language only (e621↔e6ai OK; cross-site refused).
+        Same query language only (e621-family copy OK; cross-site refused).
         Merge keeps group names when possible.
       </template>
       <template v-else-if="kind === 'favorites'">

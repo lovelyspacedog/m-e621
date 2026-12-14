@@ -9,24 +9,34 @@ import { authFromAccount } from "@/misc/util/postOrigin";
 import { toRaw } from "vue";
 
 /** Origins with a pools list API (Federated name/tags fan-out). */
-export const POOL_LIST_ORIGINS: PoolOriginMode[] = ["e621", "e6ai", "furbooru"];
+export const POOL_LIST_ORIGINS: PoolOriginMode[] = [
+  "e621",
+  "blep",
+  "floofgens",
+  "furbooru",
+];
 
 /** All pool reader / watch origins (`?origin=`). */
 export const POOL_ORIGIN_MODES: PoolOriginMode[] = [
   "e621",
-  "e6ai",
+  "blep",
+  "floofgens",
   "inkbunny",
   "furbooru",
 ];
 
 export const isPoolOriginMode = (value: unknown): value is PoolOriginMode =>
   value === "e621" ||
-  value === "e6ai" ||
+  value === "blep" ||
+  value === "floofgens" ||
   value === "inkbunny" ||
   value === "furbooru";
 
 export const isPoolListOrigin = (value: unknown): value is PoolOriginMode =>
-  value === "e621" || value === "e6ai" || value === "furbooru";
+  value === "e621" ||
+  value === "blep" ||
+  value === "floofgens" ||
+  value === "furbooru";
 
 /** Parse `?origin=` (or array query). */
 export const parsePoolOriginQuery = (raw: unknown): PoolOriginMode | null => {

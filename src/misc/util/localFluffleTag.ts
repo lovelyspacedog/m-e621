@@ -27,20 +27,38 @@ export type LocalFluffleTagResult = {
   errors: { path: string; message: string }[];
 };
 
-/** Prefer exact e621 / e6ai hits from a Fluffle result list. */
+export type E6FamilyFluffleMode = "e621" | "blep" | "floofgens";
+
+const hostToFluffleMode = (host: string): E6FamilyFluffleMode | null => {
+  const h = host.toLowerCase();
+  if (h === "e621.net" || h === "www.e621.net") return "e621";
+  if (h === "blep.art" || h === "www.blep.art") return "blep";
+  if (h === "floofgens.net" || h === "www.floofgens.net") return "floofgens";
+  if (h === "e6ai.net" || h === "www.e6ai.net" || h === "e926.net") {
+    return "floofgens";
+  }
+  return null;
+};
+
+/** Prefer exact e621-family hits from a Fluffle result list. */
 export const pickE6FluffleHit = (
   results: FluffleResult[],
-): { mode: "e621" | "e6ai"; id: number } | null => {
+): { mode: E6FamilyFluffleMode; id: number } | null => {
   for (const r of results) {
     if (r.match !== "exact" && r.match !== "probable") continue;
     const fromUrl = e6IdFromUrl(r.url);
     if (fromUrl) return fromUrl;
     const platform = (r.platform || "").toLowerCase();
-    if (
-      (platform === "e621" || platform === "e6ai") &&
-      /^\d+$/.test(String(r.id))
-    ) {
-      return { mode: platform === "e6ai" ? "e6ai" : "e621", id: Number(r.id) };
+    const mode =
+      platform === "e621"
+        ? "e621"
+        : platform === "blep"
+          ? "blep"
+          : platform === "floofgens" || platform === "e6ai"
+            ? "floofgens"
+            : null;
+    if (mode && /^\d+$/.test(String(r.id))) {
+      return { mode, id: Number(r.id) };
     }
   }
   return null;
@@ -48,16 +66,17 @@ export const pickE6FluffleHit = (
 
 export const e6IdFromUrl = (
   url: string | null | undefined,
-): { mode: "e621" | "e6ai"; id: number } | null => {
+): { mode: E6FamilyFluffleMode; id: number } | null => {
   if (!url) return null;
-  const m = String(url).match(
-    /https?:\/\/(?:www\.)?(e621|e6ai)\.net\/posts\/(\d+)/i,
-  );
-  if (!m) return null;
-  return {
-    mode: m[1]!.toLowerCase() === "e6ai" ? "e6ai" : "e621",
-    id: Number(m[2]),
-  };
+  try {
+    const u = new URL(url);
+    const mode = hostToFluffleMode(u.hostname);
+    const m = u.pathname.match(/^\/posts\/(\d+)/i);
+    if (mode && m) return { mode, id: Number(m[1]) };
+  } catch {
+    // ignore malformed URLs
+  }
+  return null;
 };
 
 /** Artist tags from Fluffle authors when no e6 hit exists. */

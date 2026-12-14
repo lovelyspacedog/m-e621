@@ -144,7 +144,7 @@ import { getApiService } from "@/worker/services";
 
 const main = useMainStore();
 
-type KeySiteMode = "e621" | "e6ai" | "furbooru";
+type KeySiteMode = "e621" | "blep" | "floofgens" | "furbooru";
 type AccountMode =
   | KeySiteMode
   | "inkbunny"
@@ -169,15 +169,23 @@ const keySites: KeySite[] = [
     mode: "e621",
     label: "e621",
     showUsername: true,
-    apiItems: ["https://e621.net/", "https://e926.net/", "https://e6ai.net/"],
+    apiItems: ["https://e621.net/"],
     favsName: "Favorites",
     favsTag: (username) => `fav:${username}`,
   },
   {
-    mode: "e6ai",
-    label: "e6ai",
+    mode: "blep",
+    label: "blep",
     showUsername: true,
-    apiItems: ["https://e926.net/"],
+    apiItems: ["https://blep.art/"],
+    favsName: "Favorites",
+    favsTag: (username) => `fav:${username}`,
+  },
+  {
+    mode: "floofgens",
+    label: "Floofgens",
+    showUsername: true,
+    apiItems: ["https://floofgens.net/"],
     favsName: "Favorites",
     favsTag: (username) => `fav:${username}`,
   },
@@ -192,14 +200,16 @@ const keySites: KeySite[] = [
 
 const fields = {
   e621: useAccountFields("e621"),
-  e6ai: useAccountFields("e6ai"),
+  blep: useAccountFields("blep"),
+  floofgens: useAccountFields("floofgens"),
   furbooru: useAccountFields("furbooru"),
 };
 
 const signedInModes = (): AccountMode[] => {
   const modes: AccountMode[] = [
     "e621",
-    "e6ai",
+    "blep",
+    "floofgens",
     "furbooru",
     "inkbunny",
     "furaffinity",
@@ -218,13 +228,15 @@ const signedInModes = (): AccountMode[] => {
 const openAccounts = ref<AccountMode | undefined>(signedInModes()[0]);
 const showSecret = reactive<Record<KeySiteMode, boolean>>({
   e621: false,
-  e6ai: false,
+  blep: false,
+  floofgens: false,
   furbooru: false,
 });
 
 const verification = reactive<Record<KeySiteMode, ReturnType<typeof emptyAuth>>>({
   e621: emptyAuth(),
-  e6ai: emptyAuth(),
+  blep: emptyAuth(),
+  floofgens: emptyAuth(),
   furbooru: emptyAuth(),
 });
 
@@ -278,7 +290,7 @@ const verifyKeySite = async (mode: KeySiteMode) => {
   }
 };
 
-for (const mode of ["e621", "e6ai", "furbooru"] as const) {
+for (const mode of ["e621", "blep", "floofgens", "furbooru"] as const) {
   watch(
     () => [fields[mode].username, fields[mode].apiKey],
     () => {

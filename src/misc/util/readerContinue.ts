@@ -30,7 +30,8 @@ const parsePoolMetaKey = (
   if (!Number.isFinite(poolId) || poolId <= 0) return null;
   if (
     origin !== "e621" &&
-    origin !== "e6ai" &&
+    origin !== "blep" &&
+    origin !== "floofgens" &&
     origin !== "inkbunny" &&
     origin !== "furbooru"
   ) {

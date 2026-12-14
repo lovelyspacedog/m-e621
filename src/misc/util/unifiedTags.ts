@@ -18,7 +18,8 @@ const E621_CATEGORY_PREFIXES = new Set([
  */
 export const ORDER_ALLOWED: Record<UnifiedChildMode, ReadonlySet<string>> = {
   e621: new Set(), // unused — all kept
-  e6ai: new Set(),
+  blep: new Set(),
+  floofgens: new Set(),
   furbooru: new Set([
     "order:score",
     "order:score_asc",
@@ -70,7 +71,7 @@ export type PreparedChildTags = {
 };
 
 const isE621Family = (mode: UnifiedChildMode) =>
-  mode === "e621" || mode === "e6ai";
+  mode === "e621" || mode === "blep" || mode === "floofgens";
 
 const translateFurbooruRating = (lower: string): string | null => {
   if (lower === "rating:s" || lower === "rating:safe") return "safe";
