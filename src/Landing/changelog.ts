@@ -16,6 +16,14 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 6 — Encrypted host snapshot",
+    items: [
+      "Backup → Host sync: optional encrypt with a passphrase (PBKDF2 + AES-GCM envelope in settings_sync.json); Pull decrypts before import preview",
+      "serve.py accepts and returns encrypted envelopes without storing plaintext on the host",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 6 — Playwright Federated smoke",
     items: [
       "e2e/federated-smoke.spec.ts: seeded IDB → Home hydrate → fed=1 Posts URL shows Federated sidebar; unified mode sidebar smoke (chromium)",

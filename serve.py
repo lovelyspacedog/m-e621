@@ -1645,6 +1645,9 @@ class SpaHandler(SimpleHTTPRequestHandler):
         if not isinstance(payload, dict):
             self._json(500, {"ok": False, "message": "corrupt snapshot"})
             return
+        if payload.get("pawdeckHostSnapshot") == "encrypted-v1":
+            self._json(200, {"ok": True, "encrypted": True, "envelope": payload})
+            return
         self._json(200, {"ok": True, "settings": payload})
 
     def _handle_settings_sync_post(self, body: bytes) -> None:
@@ -1662,13 +1665,21 @@ class SpaHandler(SimpleHTTPRequestHandler):
         if not isinstance(payload, dict):
             self._json(400, {"ok": False, "message": "settings must be a JSON object"})
             return
-        # Accept either raw settings or { settings: {...} } wrappers.
-        settings = payload.get("settings") if isinstance(payload.get("settings"), dict) else payload
-        if not isinstance(settings, dict):
-            self._json(400, {"ok": False, "message": "settings must be a JSON object"})
-            return
+        if payload.get("pawdeckHostSnapshot") == "encrypted-v1":
+            to_store = payload
+        else:
+            # Accept either raw settings or { settings: {...} } wrappers.
+            settings = (
+                payload.get("settings")
+                if isinstance(payload.get("settings"), dict)
+                else payload
+            )
+            if not isinstance(settings, dict):
+                self._json(400, {"ok": False, "message": "settings must be a JSON object"})
+                return
+            to_store = settings
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-        encoded = (json.dumps(settings, ensure_ascii=False, indent=2) + "\n").encode(
+        encoded = (json.dumps(to_store, ensure_ascii=False, indent=2) + "\n").encode(
             "utf-8"
         )
         try:

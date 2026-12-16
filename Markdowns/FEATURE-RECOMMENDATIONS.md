@@ -141,14 +141,14 @@ From capability table + `siteCapabilities.ts`.
 ### Desktop / host
 
 - [ ] **Linux sign-in for more sites** — extend Tauri site-window flow where paste-cookies still hurts.
-- [ ] **Encrypted host snapshot passphrase** — optional before writing personal snapshot under `~/.config/m-e621/`.
+- [x] **Encrypted host snapshot passphrase** — optional **Encrypt host snapshot** on Backup → Host sync (AES-GCM envelope on disk; passphrase not stored) (2026-12-16).
 
 ### Upstream / ops
 
 - [ ] **Upstream fold hygiene** — track avoonix Material e621 fixes ([UPSTREAM-FOLD-CHECKLIST.md](./UPSTREAM-FOLD-CHECKLIST.md)).
 - [ ] **News article CSP / link hardening** — arbitrary https in reader (audit: deferred).
 - [ ] **PWA “Later” stale precache** — until Reload (audit: deferred).
-- [ ] **Migration late duplicate import retest** — old tab answers after new site imported (audit: suspected).
+- [~] **Migration late duplicate import retest** — unit guard `settingsImportReplace.spec.ts`; full multi-tab manual retest still open (audit).
 
 ---
 
@@ -186,7 +186,7 @@ Pick one lane per sprint; avoid multi-item megadiffs (NEXT-SLATE rule).
 
 - [x] Tauri interval + notification deep links
 - [x] Digest includes artist + pool/comic +N
-- [ ] Encrypted host snapshot passphrase
+- [x] Encrypted host snapshot passphrase
 
 ```mermaid
 flowchart TD

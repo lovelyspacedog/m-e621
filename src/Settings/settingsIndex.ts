@@ -156,7 +156,7 @@ export const SETTINGS_INDEX: SettingsIndexEntry[] = [
   { label: "Keyboard shortcuts", keywords: ["shortcut", "hotkey", "keyboard", "keybind"], section: "shortcuts" },
   { label: "Backup settings", keywords: ["backup", "download", "export", "json"], section: "restore", hash: "backup" },
   { label: "Sanitized backup", keywords: ["sanitized", "no credentials", "strip keys"], section: "restore", hash: "backup" },
-  { label: "Host settings sync", keywords: ["host", "sync", "push", "pull", "tauri", "server"], section: "restore", hash: "host-sync" },
+  { label: "Host settings sync", keywords: ["host", "sync", "push", "pull", "encrypt", "passphrase", "tauri", "server"], section: "restore", hash: "host-sync" },
   { label: "Restore settings", keywords: ["restore", "upload", "import", "reset"], section: "restore", hash: "restore" },
   { label: "Saved posts library", keywords: ["bookmarks", "saved posts", "clear library"], section: "restore", hash: "library" },
   { label: "Watched pools library", keywords: ["watched", "pools", "clear library"], section: "restore", hash: "library" },

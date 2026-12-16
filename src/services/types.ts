@@ -480,7 +480,8 @@ export interface ISettingsServiceState {
     | 70
     | 71
     | 72
-    | 73;
+    | 73
+    | 74;
   activeMode: SiteMode;
   /** Mode before entering Federated; restored when leaving or demoting on landing. */
   previousModeBeforeUnified: SiteMode | null;
@@ -737,5 +738,10 @@ export interface ISettingsServiceState {
     trayWakeIntervalMinutes?: number;
     /** Tauri only: run tray wake digest on `trayWakeIntervalMinutes`. */
     trayWakePeriodicEnabled?: boolean;
+    /**
+     * When true, host settings sync push prompts for a passphrase and stores an
+     * encrypted envelope on the host (passphrase is not saved in settings).
+     */
+    hostSnapshotEncrypt?: boolean;
   };
 }

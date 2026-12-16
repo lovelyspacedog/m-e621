@@ -259,7 +259,7 @@ TLS for `*.tonypup.box.ca` is handled by the Expedition reverse proxy. `serve.py
 - Posts settings can set per-site mute/volume/speed overrides (HTML5; SWF unchanged) and insert Save Locally path tokens from chips.
 - Data saver controls feed preview quality (fullscreen still uses full-resolution). Automatic mode prefers `connection.type` when present, otherwise Chromium’s `effectiveType` / Save-Data, and falls back to medium when the Network Information API is unavailable.
 - Starred-tag / saved-search merge between sites keeps groups by name when possible (Replace still copies the full tree).
-- Backup can download a full JSON or a sanitized copy without API keys/cookies; restore and reset ask for confirmation with a preview. Library clear and per-section reset live on Backup and Restore. **Host sync** pushes or pulls that sanitized snapshot through `serve.py` (`~/.config/m-e621/settings_sync.json`) so Saved, collections, and tips can move between browsers on the same machine (loopback, or `M_E621_SETTINGS_SYNC_TOKEN` when not).
+- Backup can download a full JSON or a sanitized copy without API keys/cookies; restore and reset ask for confirmation with a preview. Library clear and per-section reset live on Backup and Restore. **Host sync** pushes or pulls that sanitized snapshot through `serve.py` (`~/.config/m-e621/settings_sync.json`) so Saved, collections, and tips can move between browsers on the same machine (loopback, or `M_E621_SETTINGS_SYNC_TOKEN` when not). Optional **Encrypt host snapshot** prompts for a passphrase on push/pull (ciphertext on disk; passphrase not stored in settings).
 
 ## Additional details
 

@@ -28,6 +28,18 @@
           description="Push or pull a sanitized settings snapshot on this host (~/.config/m-e621/settings_sync.json via serve.py). Useful to share Saved posts, collections, and tips between browser and Tauri on the same machine. Credentials stay out of the snapshot. Requires serve.py (not Vite alone); optional M_E621_SETTINGS_SYNC_TOKEN for non-loopback access."
           anchor="host-sync"
         >
+          <settings-row
+            title="Encrypt host snapshot"
+            description="When on, Push prompts for a passphrase and stores AES-GCM ciphertext on the host. Pull asks for the same passphrase. The passphrase is not saved in settings."
+            switch
+          >
+            <v-switch
+              v-model="hostSnapshotEncrypt"
+              color="accent"
+              hide-details
+              density="compact"
+            />
+          </settings-row>
           <settings-row>
             <v-spacer />
             <v-btn
@@ -237,6 +249,12 @@
 
 <script setup lang="ts">
 import {
+  decryptHostSnapshot,
+  encryptHostSnapshot,
+  isHostSnapshotEnvelope,
+} from "@/misc/util/hostSnapshotCrypto";
+import {
+  useMainStore,
   useNewsStore,
   usePersistanceService,
   useSavedPostsStore,
@@ -269,7 +287,24 @@ const navChips: SettingsNavChip[] = [
 ];
 
 const snackbar = useSnackbarStore();
+const main = useMainStore();
 const persistanceService = usePersistanceService();
+const hostSnapshotEncrypt = computed({
+  get: () => !!main.misc.hostSnapshotEncrypt,
+  set: (value: boolean) => {
+    main.misc.hostSnapshotEncrypt = value;
+  },
+});
+
+const promptHostPassphrase = (action: "push" | "pull") => {
+  const label =
+    action === "push"
+      ? "Passphrase to encrypt the host snapshot"
+      : "Passphrase to decrypt the host snapshot";
+  const value = window.prompt(label);
+  const trimmed = value?.trim();
+  return trimmed || null;
+};
 const savedPosts = useSavedPostsStore();
 const newsStore = useNewsStore();
 const watchedPools = useWatchedPoolsStore();
@@ -366,11 +401,19 @@ const pushHostSync = async () => {
     const file = await persistanceService.stateToFile({
       sanitizeCredentials: true,
     });
-    const text = await file.text();
+    const settings = JSON.parse(await file.text()) as object;
+    let body: string;
+    if (hostSnapshotEncrypt.value) {
+      const passphrase = promptHostPassphrase("push");
+      if (!passphrase) return;
+      body = JSON.stringify(await encryptHostSnapshot(settings, passphrase));
+    } else {
+      body = JSON.stringify(settings, null, 2);
+    }
     const res = await fetch("/api/settings-sync", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: text,
+      body,
     });
     const payload = (await res.json().catch(() => null)) as {
       ok?: boolean;
@@ -381,7 +424,11 @@ const pushHostSync = async () => {
         payload?.message || `Host sync push failed (${res.status})`,
       );
     }
-    snackbar.addMessage("Pushed sanitized settings to host");
+    snackbar.addMessage(
+      hostSnapshotEncrypt.value
+        ? "Pushed encrypted settings to host"
+        : "Pushed sanitized settings to host",
+    );
   } catch (err) {
     snackbar.addMessage(
       err instanceof Error ? err.message : "Host sync push failed",
@@ -406,14 +453,28 @@ const pullHostSync = async () => {
       ok?: boolean;
       message?: string;
       settings?: object;
+      encrypted?: boolean;
+      envelope?: unknown;
     } | null;
-    if (!res.ok || !payload?.ok || !payload.settings) {
+    if (!res.ok || !payload?.ok) {
       throw new Error(
         payload?.message || `Host sync pull failed (${res.status})`,
       );
     }
+    let settings: object | null = payload.settings ?? null;
+    if (payload.encrypted) {
+      if (!isHostSnapshotEnvelope(payload.envelope)) {
+        throw new Error("Host snapshot envelope is invalid");
+      }
+      const passphrase = promptHostPassphrase("pull");
+      if (!passphrase) return;
+      settings = await decryptHostSnapshot(payload.envelope, passphrase);
+    }
+    if (!settings) {
+      throw new Error("Host sync pull returned no settings");
+    }
     const file = new File(
-      [JSON.stringify(payload.settings, null, 2)],
+      [JSON.stringify(settings, null, 2)],
       "host-settings-sync.json",
       { type: "application/json" },
     );

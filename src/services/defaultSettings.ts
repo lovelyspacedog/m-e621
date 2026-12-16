@@ -38,7 +38,7 @@ export const commandPaletteShortcut: Shortcut = {
 };
 
 export const defaultSettings: ISettingsServiceState = {
-  configVersion: 73,
+  configVersion: 74,
   activeMode: "e621",
   previousModeBeforeUnified: null,
   profiles: {
@@ -262,6 +262,7 @@ export const defaultSettings: ISettingsServiceState = {
     videoModeEnabled: false,
     trayWakeIntervalMinutes: 0,
     trayWakePeriodicEnabled: false,
+    hostSnapshotEncrypt: false,
   },
 };
 

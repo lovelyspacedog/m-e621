@@ -1226,6 +1226,12 @@ class PersistanceService {
       }
       newState.configVersion = 73;
     }
+    if (newState.configVersion < 74) {
+      if (newState.misc && newState.misc.hostSnapshotEncrypt === undefined) {
+        newState.misc.hostSnapshotEncrypt = false;
+      }
+      newState.configVersion = 74;
+    }
     if (
       newState.previousModeBeforeUnified !== null &&
       newState.previousModeBeforeUnified !== undefined &&
