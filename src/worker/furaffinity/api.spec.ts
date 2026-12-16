@@ -89,6 +89,12 @@ describe("isOwnFavoritesListing", () => {
     expect(mapSearchTags(["watch:me"]).following).toBe(true);
   });
 
+  it("maps following:journals to the journal watchstream flag", () => {
+    expect(mapSearchTags(["following:journals"]).followingJournals).toBe(true);
+    expect(mapSearchTags(["watch:journals"]).followingJournals).toBe(true);
+    expect(mapSearchTags(["journals:watch"]).followingJournals).toBe(true);
+  });
+
   it("treats favs:<own username> as own favorites", () => {
     expect(isOwnFavoritesListing("Hunter-husky", "hunter-husky")).toBe(true);
   });

@@ -17,7 +17,7 @@ These sit on pieces that already exist: Federated merge, Local sidecars, Saved /
 - [~] **Collection playlists / Continue reading.** Collections already group Saved. Remember last-opened position per collection (and per pool/comic), and show a Home row for pick-up-where-you-left-off. *(v1 shipped 2026-11-30: collection last post + Home row; pool/comic resume on Home still open.)*
 - [ ] **Federated Following on Home.** Surface a merged “who posted since last visit” strip with origin chips so Home is the morning check instead of opening each site.
 - [ ] **Smart Saved search groups.** Named groups exist; add rules such as wake only if score ≥ N / rating matches, or auto-star tags from a Taste Pack, to cut noise on big +N badges.
-- [ ] **Offline Saved cache.** Host snapshot already syncs settings/Saved. Optionally pin media (or thumbs + metadata) for Saved/collections so browse still works offline the way Local and News already do.
+- [x] **Offline Saved cache.** IDB LRU cache of saved post snapshots + thumbs; Saved reload uses cache when offline (2026-12-16).
 - [~] **Unified download manager.** One panel for Save Locally queue, remux jobs, u18chan dump downloads, and failed retries — with pause/cancel and destination folder. *(v1 2026-11-30: app-bar Downloads menu for offline queue + bulk remux cancel; CBZ dumps still separate.)*
 
 ## Discovery / taste
@@ -31,16 +31,16 @@ These sit on pieces that already exist: Federated merge, Local sidecars, Saved /
 ## Site parity
 
 - [~] **Video Saved + collections.** Video mode skips Saved/favs today. Bookmark clips into the same Saved tree. *(v1 2026-11-30: bookmark murrtube/badpups, Saved in Video mode, snapshot + enrich on reload.)*
-- [ ] **Inkbunny favorite toggle.** Following and pools exist; heart toggle is the missing Federated action if the API allows it.
-- [ ] **Weasyl Following.** In Federated Search but not Following — fill the morning-check hole via scrape or API.
-- [ ] **FA journals lane.** Comments on journals exist; add journals-from-people-I-follow beside News / Federated.
+- [~] **Inkbunny favorite toggle.** No public add-favorite API; heart stays hidden (read `favorite` on load only).
+- [x] **Weasyl Following.** `following:me` inbox API + Federated Following merge (2026-12-16).
+- [x] **FA journals lane.** `following:journals` journal watchstream + Home shortcut on FurAffinity (2026-12-16).
 - [ ] **Multi-file submissions as mini-pools.** Optional “Open as reader” for Inkbunny multi-file dumps using shared pool/comic chrome (same pattern as u18chan Gallery).
 
 ## Local library
 
 - [ ] **Local collections / smart folders.** Mirror Saved collections with tag/path rules (`folder:`, rating, duration, `type:audio`).
 - [ ] **Duplicate / similar stills in Local.** Perceptual-hash or Fluffle-assisted “same file twice” cleanup before remux.
-- [ ] **Sidecar sync health.** Dashboard for missing `.me621-tags.json`, orphan favorites, and remux candidates — one click to Fluffle-tag or remux the filter.
+- [x] **Sidecar sync health.** `/tools/local-health` per-folder audit + remux filter link (2026-12-16).
 
 ## Desktop / host
 

@@ -36,6 +36,20 @@ describe("savedVideoPosts", () => {
     expect(plain.videoTitle).toBe("Clip");
   });
 
+  it("murrtube stub keeps shortCode for enrichMurrtubePost", () => {
+    const entry: SavedPostEntry = {
+      id: 9,
+      originMode: "murrtube",
+      savedAt: 1,
+      videoPageUrl: "https://murrtube.net/v/ab12cd",
+      videoTitle: "Clip",
+    };
+    const stub = savedVideoStubFromEntry(entry);
+    expect(stub?.__meta?.murrtube?.shortCode).toBe("ab12cd");
+    expect(stub?.file?.ext).toBe("m3u8");
+    expect(stub?.sources?.[0]).toContain("murrtube.net/v/ab12cd");
+  });
+
   it("stub keeps thumb and origin for Saved reopen", () => {
     const entry: SavedPostEntry = {
       id: 9,

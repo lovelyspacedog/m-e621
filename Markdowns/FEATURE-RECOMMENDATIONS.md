@@ -96,11 +96,11 @@ Finish or v2 the NEXT-SLATE items and honorable mentions.
 
 From capability table + `siteCapabilities.ts`.
 
-- [ ] **Inkbunny favorite toggle** — if API allows; largest Federated action gap for IB.
-- [ ] **Weasyl Following** — Federated Search includes Weasyl; Following merge does not (`modeSupportsFollowing` excludes Weasyl).
-- [ ] **FA journals lane** — lightweight feed for journals from followed users (comments on journals already supported).
-- [ ] **Weasyl fav toggle** — only if a viable API path appears; else improve `favs:me` browse UX.
-- [ ] **Video Saved — playback regression guard** — keep HLS proxy + snapshot reopen tested when touching media proxy.
+- [~] **Inkbunny favorite toggle** — no public add-favorite API (read `favorite` on submissions only); keep heart hidden until IB documents one.
+- [x] **Weasyl Following** — `following:me` → `/api/messages/submissions`; `modeSupportsFollowing` includes Weasyl; Federated Following merge (2026-12-16).
+- [x] **FA journals lane** — `following:journals` / `watch:journals` → `/msg/journals/` watchstream; Home **Journal watch** shortcut on FurAffinity (2026-12-16).
+- [~] **Weasyl fav toggle** — no JSON fav API; proxy tries `/users/{login}/favorites` then gallery; `favs:me` marks hearts on listed posts.
+- [x] **Video Saved — playback regression guard** — murrtube stub shortCode + m3u8 ext for Saved enrich path (`savedVideoPosts.spec.ts`).
 
 **Touch:** `src/worker/` adapters, `siteCapabilities.ts`, FA / Weasyl / Inkbunny backends.
 
@@ -110,8 +110,8 @@ From capability table + `siteCapabilities.ts`.
 
 - [ ] **Local smart folders / collections** — rules: `folder:`, rating, duration, `type:audio`, etc.
 - [ ] **Duplicate / similar stills** — Fluffle and/or perceptual hash; cleanup before bulk remux.
-- [ ] **Sidecar sync health dashboard** — missing `.me621-tags.json`, orphan favorites, remux candidates; one-click Fluffle-tag or remux filter.
-- [ ] **Offline Saved cache** — IDB thumbs + metadata for Saved/collections (mirror News offline cache pattern).
+- [x] **Sidecar sync health dashboard** — `/tools/local-health` scan per folder; remux deep link (`type:unplayable`); orphan/still counts (2026-12-16).
+- [x] **Offline Saved cache** — `savedPostsOfflineCache.ts`: LRU post snapshots + thumb blobs; Saved reload offline / partial fallback (2026-12-16).
 
 **Touch:** `localMedia.ts`, `saveLocal.ts`, Local browse stores, News IDB cache as reference.
 
@@ -165,26 +165,27 @@ Pick one lane per sprint; avoid multi-item megadiffs (NEXT-SLATE rule).
 
 ### Hub-first (morning dashboard)
 
-- [ ] Federated Following on Home
-- [ ] Smart saved-search wake rules
-- [ ] Artist watch v2 (cross-site)
+- [x] Federated Following on Home
+- [x] Smart saved-search wake rules
+- [x] Artist watch v2 (cross-site)
 
 ### Reader-first
 
-- [ ] Shared reading themes
-- [ ] Inkbunny mini-pool reader
-- [ ] Optional pool resume → `main` state
+- [x] Shared reading themes
+- [x] Inkbunny mini-pool reader
+- [x] Optional pool resume → `main` state
 
 ### Local-first
 
 - [ ] Local smart folders
-- [ ] Sidecar health dashboard
+- [x] Sidecar health dashboard
 - [ ] Duplicate / similar stills
+- [x] Offline Saved cache (device IDB; not host snapshot)
 
 ### Desktop-first
 
-- [ ] Tauri interval + notification deep links
-- [ ] Digest includes artist + pool/comic +N
+- [x] Tauri interval + notification deep links
+- [x] Digest includes artist + pool/comic +N
 - [ ] Encrypted host snapshot passphrase
 
 ```mermaid
@@ -192,7 +193,7 @@ flowchart TD
   A[Federated Following on Home] --> B[Smart saved-search wake rules]
   C[Artist watch v2] --> D[Tauri interval digest]
   E[Command palette] --> F[Shareable Federated links]
-  G[Local smart folders] --> H[Offline Saved cache]
+  G[Local smart folders] --> H[Offline Saved cache (shipped)]
 ```
 
 ---
@@ -227,3 +228,8 @@ flowchart TD
 | 2026-12-16 | Tier 1 code pass: multi-host artist check, tray interval, downloads settings, tests. |
 | 2026-12-16 | Tier 1 pass 2: `readerContinue` in main, watched tray +N refresh, download history persist, checklist sync. |
 | 2026-12-16 | Artist watch v2: FA, Inkbunny, Itaku origins + Home chip navigation. |
+| 2026-12-16 | Tier 2 complete in checklist; build-lane sync. |
+| 2026-12-16 | Tier 3: FA journal watchstream (`journalwatch`), video Saved enrich regression tests; Inkbunny fav marked blocked. |
+| 2026-12-16 | Tier 3: Weasyl Following inbox proxy; favs:me heart state + favorites API fallback. |
+| 2026-12-16 | Tier 4 v1: Local sidecar health tool (`localSidecarHealth.ts`, `LocalSidecarHealthPage.vue`). |
+| 2026-12-16 | Tier 4: Offline Saved IDB cache + Saved page fallback. |

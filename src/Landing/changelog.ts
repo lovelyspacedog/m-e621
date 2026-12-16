@@ -16,6 +16,31 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 4 — Local sidecar health",
+    items: [
+      "Local mode: Sidecar health scan at `/tools/local-health` (missing `.me621-tags.json`, orphan favorites/tags, remux candidates, untagged stills)",
+      "Sidebar link on Local; remux row opens Posts with `folder:` + `type:unplayable`",
+      "Saved posts: IDB offline cache (post JSON + thumbs) fills gaps when offline or fetch fails",
+    ],
+  },
+  {
+    date: "2026-12-16",
+    title: "Tier 3 — Weasyl Following",
+    items: [
+      "Weasyl `following:me` uses the authenticated inbox API (`/api/messages/submissions`) and joins Federated Following merges",
+      "Weasyl `favs:me` shows favorited hearts on listed posts; favorites proxy prefers `/users/{login}/favorites` with gallery fallback",
+    ],
+  },
+  {
+    date: "2026-12-16",
+    title: "Tier 3 — FurAffinity journal watch",
+    items: [
+      "FurAffinity browse: `following:journals`, `watch:journals`, or `journals:watch` loads the logged-in /msg/journals/ watchstream (proxy action `journalwatch`)",
+      "Home on FurAffinity adds a Journal watch shortcut beside Following",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 2 — Federated Following on Home",
     items: [
       "Home in Federated mode lists Following-capable sites with per-origin +N; Check reuses the merged Following fetch and tracks each child separately",

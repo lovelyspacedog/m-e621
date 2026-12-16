@@ -626,7 +626,7 @@ export class ApiService {
     if (!children.length) {
       throw new Error(
         feedSource === "following"
-          ? "No following-capable sites enabled (Inkbunny, FurAffinity, Itaku, SoFurry)"
+          ? "No following-capable sites enabled (Inkbunny, FurAffinity, Itaku, SoFurry, Weasyl)"
           : "No sites enabled for Federated search",
       );
     }

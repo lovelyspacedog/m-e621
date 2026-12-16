@@ -55,7 +55,7 @@
 
         <settings-group
           title="Federated feed"
-          description="Uses each site's login when present, otherwise guest search. Following merges watch feeds from Inkbunny, FurAffinity, Itaku, and SoFurry only."
+          description="Uses each site's login when present, otherwise guest search. Following merges watch feeds from Inkbunny, FurAffinity, Itaku, SoFurry, and Weasyl."
           anchor="unified"
         >
           <settings-row title="Source">

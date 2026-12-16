@@ -264,7 +264,7 @@
     >
       <p class="mb-3">
         Following merges watch/following feeds from sites that support it
-        (Inkbunny, FurAffinity, Itaku, SoFurry). Tag search is ignored while
+        (Inkbunny, FurAffinity, Itaku, SoFurry, Weasyl). Tag search is ignored while
         Following is selected.
       </p>
       <p class="mb-0">

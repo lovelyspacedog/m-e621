@@ -113,6 +113,8 @@ export interface MappedFaSearch {
   journals?: boolean;
   /** Logged-in watchstream (/msg/submissions/). */
   following?: boolean;
+  /** Logged-in journal watchstream (/msg/journals/). */
+  followingJournals?: boolean;
   orderBy?: "date" | "relevancy" | "popularity";
   random?: boolean;
   ratings: string[];
@@ -279,6 +281,14 @@ export function mapSearchTags(tags: string[]): MappedFaSearch {
     }
     if (lower === "following:me" || lower === "watch:me") {
       mapped.following = true;
+      continue;
+    }
+    if (
+      lower === "following:journals" ||
+      lower === "watch:journals" ||
+      lower === "journals:watch"
+    ) {
+      mapped.followingJournals = true;
       continue;
     }
     if (lower.startsWith("favs:") || lower.startsWith("fav:")) {
@@ -517,6 +527,8 @@ export async function searchSubmissions(args: {
   if (mapped.journals && mapped.username) {
     const user = mapped.username === "me" ? await resolveMeName(cookies, args.username) : mapped.username;
     data = await faRequest("journals", { ...extra, username: user, page });
+  } else if (mapped.followingJournals) {
+    data = await faRequest("journalwatch", { ...extra, page });
   } else if (mapped.following) {
     data = await faRequest("submissions", { ...extra, page });
   } else if (mapped.favsUser) {

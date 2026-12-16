@@ -34,6 +34,7 @@ describe("buildUnifiedFetchArgs following source", () => {
       "inkbunny",
       "itaku",
       "sofurry",
+      "weasyl",
     ]);
   });
 

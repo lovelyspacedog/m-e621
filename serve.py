@@ -460,6 +460,7 @@ WEASYL_SUBMISSION_PATH = re.compile(r"^/api/weasyl/submission/(\d+)$")
 WEASYL_COMMENTS_PATH = re.compile(r"^/api/weasyl/submission/(\d+)/comments$")
 WEASYL_GALLERY_PATH = re.compile(r"^/api/weasyl/gallery/([^/]+)$")
 WEASYL_FAVORITES_PATH = re.compile(r"^/api/weasyl/favorites/([^/]+)$")
+WEASYL_MESSAGES_SUBMISSIONS_PATH = re.compile(r"^/api/weasyl/messages/submissions$")
 WEASYL_USER_PATH = re.compile(r"^/api/weasyl/user/([^/]+)$")
 WEASYL_WHOAMI_PATH = re.compile(r"^/api/weasyl/whoami$")
 
@@ -3155,11 +3156,7 @@ class SpaHandler(SimpleHTTPRequestHandler):
         self._weasyl_respond(body, status, ct)
 
     def _proxy_weasyl_favorites(self, login: str, parsed) -> None:
-        """GET /api/weasyl/favorites/<login> → Weasyl /api/users/<login>/gallery (favorites tab)
-
-        Weasyl does not expose a favorites API endpoint in v1.2; we use the gallery
-        endpoint filtered to favorites as a best-effort fallback.
-        """
+        """GET /api/weasyl/favorites/<login> → Weasyl favorites list (API with gallery fallback)."""
         params = parse_qs(parsed.query)
         api_key = self._weasyl_api_key(parsed)
         qs_parts = []
@@ -3168,9 +3165,24 @@ class SpaHandler(SimpleHTTPRequestHandler):
             if val:
                 qs_parts.append(f"{key}={quote(val)}")
         qs = "&".join(qs_parts)
-        # Try the gallery endpoint; if Weasyl adds a /favorites endpoint in future
-        # this is the place to switch the URL.
-        url = f"{WEASYL_API_BASE}/api/users/{login}/gallery" + (f"?{qs}" if qs else "")
+        url = f"{WEASYL_API_BASE}/api/users/{login}/favorites" + (f"?{qs}" if qs else "")
+        body, status, ct = self._weasyl_api_request(url, api_key=api_key)
+        if status in (404, 405):
+            url = f"{WEASYL_API_BASE}/api/users/{login}/gallery" + (f"?{qs}" if qs else "")
+            body, status, ct = self._weasyl_api_request(url, api_key=api_key)
+        self._weasyl_respond(body, status, ct)
+
+    def _proxy_weasyl_messages_submissions(self, parsed) -> None:
+        """GET /api/weasyl/messages/submissions → Weasyl inbox (following feed)."""
+        params = parse_qs(parsed.query)
+        api_key = self._weasyl_api_key(parsed)
+        qs_parts = []
+        for key in ("count", "backtime", "nexttime"):
+            val = (params.get(key) or [""])[0]
+            if val:
+                qs_parts.append(f"{key}={quote(val)}")
+        qs = "&".join(qs_parts)
+        url = f"{WEASYL_API_BASE}/api/messages/submissions" + (f"?{qs}" if qs else "")
         body, status, ct = self._weasyl_api_request(url, api_key=api_key)
         self._weasyl_respond(body, status, ct)
 
@@ -4700,6 +4712,9 @@ class SpaHandler(SimpleHTTPRequestHandler):
         weasyl_faves = WEASYL_FAVORITES_PATH.match(path)
         if weasyl_faves:
             self._proxy_weasyl_favorites(weasyl_faves.group(1), parsed)
+            return
+        if WEASYL_MESSAGES_SUBMISSIONS_PATH.match(path):
+            self._proxy_weasyl_messages_submissions(parsed)
             return
         weasyl_user = WEASYL_USER_PATH.match(path)
         if weasyl_user:

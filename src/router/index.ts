@@ -342,6 +342,14 @@ const router = createRouter({
         ),
     },
     {
+      path: "/tools/local-health",
+      name: "LocalSidecarHealth",
+      component: () =>
+        import(
+          /* webpackChunkName: "local" */ "@/Local/LocalSidecarHealthPage.vue"
+        ),
+    },
+    {
       alias: ["/favorites"],
       path: "/starred",
       name: "Starred",
@@ -534,6 +542,9 @@ router.beforeEach((to, from) => {
       return { name: "Posts", query: to.query };
     }
     if (mode !== "news" && newsRoutes.has(String(to.name))) {
+      return { name: "Posts", query: to.query };
+    }
+    if (to.name === "LocalSidecarHealth" && mode !== "local") {
       return { name: "Posts", query: to.query };
     }
     // Dedicated chrome: never strand on Posts via suggester/analyzer redirects.

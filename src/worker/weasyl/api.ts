@@ -258,19 +258,36 @@ export function adaptDetail(sub: WeasylSubmissionDetail): Post {
 export interface MappedWeasylSearch {
   q: string;
   favsMe: boolean;
+  /** Logged-in inbox (/api/messages/submissions). */
+  followingMe: boolean;
   username: string | null;
   orderby?: string;
   random?: boolean;
 }
 
+export interface WeasylInboxResponse {
+  submissions: WeasylSubmission[];
+  backtime: number | null;
+  nexttime: number | null;
+}
+
 export function mapSearchTags(tags: string[]): MappedWeasylSearch {
   const terms: string[] = [];
-  const mapped: MappedWeasylSearch = { q: "", favsMe: false, username: null };
+  const mapped: MappedWeasylSearch = {
+    q: "",
+    favsMe: false,
+    followingMe: false,
+    username: null,
+  };
 
   for (const raw of tags.filter(Boolean)) {
     const tag = raw.trim();
     const lower = tag.toLowerCase();
 
+    if (lower === "following:me" || lower === "watch:me") {
+      mapped.followingMe = true;
+      continue;
+    }
     if (lower === "favs:me" || lower === "fav:me") {
       mapped.favsMe = true;
       continue;
@@ -307,7 +324,12 @@ export function mapSearchTags(tags: string[]): MappedWeasylSearch {
 const nextidCache = new Map<string, Map<number, number>>();
 
 function searchCacheKey(mapped: MappedWeasylSearch): string {
-  return JSON.stringify({ q: mapped.q, username: mapped.username, favsMe: mapped.favsMe });
+  return JSON.stringify({
+    q: mapped.q,
+    username: mapped.username,
+    favsMe: mapped.favsMe,
+    followingMe: mapped.followingMe,
+  });
 }
 
 function getCachedNextid(key: string, page: number): number | null {
@@ -384,6 +406,22 @@ export async function searchSubmissions(args: {
   const maybeShuffle = (posts: Post[]) =>
     mapped.random ? shuffled(posts) : posts;
 
+  if (mapped.followingMe) {
+    if (!args.apiKey) {
+      throw new Error("Log in to Weasyl to view your following feed.");
+    }
+    const cacheKey = searchCacheKey(mapped);
+    const prevNexttime = page > 1 ? getCachedNextid(cacheKey, page - 1) : null;
+    const result = await fetchFollowingInbox({
+      apiKey: args.apiKey,
+      count: limit,
+      nexttime: prevNexttime,
+    });
+    setCachedNextid(cacheKey, page, result.nexttime);
+    const posts = maybeShuffle(maybeFilterAudio(result.posts));
+    return { posts, total: posts.length };
+  }
+
   // favs:me
   if (mapped.favsMe) {
     if (!args.username) throw new Error("Log in to Weasyl to browse your favorites.");
@@ -396,7 +434,11 @@ export async function searchSubmissions(args: {
       nextid: prevNextid,
     });
     setCachedNextid(cacheKey, page, result.nextid);
-    const posts = maybeShuffle(maybeFilterAudio(result.posts));
+    const posts = maybeShuffle(
+      maybeFilterAudio(
+        result.posts.map((post) => ({ ...post, is_favorited: true })),
+      ),
+    );
     return { posts, total: posts.length };
   }
 
@@ -441,6 +483,22 @@ export async function searchSubmissions(args: {
     maybeFilterAudio(await fetchFrontpage({ apiKey: args.apiKey, count: limit })),
   );
   return { posts, total: posts.length };
+}
+
+/** Submissions from watched users (authenticated inbox). */
+export async function fetchFollowingInbox(args: {
+  apiKey?: string | null;
+  count?: number;
+  nexttime?: number | null;
+}): Promise<{ posts: Post[]; nexttime: number | null }> {
+  const url = buildUrl("messages/submissions", {
+    count: args.count ?? 75,
+    nexttime: args.nexttime ?? undefined,
+    key: args.apiKey ?? undefined,
+  });
+  const data = await fetchJson<WeasylInboxResponse>(url);
+  const posts = (data.submissions || []).map(adaptSubmission);
+  return { posts, nexttime: data.nexttime };
 }
 
 /**

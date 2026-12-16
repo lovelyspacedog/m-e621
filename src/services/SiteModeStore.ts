@@ -163,7 +163,7 @@ export const useSiteModeStore = defineStore("site-mode", () => {
       );
       if (!enabled.length) {
         snackbar.addMessage(
-          "Enable Inkbunny, FurAffinity, Itaku, or SoFurry for Following",
+          "Enable Inkbunny, FurAffinity, Itaku, SoFurry, or Weasyl for Following",
         );
         return;
       }
@@ -198,7 +198,7 @@ export const useSiteModeStore = defineStore("site-mode", () => {
       )
     ) {
       snackbar.addMessage(
-        "Following needs Inkbunny, FurAffinity, Itaku, or SoFurry with auth",
+        "Following needs Inkbunny, FurAffinity, Itaku, SoFurry, or Weasyl with auth",
       );
       return;
     }
@@ -262,7 +262,7 @@ export const useSiteModeStore = defineStore("site-mode", () => {
       )
     ) {
       snackbar.addMessage(
-        "Following needs Inkbunny, FurAffinity, Itaku, or SoFurry enabled",
+        "Following needs Inkbunny, FurAffinity, Itaku, SoFurry, or Weasyl enabled",
       );
       return;
     }

@@ -108,7 +108,8 @@ export const modeSupportsFollowing = (mode: SiteMode): boolean =>
   mode === "inkbunny" ||
   mode === "furaffinity" ||
   mode === "itaku" ||
-  mode === "sofurry";
+  mode === "sofurry" ||
+  mode === "weasyl";
 
 type PostMetaLike = {
   __meta?: {

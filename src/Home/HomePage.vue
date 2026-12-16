@@ -731,6 +731,13 @@ const shortcuts = computed((): Shortcut[] => {
       to: { name: "Posts", query: { tags: "following:me" } },
       badge: followingNewCount.value || undefined,
     });
+    if (siteMode.activeMode === "furaffinity") {
+      items.push({
+        key: "fa-journal-watch",
+        label: "Journal watch",
+        to: { name: "Posts", query: { tags: "following:journals" } },
+      });
+    }
   }
 
   if (showPoolsLink.value) {

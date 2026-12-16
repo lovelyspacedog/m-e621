@@ -2567,6 +2567,62 @@ export const importLocalSidecars = async (
   invalidateLocalMediaIndex();
 };
 
+const tagsSidecarOnDisk = async (browse: BrowseRoot): Promise<boolean> => {
+  if (browse.handle) {
+    try {
+      await browse.handle.getFileHandle(SIDECAR_NAME);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  if (browse.tauriPath && isTauriShell()) {
+    try {
+      const text = await tauriReadLocalText(browse.tauriPath, SIDECAR_NAME);
+      return Boolean(text?.trim());
+    } catch {
+      return false;
+    }
+  }
+  return false;
+};
+
+export type { LocalFolderHealthRow } from "@/misc/util/localSidecarHealth";
+
+export const auditLocalSidecarHealth = async () => {
+  const { buildFolderHealthRow } = await import("@/misc/util/localSidecarHealth");
+  await ensureBrowseRootsLoaded();
+  const scanned = await scanLocalMedia(false);
+  if (
+    scanned.status === "no-picker" ||
+    scanned.status === "no-folder" ||
+    scanned.status === "denied"
+  ) {
+    return [] as import("@/misc/util/localSidecarHealth").LocalFolderHealthRow[];
+  }
+  const byFolder = new Map<string, LocalMediaEntry[]>();
+  for (const entry of scanned.entries) {
+    const list = byFolder.get(entry.folderKey) || [];
+    list.push(entry);
+    byFolder.set(entry.folderKey, list);
+  }
+  const rows: import("@/misc/util/localSidecarHealth").LocalFolderHealthRow[] =
+    [];
+  for (const browse of browseRootsByKey.values()) {
+    rows.push(
+      buildFolderHealthRow({
+        folderKey: browse.folderKey,
+        folderLabel: browse.label,
+        entries: byFolder.get(browse.folderKey) || [],
+        extraTagsByPath: extraTagsByFolder[browse.folderKey] || {},
+        favoritePaths: favoritedByFolder[browse.folderKey] || [],
+        tagsSidecarOnDisk: await tagsSidecarOnDisk(browse),
+      }),
+    );
+  }
+  return rows;
+};
+
 export const localStatusMessage = (status: LocalMediaStatus) => {
   switch (status) {
     case "no-picker":

@@ -187,6 +187,21 @@ export function weasylProxy(): Plugin {
             return;
           }
 
+          // ── GET /api/weasyl/messages/submissions ────────────────────────
+          if (urlPath === "/api/weasyl/messages/submissions") {
+            const fwd = new URLSearchParams();
+            for (const key of ["count", "backtime", "nexttime"]) {
+              const v = params.get(key);
+              if (v !== null) fwd.set(key, v);
+            }
+            const { body, status, contentType } = await weasylApiRequest(
+              `${WEASYL_API_BASE}/api/messages/submissions?${fwd}`,
+              apiKey,
+            );
+            sendBuffer(res, status, body, contentType);
+            return;
+          }
+
           // ── GET /api/weasyl/favorites/<login> ───────────────────────────
           const favesMatch = /^\/api\/weasyl\/favorites\/([^/]+)$/.exec(urlPath);
           if (favesMatch) {
@@ -195,11 +210,16 @@ export function weasylProxy(): Plugin {
               const v = params.get(key);
               if (v !== null) fwd.set(key, v);
             }
-            // Weasyl API 1.2 has no dedicated favorites endpoint; use gallery
-            const { body, status, contentType } = await weasylApiRequest(
-              `${WEASYL_API_BASE}/api/users/${favesMatch[1]}/gallery?${fwd}`,
+            let { body, status, contentType } = await weasylApiRequest(
+              `${WEASYL_API_BASE}/api/users/${favesMatch[1]}/favorites?${fwd}`,
               apiKey,
             );
+            if (status === 404 || status === 405) {
+              ({ body, status, contentType } = await weasylApiRequest(
+                `${WEASYL_API_BASE}/api/users/${favesMatch[1]}/gallery?${fwd}`,
+                apiKey,
+              ));
+            }
             sendBuffer(res, status, body, contentType);
             return;
           }

@@ -40,6 +40,7 @@ ACTIONS = frozenset(
         "journal",
         "watchlist",
         "submissions",
+        "journalwatch",
         "favorite",
         "unfavorite",
         "comment",
@@ -504,6 +505,53 @@ def _figures_from_html(text: str) -> tuple[list[dict[str, Any]], bool]:
     return out, has_next
 
 
+def _journals_from_html(text: str) -> tuple[list[dict[str, Any]], bool]:
+    results: list[dict[str, Any]] = []
+    for match in re.finditer(
+        r'<section[^>]*id=["\']jid:(\d+)["\'][^>]*>([\s\S]*?)</section>',
+        text,
+        flags=re.I,
+    ):
+        inner = match.group(2)
+        title_m = re.search(r"<h2>([^<]+)</h2>", inner)
+        body_m = re.search(r'class="journal-body"[^>]*>([\s\S]*?)</div>', inner)
+        results.append(
+            {
+                "id": int(match.group(1)),
+                "title": html_lib.unescape(title_m.group(1)) if title_m else "",
+                "author": {"name": ""},
+                "rating": "general",
+                "type": "text",
+                "thumbnail_url": "",
+                "kind": "journal",
+                "description": _html_text(body_m.group(1) if body_m else ""),
+                "details": True,
+            }
+        )
+    has_next = bool(re.search(r">\s*Next\s*<", text, flags=re.I))
+    return results, has_next
+
+
+def _following_journals_feed(api: faapi.FAAPI, payload: dict[str, Any]) -> dict[str, Any]:
+    """Logged-in journal watchstream: /msg/journals/."""
+    page = max(1, int(payload.get("page") or 1))
+    path = "msg/journals/" if page <= 1 else f"msg/journals/{page}/"
+    resp = _session_get(api, path)
+    if resp.status_code in (401, 403):
+        raise FaProxyError(
+            "Log in to FurAffinity to view your journal watchstream",
+            resp.status_code,
+        )
+    if resp.status_code >= 400:
+        raise FaProxyError(
+            f"FurAffinity journal watchstream failed ({resp.status_code})",
+            resp.status_code,
+        )
+    hits, has_next = _journals_from_html(resp.text)
+    results = [serialize_partial(hit) for hit in hits]
+    return {"results": results, "next": page + 1 if has_next else None, "page": page}
+
+
 def _fa_request_url(path_or_url: str) -> str:
     """Resolve a path or URL to an https FA_ROOT URL; reject off-host targets."""
     raw = (path_or_url or "").strip()
@@ -750,6 +798,8 @@ def handle(action: str, payload: dict[str, Any] | None = None) -> tuple[int, dic
                 return 200, _browse(api, payload)
             if action == "submissions":
                 return 200, _submissions_feed(api, payload)
+            if action == "journalwatch":
+                return 200, _following_journals_feed(api, payload)
             if action == "search":
                 return 200, _search(api, payload)
             if action in {"gallery", "scraps", "favorites", "journals"}:

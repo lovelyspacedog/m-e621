@@ -277,6 +277,17 @@ export const useTrailingNavigationItems = () => {
         ]
       : [];
     const postsNew = discovery.feedSeenCount(`${siteMode.activeMode}:posts`);
+    const localHealthItem =
+      siteMode.activeMode === "local"
+        ? [
+            {
+              icon: "mdi-heart-pulse",
+              name: "Sidecar health",
+              exact: true,
+              to: { name: "LocalSidecarHealth" },
+            },
+          ]
+        : [];
     return [
       {
         icon: "mdi-image-multiple",
@@ -298,6 +309,7 @@ export const useTrailingNavigationItems = () => {
           ]
         : []),
       ...poolItems,
+      ...localHealthItem,
       ...starredItem,
       settings,
     ].map((item) => resolveItem(router, item));

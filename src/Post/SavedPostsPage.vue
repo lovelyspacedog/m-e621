@@ -277,8 +277,14 @@ import {
   modeSupportsSavedPosts,
   postFeedKey,
 } from "@/misc/util/postOrigin";
+import type { EnhancedPost } from "@/worker/ApiService";
 import { blockedToolRedirectName } from "@/misc/util/blockedToolRedirect";
 import { plainSavedEntryForWorker } from "@/misc/util/savedVideoPosts";
+import {
+  cacheSavedPostsOffline,
+  loadCachedSavedPosts,
+  revokeSavedOfflineThumbUrls,
+} from "@/misc/util/savedPostsOfflineCache";
 import {
   useMainStore,
   useSavedPostsStore,
@@ -456,8 +462,28 @@ const saveEdit = () => {
   void reload();
 };
 
+const mergePostsWithOfflineCache = async (
+  entries: SavedPostEntry[],
+  live: EnhancedPost[],
+): Promise<EnhancedPost[]> => {
+  const order = entries.map((e) => savedPosts.savedEntryFeedKey(e));
+  const byKey = new Map(live.map((p) => [postFeedKey(p), p]));
+  const missing = order.filter((k) => !byKey.has(k));
+  if (missing.length) {
+    const cached = await loadCachedSavedPosts(missing);
+    for (const [key, post] of cached) byKey.set(key, post);
+  }
+  const merged: EnhancedPost[] = [];
+  for (const key of order) {
+    const post = byKey.get(key);
+    if (post) merged.push(post);
+  }
+  return merged;
+};
+
 const reload = async () => {
   if (!siteMode.supportsSavedPosts) return;
+  revokeSavedOfflineThumbUrls(posts.value);
   clearPosts();
   u18chanSaved.value = [];
   loading.value = true;
@@ -477,6 +503,23 @@ const reload = async () => {
       replacePosts([]);
       return;
     }
+    const feedKeys = source.map((e) => savedPosts.savedEntryFeedKey(e));
+    const offline =
+      typeof navigator !== "undefined" && navigator.onLine === false;
+    if (offline) {
+      const cached = await loadCachedSavedPosts(feedKeys);
+      const ordered = feedKeys
+        .map((k) => cached.get(k))
+        .filter((p): p is NonNullable<typeof p> => !!p);
+      replacePosts(ordered);
+      if (ordered.length) {
+        snackbar.addMessage(
+          `Offline — showing ${ordered.length} cached saved post${ordered.length === 1 ? "" : "s"}`,
+        );
+      }
+      tryOpenCollectionContinue();
+      return;
+    }
     const service = await getApiService();
     const unified = buildUnifiedFetchArgs(main.$state, { includeDisabled: true });
     const result = await service.getPostsByIds({
@@ -487,11 +530,34 @@ const reload = async () => {
     for (const warning of result.warnings || []) {
       snackbar.addMessage(warning);
     }
-    replacePosts(result.posts);
+  void cacheSavedPostsOffline(result.posts);
+    const merged = await mergePostsWithOfflineCache(source, result.posts);
+    if (merged.length < entries.length && merged.length) {
+      snackbar.addMessage(
+        `Some bookmarks loaded from offline cache (${merged.length}/${entries.length})`,
+      );
+    }
+    replacePosts(merged);
     tryOpenCollectionContinue();
   } catch (error: unknown) {
-    snackbar.addMessage(error instanceof Error ? error.message : String(error));
-    replacePosts([]);
+    const source = savedPosts.entriesForCollection(activeCollectionId.value).filter(
+      (e) => e.originMode !== "u18chan",
+    );
+    const keys = source.map((e) => savedPosts.savedEntryFeedKey(e));
+    const cached = keys.length ? await loadCachedSavedPosts(keys) : new Map();
+    if (cached.size) {
+      const ordered = keys
+        .map((k) => cached.get(k))
+        .filter((p): p is NonNullable<typeof p> => !!p);
+      replacePosts(ordered);
+      snackbar.addMessage(
+        `Network error — showing ${ordered.length} cached saved post${ordered.length === 1 ? "" : "s"}`,
+      );
+      tryOpenCollectionContinue();
+    } else {
+      snackbar.addMessage(error instanceof Error ? error.message : String(error));
+      replacePosts([]);
+    }
   } finally {
     loading.value = false;
   }
