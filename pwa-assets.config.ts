@@ -1,6 +1,6 @@
 import { defineConfig, minimal2023Preset as preset } from '@vite-pwa/assets-generator/config'
 
-// TODO: run the generator and add the resulting files to the manifest and html
+// Icons: `npm run generate-pwa-assets` (also postinstall); wired in vite.config manifest.
 
 export default defineConfig({
     preset: {

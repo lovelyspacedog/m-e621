@@ -16,6 +16,13 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 6 — Playwright Federated smoke",
+    items: [
+      "e2e/federated-smoke.spec.ts: seeded IDB → Home hydrate → fed=1 Posts URL shows Federated sidebar; unified mode sidebar smoke (chromium)",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 4–5 — Local folders, downloads, dupes",
     items: [
       "Local smart folders: named tag rules in settings and the Local Posts sidebar (synced in settings backup)",

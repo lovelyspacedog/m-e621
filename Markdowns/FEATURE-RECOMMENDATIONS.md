@@ -134,9 +134,9 @@ From capability table + `siteCapabilities.ts`.
 
 ### Product polish
 
-- [ ] **PWA icon / manifest generator** — `pwa-assets.config.ts` TODO; complete install UX.
+- [x] **PWA icon / manifest generator** — `@vite-pwa/assets-generator` + `vite.config` manifest icons (`postinstall` / `npm run generate-pwa-assets`) (2026-12-16).
 - [ ] **SWF / Ruffle consistency** — fullscreen and feed paths (Inkbunny Flash); `types.ts` notes gaps.
-- [ ] **Playwright e2e** — Continue reading, Federated smoke (listed in NEXT-SLATE; not required in CI today).
+- [x] **Playwright e2e** — `e2e/continue-reading.spec.ts` + `e2e/federated-smoke.spec.ts` (chromium + seeded IDB; not in CI gate) (2026-12-16).
 
 ### Desktop / host
 

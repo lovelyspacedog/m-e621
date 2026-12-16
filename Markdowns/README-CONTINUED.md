@@ -159,7 +159,7 @@ npm run lint
 npm run test:unit
 npm run test:contracts
 LIVE=1 npm run test:live-smoke   # optional; hits public e621 / Flayrah / Weasyl
-npm run test:e2e
+npm run test:e2e                # optional; continue-reading + federated-smoke (chromium, seeded IDB)
 ```
 
 `test:contracts` checks HTML/RSS parser fixtures (FA, Weasyl, u18chan, news, badpups) and API backend routing without network. Live smoke is never part of CI.
