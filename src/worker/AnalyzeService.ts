@@ -24,6 +24,8 @@ import {
   type FavoriteTagsResult,
   type ScoredPost,
 } from "@/misc/util/suggestionScoring";
+import { computeTagOccurrences } from "@/misc/util/tagOccurrences";
+import type { PostTags } from "./api/returnTypes";
 
 const log = debug("app:AnalyzeService");
 
@@ -137,54 +139,12 @@ const faOwnFavoritesAuthorized = async (
 };
 
 export class AnalyzeService {
-  async getTagOccurrences(posts: Post[]) {
+  /** Sidebar tag suggestions: pass tag objects only (no full post clone on main). */
+  async getTagOccurrences(tagSets: PostTags[], limit: number) {
     log("called getTagOccurrences");
-    const tags = posts.map((p) => p.tags);
-    const counts: Counts = {
-      artist: {},
-      character: {},
-      copyright: {},
-      general: {},
-      invalid: {},
-      lore: {},
-      meta: {},
-      species: {},
-    };
-    for (const c of Object.keys(counts) as CountCategory[]) {
-      for (const tag of tags) {
-        const list =
-          c === "artist"
-            ? tag.artist?.length
-              ? tag.artist
-              : tag.director || []
-            : c === "copyright"
-              ? tag.copyright?.length
-                ? tag.copyright
-                : tag.franchise || []
-              : tag[c] || [];
-        for (const t of list) {
-          counts[c][t] = (counts[c][t] || 0) + 1;
-        }
-      }
-    }
-
-    const list = [];
-    for (const [category, v] of Object.entries(counts)) {
-      for (const [tag, count] of Object.entries(v)) {
-        list.push({
-          category,
-          name: tag,
-          count,
-        });
-      }
-    }
-    const sorted = list.sort((a, b) => b.count - a.count);
-
+    const items = computeTagOccurrences(tagSets, limit);
     log("finished getTagOccurrences");
-    return {
-      counts,
-      sorted,
-    };
+    return { items };
   }
 
   cache: { [key: string]: Post[] | undefined } = {};

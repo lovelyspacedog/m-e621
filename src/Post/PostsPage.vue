@@ -1048,18 +1048,18 @@ const suggestTags = async () => {
     return;
   }
   const service = await getAnalyzeService();
-  const occurences = await service.getTagOccurrences(JSON.parse(JSON.stringify(posts.value))); // TODO: no json
-  // TODO: handle slicing and mapping in worker
-  suggestedTags.value = occurences.sorted
-    .slice(0, settingsSuggestedTagsCount)
-    .map(
-      (t) =>
+  const { items } = await service.getTagOccurrences(
+    posts.value.map((p) => p.tags),
+    settingsSuggestedTagsCount,
+  );
+  suggestedTags.value = items.map(
+    (t) =>
       ({
         name: t.name,
         category: t.category,
         post_count: t.count,
-      } as ITag),
-    );
+      }) as ITag,
+  );
 };
 
 const onSearchClick = debounce(async () => {

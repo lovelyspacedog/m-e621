@@ -109,7 +109,7 @@ From capability table + `siteCapabilities.ts`.
 ## Tier 4 — Local library
 
 - [x] **Local smart folders / collections** — `localSmartFolders` settings + Local Posts sidebar; tag rules (`folder:`, `type:`, …) (2026-12-16).
-- [~] **Duplicate / similar stills** — health scan flags exact dupes (same size + basename); perceptual hash / Fluffle cleanup still open.
+- [~] **Duplicate / similar stills** — health scan + **Review dupes** dialog (exact size + basename); perceptual hash / Fluffle cleanup still open.
 - [x] **Sidecar sync health dashboard** — `/tools/local-health` scan per folder; remux deep link (`type:unplayable`); orphan/still counts (2026-12-16).
 - [x] **Offline Saved cache** — `savedPostsOfflineCache.ts`: LRU post snapshots + thumb blobs; Saved reload offline / partial fallback (2026-12-16).
 
@@ -130,7 +130,7 @@ From capability table + `siteCapabilities.ts`.
 ### Performance / architecture
 
 - [ ] **Replace localforage with slimmer IDB layer** — noted in `PersistanceService.ts`; simplifies migrations.
-- [ ] **Tag occurrences in worker** — avoid JSON clone + main-thread slice/map on large Federated pages (`PostsPage.vue`).
+- [x] **Tag occurrences in worker** — `computeTagOccurrences` + worker accepts tag sets only; limit applied in worker (2026-12-16).
 
 ### Product polish
 

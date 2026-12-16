@@ -67,14 +67,24 @@
                 <span v-else class="text-caption text-medium-emphasis">OK</span>
               </td>
               <td class="text-right">
-                <v-btn
-                  v-if="row.remuxCandidateCount"
-                  size="x-small"
-                  variant="text"
-                  :to="remuxRoute(row.folderLabel)"
-                >
-                  Open remux filter
-                </v-btn>
+                <div class="d-flex flex-wrap justify-end ga-1">
+                  <v-btn
+                    v-if="row.duplicateStillGroupCount"
+                    size="x-small"
+                    variant="text"
+                    @click="openDupes(row)"
+                  >
+                    Review dupes
+                  </v-btn>
+                  <v-btn
+                    v-if="row.remuxCandidateCount"
+                    size="x-small"
+                    variant="text"
+                    :to="remuxRoute(row.folderLabel)"
+                  >
+                    Open remux filter
+                  </v-btn>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -83,6 +93,47 @@
         <p v-else-if="!loading" class="text-body-2 text-medium-emphasis">
           No browse folders indexed yet.
         </p>
+
+        <v-dialog v-model="dupDialog" max-width="560" scrollable>
+          <v-card v-if="dupDialogFolder">
+            <v-card-title class="text-subtitle-1">
+              Duplicate stills — {{ dupDialogFolder.folderLabel }}
+            </v-card-title>
+            <v-card-text>
+              <p class="text-body-2 text-medium-emphasis mb-3">
+                Exact matches only (same file size and basename). Remove extras
+                in your file manager; perceptual / near-duplicate cleanup is not
+                included yet.
+              </p>
+              <v-list density="compact">
+                <v-list-item
+                  v-for="(group, index) in dupDialogGroups"
+                  :key="`${group.signature}-${index}`"
+                >
+                  <v-list-item-title>
+                    {{ group.count }}× {{ group.names[0] }}
+                  </v-list-item-title>
+                  <v-list-item-subtitle class="text-wrap">
+                    {{ group.names.join(" · ") }}
+                  </v-list-item-subtitle>
+                  <template #append>
+                    <v-btn
+                      size="x-small"
+                      variant="tonal"
+                      @click="copyDupGroup(group.names)"
+                    >
+                      Copy names
+                    </v-btn>
+                  </template>
+                </v-list-item>
+              </v-list>
+            </v-card-text>
+            <v-card-actions>
+              <v-spacer />
+              <v-btn variant="text" @click="dupDialog = false">Close</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
       </v-col>
     </v-row>
   </v-container>
@@ -91,15 +142,25 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
+  groupDuplicateStills,
+  type LocalDuplicateStillGroup,
+} from "@/misc/util/localDuplicateStills";
+import {
   auditLocalSidecarHealth,
   localStatusMessage,
   scanLocalMedia,
   type LocalFolderHealthRow,
+  type LocalMediaEntry,
 } from "@/misc/util/localMedia";
+import { useSnackbarStore } from "@/services";
 
 const loading = ref(false);
 const rows = ref<LocalFolderHealthRow[]>([]);
+const entries = ref<LocalMediaEntry[]>([]);
 const scanStatus = ref<string | null>(null);
+const dupDialog = ref(false);
+const dupDialogFolder = ref<LocalFolderHealthRow | null>(null);
+const snackbar = useSnackbarStore();
 
 const statusMessage = computed(() => {
   if (scanStatus.value && scanStatus.value !== "ok" && scanStatus.value !== "empty") {
@@ -107,6 +168,28 @@ const statusMessage = computed(() => {
   }
   return "";
 });
+
+const dupDialogGroups = computed(() => {
+  const folder = dupDialogFolder.value;
+  if (!folder) return [] as LocalDuplicateStillGroup[];
+  return groupDuplicateStills(
+    entries.value.filter((e) => e.folderKey === folder.folderKey),
+  );
+});
+
+const openDupes = (row: LocalFolderHealthRow) => {
+  dupDialogFolder.value = row;
+  dupDialog.value = true;
+};
+
+const copyDupGroup = async (names: string[]) => {
+  try {
+    await navigator.clipboard.writeText(names.join("\n"));
+    snackbar.addMessage("Copied filenames");
+  } catch {
+    snackbar.addMessage("Could not copy");
+  }
+};
 
 const remuxRoute = (folderLabel: string) => ({
   name: "Posts" as const,
@@ -120,6 +203,8 @@ const refresh = async () => {
   try {
     const scanned = await scanLocalMedia(true);
     scanStatus.value = scanned.status;
+    entries.value =
+      scanned.status === "ok" || scanned.status === "empty" ? scanned.entries : [];
     rows.value = await auditLocalSidecarHealth();
   } finally {
     loading.value = false;

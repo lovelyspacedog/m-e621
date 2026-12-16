@@ -21,6 +21,8 @@ export const changelogSections: ChangelogSection[] = [
       "Local smart folders: named tag rules in settings and the Local Posts sidebar (synced in settings backup)",
       "Downloads: Save Locally path presets, token hints, and destination summary in the app-bar Download manager",
       "Local sidecar health: duplicate still counts (exact same size + basename per browse folder)",
+      "Local sidecar health: Review dupes dialog lists duplicate groups and copies filenames for cleanup",
+      "Posts sidebar tags: federated pages send tag sets to the worker (no full-post JSON clone); top-N slicing runs in the worker",
       "Command palette: switch site mode and jump to Local smart folders",
     ],
   },

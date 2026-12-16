@@ -104,7 +104,7 @@ Local mode can:
 - Use poster images where available
 - Remux individual files or every unplayable result in the current filter
 - **Fluffle tag** on the Posts toolbar matches untagged stills on the current Local page (≤4 MiB) and writes tags into `.me621-tags.json` — full e621/e6ai tags when Fluffle finds an exact hit there, otherwise `artist:` names from Fluffle authors
-- **Sidecar health** (`/tools/local-health`, sidebar on Local) audits each browse folder for missing tag sidecars, orphan favorite/tag paths, remux candidates, exact duplicate stills (same size + basename), and untagged stills
+- **Sidecar health** (`/tools/local-health`, sidebar on Local) audits each browse folder for missing tag sidecars, orphan favorite/tag paths, remux candidates, exact duplicate stills (same size + basename; **Review dupes** copies filenames per group), and untagged stills
 - **Smart folders** — saved tag rules in settings and the Posts sidebar (e.g. `type:audio`, `folder:Refs`); synced in settings backup
 
 Chromium uses the File System Access API for browse and write. The Tauri desktop build can browse and **write under the picked Local browse roots** (Save Locally into the first browse folder when no Chromium save folder is set, remux output, and sidecars). Picking an arbitrary save folder outside those roots still needs Chromium's File System Access API. **Open in Local** after a single or bulk save replaces the browse list with that save folder and focuses the file (Chromium directory handle or Tauri browse root).

@@ -273,3 +273,19 @@ describe("AnalyzeService Federated hybrid seeds", () => {
     ).toBe(false);
   });
 });
+
+describe("AnalyzeService.getTagOccurrences", () => {
+  it("returns capped tag rows from tag sets only", async () => {
+    const service = new AnalyzeService();
+    const { items } = await service.getTagOccurrences(
+      [
+        { ...emptyTags(), general: ["wolf", "solo"] },
+        { ...emptyTags(), general: ["wolf"] },
+      ],
+      1,
+    );
+    expect(items).toHaveLength(1);
+    expect(items[0]?.name).toBe("wolf");
+    expect(items[0]?.count).toBe(2);
+  });
+});
