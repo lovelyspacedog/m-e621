@@ -1168,10 +1168,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      headers: {
-        "Cross-Origin-Opener-Policy": "same-origin",
-        "Cross-Origin-Embedder-Policy": "credentialless",
-      },
+      // Match production serve.py: no COOP/COEP on the SPA (e621 CDN thumbnails).
+      headers: {},
     },
     build: {
       rollupOptions: {

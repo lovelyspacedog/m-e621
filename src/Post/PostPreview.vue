@@ -385,7 +385,26 @@ export default defineComponent({
       if (!img?.naturalWidth || !img.naturalHeight) return;
       naturalRatio.value = img.naturalHeight / img.naturalWidth;
     };
+    const thumbFallbackIdx = ref(0);
+    const thumbFallbacks = computed(() => {
+      const urls = [
+        props.sample.url,
+        props.preview.url,
+        props.file.url,
+      ]
+        .map((u) => pickThumbUrl(u))
+        .filter((u, i, a) => u && a.indexOf(u) === i);
+      return urls;
+    });
+    const imageSrcOverride = ref<string | null>(null);
     const onPreviewError = () => {
+      const fallbacks = thumbFallbacks.value;
+      const next = thumbFallbackIdx.value + 1;
+      if (next < fallbacks.length) {
+        thumbFallbackIdx.value = next;
+        imageSrcOverride.value = fallbacks[next] ?? null;
+        return;
+      }
       mediaFailed.value = true;
     };
     watch(
@@ -394,6 +413,8 @@ export default defineComponent({
         naturalRatio.value = null;
         mediaFailed.value = false;
         videoLoadFailed.value = false;
+        thumbFallbackIdx.value = 0;
+        imageSrcOverride.value = null;
       },
     );
     // Video cards use <video poster> — no img @load. Probe thumb so landscape
@@ -677,25 +698,25 @@ export default defineComponent({
         const animated = pickThumbUrl(props.file.url);
         return { high: animated, medium: animated, low: animated };
       }
-      const sampleOrPreview = props.sample.url || props.preview.url;
+      const hi = pickThumbUrl(props.sample.url || props.preview.url);
+      const mid = pickThumbUrl(props.sample.url || props.preview.url);
+      const lo = pickThumbUrl(props.preview.url);
+      const file = pickThumbUrl(props.file.url);
       return {
-        // List feed: preview/sample first (not full file.url). Browser loads CDN directly —
-        // /api/download cannot reach static*.e621.net from some hosts (e.g. Expedition).
-        high: isGrid.value
-          ? sampleOrPreview || props.file.url || props.preview.url || ""
-          : sampleOrPreview || props.preview.url || props.file.url || "",
-        medium: sampleOrPreview || props.preview.url || "",
-        low: props.preview.url || "",
+        high: isGrid.value ? hi || file || lo : hi || lo || file,
+        medium: mid || lo,
+        low: lo || mid || file,
       };
     });
 
-    const imageSrc = computed<string>(() => {
+    const imageSrcBase = computed<string>(() => {
       const quality = resolveDataSaverQuality(
         posts.dataSaver,
         dataSaverInfo.value,
       );
       return imageSrcPerQuality.value[quality];
     });
+    const imageSrc = computed<string>(() => imageSrcOverride.value ?? imageSrcBase.value);
 
     const loading = computed(() => {
       return posts.lazyLoad ? "lazy" : "eager";

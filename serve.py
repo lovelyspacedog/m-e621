@@ -1583,9 +1583,9 @@ class SpaHandler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/" or path.endswith(".html") or ("." not in Path(path).name):
             self.send_header("Cache-Control", "no-cache")
-        # SharedArrayBuffer for ffmpeg.wasm; credentialless keeps e621 CDN images working
-        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        self.send_header("Cross-Origin-Embedder-Policy", "credentialless")
+        # Do not set COOP/COEP on the SPA shell: crossOriginIsolated breaks
+        # cross-origin <img>/<video> from e621 static CDNs (ORB in Chromium).
+        # Expedition also cannot reach static*.e621.net for /api/download.
         super().end_headers()
 
     def _json(
