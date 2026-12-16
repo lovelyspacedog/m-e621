@@ -90,6 +90,7 @@
       </p>
     </TipDialog>
     <SettingsOverlay />
+    <command-palette />
   </v-app>
 </template>
 
@@ -118,6 +119,7 @@ import { useSyncedTheme } from "./misc/util/syncTheme";
 import { installOfflineSaveQueueListeners, flushOfflineSaveQueue } from "./misc/util/offlineSaveQueue";
 import { installTauriTrayBridge } from "./misc/util/tauriTray";
 import SettingsOverlay from "./Settings/SettingsOverlay.vue";
+import CommandPalette from "./misc/components/CommandPalette.vue";
 import {
   applySettingsOverlay,
   closeSettings,

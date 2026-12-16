@@ -205,6 +205,7 @@ export default defineComponent({
     const actions: Action[] = [
       "go_to_posts",
       "go_to_settings",
+      "open_command_palette",
       "navigate_back",
       "navigate_forward",
       "focus_search",

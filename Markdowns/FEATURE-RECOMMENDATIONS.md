@@ -119,7 +119,7 @@ From capability table + `siteCapabilities.ts`.
 
 ## Tier 5 — UX glue
 
-- [ ] **Keyboard command palette** — jump to mode, saved search, collection, tool, settings key (reuse `settingsIndex.ts` keywords).
+- [x] **Keyboard command palette** — `mod+k` jumps to navigation, tools (when enabled), settings index entries, saved searches, and collections (`commandPalette.ts`, `CommandPalette.vue`).
 - [ ] **Shareable Federated deep links** — encode enabled children + tags + layout in hash; auth stays local.
 - [ ] **Download destination defaults** — clearer default folder tokens / picker in Settings (extends download manager).
 

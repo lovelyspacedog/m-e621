@@ -34,7 +34,8 @@ export type Action =
   | "go_to_settings"
   | "navigate_back"
   | "navigate_forward"
-  | "focus_search";
+  | "focus_search"
+  | "open_command_palette";
 
 export interface Shortcut {
   sequence: string;
@@ -470,7 +471,8 @@ export interface ISettingsServiceState {
     | 68
     | 69
     | 70
-    | 71;
+    | 71
+    | 72;
   activeMode: SiteMode;
   /** Mode before entering Federated; restored when leaving or demoting on landing. */
   previousModeBeforeUnified: SiteMode | null;

@@ -16,6 +16,14 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 5 — Command palette",
+    items: [
+      "Keyboard command palette (`mod+k`, rebindable in Shortcuts): search navigation, discovery tools, settings index rows, saved searches, and saved collections",
+      "Settings targets open the desktop overlay (or mobile route) with the right section and anchor",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 4 — Local sidecar health",
     items: [
       "Local mode: Sidecar health scan at `/tools/local-health` (missing `.me621-tags.json`, orphan favorites/tags, remux candidates, untagged stills)",

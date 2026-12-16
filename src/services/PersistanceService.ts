@@ -6,7 +6,7 @@ import { DataSaverType, SITE_MODE_URLS, UNGROUPED_FAVORITE_GROUP_ID } from "./ty
 import type { SiteProfile } from "./types";
 import clone from "clone";
 import { nextTick, reactive, toRaw } from "vue";
-import { defaultSettings, focusSearchShortcut, fullscreenFavoriteShortcuts, fullscreenSlideshowShortcut, historyNavigationShortcuts } from "./defaultSettings";
+import { commandPaletteShortcut, defaultSettings, focusSearchShortcut, fullscreenFavoriteShortcuts, fullscreenSlideshowShortcut, historyNavigationShortcuts } from "./defaultSettings";
 import { debug, setDebugLoggingEnabled } from "@/misc/util/debug";
 import { applyActiveProfileToMirrors, createEmptySiteProfile, profileFromMirrors, syncMirrorsToActiveProfile } from "./siteProfiles";
 import { normalizeSavedSearches } from "./savedSearchNormalize";
@@ -1205,6 +1205,18 @@ class PersistanceService {
       newState.news.readerFontScale = newState.reader.fontScale;
       newState.news.readerWidth = newState.reader.columnWidth;
       newState.configVersion = 71;
+    }
+    if (newState.configVersion < 72) {
+      if (
+        !newState.shortcuts.some(
+          (s) =>
+            s.action === commandPaletteShortcut.action &&
+            s.sequence === commandPaletteShortcut.sequence,
+        )
+      ) {
+        newState.shortcuts.push(clone(commandPaletteShortcut));
+      }
+      newState.configVersion = 72;
     }
     if (
       newState.previousModeBeforeUnified !== null &&

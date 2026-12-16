@@ -6,6 +6,7 @@ import { useUiStore } from "./UiStore";
 import { useSiteModeStore } from "./SiteModeStore";
 import { useRouter } from "vue-router";
 import { openSettings } from "@/Settings/settingsOverlay";
+import { commandPaletteBus } from "@/misc/util/commandPaletteBus";
 
 export type Events = {
   focusSearch: void;
@@ -59,6 +60,9 @@ class ShortcutService {
           case "focus_search":
             this.emitter.emit("fullscreenExit"); // search can't be focused otherwise
             this.emitter.emit("focusSearch");
+            break;
+          case "open_command_palette":
+            commandPaletteBus.emit("open");
             break;
           case "fullscreen_exit": {
             const ui = useUiStore();

@@ -32,8 +32,13 @@ export const historyNavigationShortcuts: Shortcut[] = [
   { action: "navigate_forward", sequence: "alt+right" },
 ];
 
+export const commandPaletteShortcut: Shortcut = {
+  action: "open_command_palette",
+  sequence: "mod+k",
+};
+
 export const defaultSettings: ISettingsServiceState = {
-  configVersion: 71,
+  configVersion: 72,
   activeMode: "e621",
   previousModeBeforeUnified: null,
   profiles: {
@@ -58,6 +63,7 @@ export const defaultSettings: ISettingsServiceState = {
   shortcuts: [
     { action: "go_to_posts", sequence: "g p" },
     { action: "go_to_settings", sequence: "g s" },
+    commandPaletteShortcut,
     ...historyNavigationShortcuts,
 
     { action: "focus_search", sequence: "f s" },
