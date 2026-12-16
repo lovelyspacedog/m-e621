@@ -18,7 +18,7 @@ import {
 import { usePostsStore } from "@/services";
 import type { EnhancedPost } from "@/worker/ApiService";
 import type { PostTags } from "@/worker/api";
-import localforage from "localforage";
+import materialIdb from "@/misc/util/materialIdb";
 
 /** Legacy single-folder keys (migrated on first read). */
 const LOCAL_DIR_HANDLE_KEY = "local_mode_dir_handle";
@@ -81,20 +81,20 @@ const uniqueLabel = (base: string, existing: Iterable<string>) => {
 
 const persistHandleList = async (entries: StoredHandleEntry[]) => {
   if (entries.length) {
-    await localforage.setItem(LOCAL_DIR_HANDLES_KEY, entries);
+    await materialIdb.setItem(LOCAL_DIR_HANDLES_KEY, entries);
   } else {
-    await localforage.removeItem(LOCAL_DIR_HANDLES_KEY);
+    await materialIdb.removeItem(LOCAL_DIR_HANDLES_KEY);
   }
-  await localforage.removeItem(LOCAL_DIR_HANDLE_KEY);
+  await materialIdb.removeItem(LOCAL_DIR_HANDLE_KEY);
 };
 
 const persistTauriRoots = async (entries: StoredTauriRoot[]) => {
   if (entries.length) {
-    await localforage.setItem(LOCAL_TAURI_ROOTS_KEY, entries);
+    await materialIdb.setItem(LOCAL_TAURI_ROOTS_KEY, entries);
   } else {
-    await localforage.removeItem(LOCAL_TAURI_ROOTS_KEY);
+    await materialIdb.removeItem(LOCAL_TAURI_ROOTS_KEY);
   }
-  await localforage.removeItem(LOCAL_TAURI_ROOT_KEY);
+  await materialIdb.removeItem(LOCAL_TAURI_ROOT_KEY);
 };
 
 const persistBrowseRoots = async () => {
@@ -118,10 +118,10 @@ const ensureBrowseRootsLoaded = async (): Promise<void> => {
 
   try {
     let handles =
-      (await localforage.getItem<StoredHandleEntry[]>(LOCAL_DIR_HANDLES_KEY)) ||
+      (await materialIdb.getItem<StoredHandleEntry[]>(LOCAL_DIR_HANDLES_KEY)) ||
       [];
     if (!handles.length) {
-      const legacy = await localforage.getItem<FileSystemDirectoryHandle>(
+      const legacy = await materialIdb.getItem<FileSystemDirectoryHandle>(
         LOCAL_DIR_HANDLE_KEY,
       );
       if (legacy) {
@@ -144,10 +144,10 @@ const ensureBrowseRootsLoaded = async (): Promise<void> => {
 
   try {
     let roots =
-      (await localforage.getItem<StoredTauriRoot[]>(LOCAL_TAURI_ROOTS_KEY)) ||
+      (await materialIdb.getItem<StoredTauriRoot[]>(LOCAL_TAURI_ROOTS_KEY)) ||
       [];
     if (!roots.length) {
-      const legacy = await localforage.getItem<string>(LOCAL_TAURI_ROOT_KEY);
+      const legacy = await materialIdb.getItem<string>(LOCAL_TAURI_ROOT_KEY);
       if (legacy) {
         roots = [{ label: tauriRootDisplayName(legacy), path: legacy }];
         await persistTauriRoots(roots);
@@ -775,7 +775,7 @@ const writeSidecarToRoot = async (
     await writable.write(`${JSON.stringify(tagsByPath, null, 2)}\n`);
     await writable.close();
   } catch {
-    // Folder may be read-only; localforage still has the tags.
+    // Folder may be read-only; materialIdb still has the tags.
   }
 };
 
@@ -790,7 +790,7 @@ const writeSidecarForBrowseRoot = async (browse: BrowseRoot) => {
         new TextEncoder().encode(body),
       );
     } catch {
-      // Folder may be read-only; localforage still has the tags.
+      // Folder may be read-only; materialIdb still has the tags.
     }
     return;
   }
@@ -799,7 +799,7 @@ const writeSidecarForBrowseRoot = async (browse: BrowseRoot) => {
   }
 };
 
-/** Serialize sidecar/localforage merges (bulk Save Locally can overlap). */
+/** Serialize sidecar/materialIdb merges (bulk Save Locally can overlap). */
 let sidecarMergeChain: Promise<void> = Promise.resolve();
 
 const withSidecarMergeLock = async <T>(fn: () => Promise<T>): Promise<T> => {
@@ -817,7 +817,7 @@ const withSidecarMergeLock = async <T>(fn: () => Promise<T>): Promise<T> => {
 };
 
 /**
- * Merge searchable tags into `.me621-tags.json` (+ localforage) for a path
+ * Merge searchable tags into `.me621-tags.json` (+ materialIdb) for a path
  * under an arbitrary folder handle (e.g. Save Locally directory).
  * Safe when the save folder is not the current Local browse root.
  */
@@ -841,7 +841,7 @@ export const mergeSidecarTagsForPath = async (
   return withSidecarMergeLock(async () => {
     const key = await resolveFolderKey(root);
     const all =
-      (await localforage.getItem<ExtraTagsStore>(EXTRA_TAGS_KEY)) || {};
+      (await materialIdb.getItem<ExtraTagsStore>(EXTRA_TAGS_KEY)) || {};
     const bucket: Record<string, string[]> = {
       ...storeBucket(all, key, root.name),
     };
@@ -856,7 +856,7 @@ export const mergeSidecarTagsForPath = async (
       ...cleaned,
     ]);
     all[key] = bucket;
-    await localforage.setItem(EXTRA_TAGS_KEY, all);
+    await materialIdb.setItem(EXTRA_TAGS_KEY, all);
     await writeSidecarToRoot(root, bucket);
 
     extraTagsByFolder[key] = bucket;
@@ -896,7 +896,7 @@ export const mergeSidecarTagsForTauriRoot = async (
     const key = `path:${hashLocalPath(root)}`;
     const displayName = tauriRootDisplayName(root);
     const all =
-      (await localforage.getItem<ExtraTagsStore>(EXTRA_TAGS_KEY)) || {};
+      (await materialIdb.getItem<ExtraTagsStore>(EXTRA_TAGS_KEY)) || {};
     const bucket: Record<string, string[]> = {
       ...storeBucket(all, key, displayName),
     };
@@ -920,12 +920,12 @@ export const mergeSidecarTagsForTauriRoot = async (
       ...cleaned,
     ]);
     all[key] = bucket;
-    await localforage.setItem(EXTRA_TAGS_KEY, all);
+    await materialIdb.setItem(EXTRA_TAGS_KEY, all);
     try {
       const body = `${JSON.stringify(bucket, null, 2)}\n`;
       await tauriWriteLocalFile(root, SIDECAR_NAME, new TextEncoder().encode(body));
     } catch {
-      /* localforage still has tags */
+      /* materialIdb still has tags */
     }
     extraTagsByFolder[key] = bucket;
     for (const entry of cachedIndex || []) {
@@ -957,13 +957,13 @@ export const flattenPostTagsForSidecar = (
   return uniqueTags(out.map((t) => t.trim().toLowerCase()));
 };
 
-/** Write in-memory extra tags to localforage + sidecar (caller must hold merge lock). */
+/** Write in-memory extra tags to materialIdb + sidecar (caller must hold merge lock). */
 const persistExtraTagsUnlocked = async (folderKey: string) => {
   if (!folderKey) return;
   const all =
-    (await localforage.getItem<ExtraTagsStore>(EXTRA_TAGS_KEY)) || {};
+    (await materialIdb.getItem<ExtraTagsStore>(EXTRA_TAGS_KEY)) || {};
   all[folderKey] = extraTagsByFolder[folderKey] || {};
-  await localforage.setItem(EXTRA_TAGS_KEY, all);
+  await materialIdb.setItem(EXTRA_TAGS_KEY, all);
   const browse = browseRootsByKey.get(folderKey);
   if (browse) await writeSidecarForBrowseRoot(browse);
 };
@@ -977,7 +977,7 @@ const loadExtraTagsForRoot = async (root: BrowseRoot) => {
   const legacyName = root.label;
   try {
     const all =
-      (await localforage.getItem<ExtraTagsStore>(EXTRA_TAGS_KEY)) || {};
+      (await materialIdb.getItem<ExtraTagsStore>(EXTRA_TAGS_KEY)) || {};
     extraTagsByFolder[key] = { ...storeBucket(all, key, legacyName) };
   } catch {
     extraTagsByFolder[key] = {};
@@ -1015,15 +1015,15 @@ const loadExtraTagsForRoot = async (root: BrowseRoot) => {
 const persistPosterMeta = async (folderKey: string) => {
   if (!folderKey) return;
   const all =
-    (await localforage.getItem<PosterMetaStore>(POSTER_META_KEY)) || {};
+    (await materialIdb.getItem<PosterMetaStore>(POSTER_META_KEY)) || {};
   all[folderKey] = posterMetaByFolder[folderKey] || {};
-  await localforage.setItem(POSTER_META_KEY, all);
+  await materialIdb.setItem(POSTER_META_KEY, all);
 };
 
 const loadPosterMeta = async (key: string, legacyName: string) => {
   try {
     const all =
-      (await localforage.getItem<PosterMetaStore>(POSTER_META_KEY)) || {};
+      (await materialIdb.getItem<PosterMetaStore>(POSTER_META_KEY)) || {};
     posterMetaByFolder[key] = { ...storeBucket(all, key, legacyName) };
   } catch {
     posterMetaByFolder[key] = {};
@@ -1153,7 +1153,7 @@ const writeFavoritesSidecarForRoot = async (browse: BrowseRoot) => {
         new TextEncoder().encode(body),
       );
     } catch {
-      // Folder may be read-only; localforage still has favorites.
+      // Folder may be read-only; materialIdb still has favorites.
     }
     return;
   }
@@ -1166,7 +1166,7 @@ const writeFavoritesSidecarForRoot = async (browse: BrowseRoot) => {
     await writable.write(body);
     await writable.close();
   } catch {
-    // Folder may be read-only; localforage still has favorites.
+    // Folder may be read-only; materialIdb still has favorites.
   }
 };
 
@@ -1252,9 +1252,9 @@ const writeLibrarySidecarForRoot = async (
 const persistFavorites = async (folderKey: string) => {
   if (!folderKey) return;
   return withSidecarMergeLock(async () => {
-    const all = (await localforage.getItem<FavoritesStore>(FAVORITES_KEY)) || {};
+    const all = (await materialIdb.getItem<FavoritesStore>(FAVORITES_KEY)) || {};
     all[folderKey] = [...(favoritedByFolder[folderKey] || new Set())];
-    await localforage.setItem(FAVORITES_KEY, all);
+    await materialIdb.setItem(FAVORITES_KEY, all);
     const browse = browseRootsByKey.get(folderKey);
     if (browse) await writeFavoritesSidecarForRoot(browse);
   });
@@ -1265,7 +1265,7 @@ const loadFavoritesForRoot = async (root: BrowseRoot) => {
   const legacyName = root.label;
   favoritedByFolder[key] = new Set();
   try {
-    const all = (await localforage.getItem<FavoritesStore>(FAVORITES_KEY)) || {};
+    const all = (await materialIdb.getItem<FavoritesStore>(FAVORITES_KEY)) || {};
     for (const path of storeBucket(all, key, legacyName) || []) {
       favoritedByFolder[key]!.add(path);
     }
@@ -1300,11 +1300,11 @@ const mergeResumeFromLibrarySidecar = async (
   const disk = library?.resume ?? null;
   if (!disk?.path) return;
   try {
-    const all = (await localforage.getItem<ResumeStore>(RESUME_KEY)) || {};
+    const all = (await materialIdb.getItem<ResumeStore>(RESUME_KEY)) || {};
     const existing = all[browse.folderKey];
     if (!existing || (disk.savedAt || 0) >= (existing.savedAt || 0)) {
       all[browse.folderKey] = disk;
-      await localforage.setItem(RESUME_KEY, all);
+      await materialIdb.setItem(RESUME_KEY, all);
     }
   } catch {
     // ignore
@@ -1409,9 +1409,9 @@ export const saveLocalResume = async (
     savedAt: Date.now(),
   };
   await withSidecarMergeLock(async () => {
-    const all = (await localforage.getItem<ResumeStore>(RESUME_KEY)) || {};
+    const all = (await materialIdb.getItem<ResumeStore>(RESUME_KEY)) || {};
     all[key] = state;
-    await localforage.setItem(RESUME_KEY, all);
+    await materialIdb.setItem(RESUME_KEY, all);
     const browse = browseRootsByKey.get(key);
     if (browse) await writeLibrarySidecarForRoot(browse, state);
   });
@@ -1424,7 +1424,7 @@ const resumeForKey = async (
   const browse = browseRootsByKey.get(key);
   if (browse) await mergeResumeFromLibrarySidecar(browse);
   try {
-    const all = (await localforage.getItem<ResumeStore>(RESUME_KEY)) || {};
+    const all = (await materialIdb.getItem<ResumeStore>(RESUME_KEY)) || {};
     return (
       storeBucket(all, key, legacyName) ||
       (legacyName ? all[legacyName] : null) ||
@@ -1466,7 +1466,7 @@ export const clearLocalResume = async (folderOverride?: string | null) => {
     null;
   if (!raw) return;
   try {
-    const all = (await localforage.getItem<ResumeStore>(RESUME_KEY)) || {};
+    const all = (await materialIdb.getItem<ResumeStore>(RESUME_KEY)) || {};
     const keys = new Set<string>([raw]);
     if (!raw.startsWith("id:") && !raw.startsWith("name:") && !raw.startsWith("path:")) {
       keys.add(`name:${raw}`);
@@ -1478,7 +1478,7 @@ export const clearLocalResume = async (folderOverride?: string | null) => {
         changed = true;
       }
     }
-    if (changed) await localforage.setItem(RESUME_KEY, all);
+    if (changed) await materialIdb.setItem(RESUME_KEY, all);
   } catch {
     // ignore
   }

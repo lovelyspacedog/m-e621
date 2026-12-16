@@ -1,11 +1,14 @@
 import type { Page } from "@playwright/test";
 import type { ISettingsServiceState } from "../src/services/types";
 
-const DB_NAME = "material-e621";
-const STORE_NAME = "material_e621";
+import {
+  MATERIAL_IDB_NAME,
+  MATERIAL_IDB_STORE,
+} from "../src/misc/util/materialIdb";
+
 const STATE_KEY = "state";
 
-/** Preload PawDeck settings into IndexedDB before the SPA boots (localforage). */
+/** Preload PawDeck settings into IndexedDB before the SPA boots. */
 export const seedPersistedState = async (
   page: Page,
   state: ISettingsServiceState,
@@ -41,8 +44,8 @@ export const seedPersistedState = async (
       return write();
     },
     {
-      dbName: DB_NAME,
-      storeName: STORE_NAME,
+      dbName: MATERIAL_IDB_NAME,
+      storeName: MATERIAL_IDB_STORE,
       key: STATE_KEY,
       payload: state,
     },

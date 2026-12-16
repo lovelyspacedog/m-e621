@@ -16,6 +16,14 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 6 — materialIdb persistence",
+    items: [
+      "Replaced localForage with a slim IndexedDB helper (`materialIdb.ts`) keeping the legacy `material-e621` database so existing settings and caches keep working",
+      "Settings, Save Locally metadata, offline Saved posts, News cache, and Local sidecar keys all use the same KV layer",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 6 — SWF / Ruffle consistency",
     items: [
       "Flash/SWF posts use one detector for feed badges, standard fullscreen (outside zoom-pan), and Inkbunny submission viewer",

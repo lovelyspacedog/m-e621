@@ -1,15 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("localforage", () => ({
-  default: {
-    getItem: vi.fn(async () => null),
-    setItem: vi.fn(async () => null),
-    removeItem: vi.fn(async () => null),
-    config: vi.fn(),
-    setDriver: vi.fn(async () => undefined),
-  },
-}));
-
+import { describe, expect, it } from "vitest";
 import {
   filterLocalMedia,
   fuzzyTagsMatch,

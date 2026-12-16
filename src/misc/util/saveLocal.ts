@@ -1,4 +1,4 @@
-import localforage from "localforage";
+import materialIdb from "@/misc/util/materialIdb";
 import { downloadjs } from "@/Settings/download";
 import { usePostsStore, useSnackbarStore, useSiteModeStore, useUrlStore } from "@/services";
 import { audioMimeFromExt } from "@/misc/util/audioExts";
@@ -47,7 +47,7 @@ export const supportsDirectoryPicker = () =>
 
 export const getSavedDirectoryHandle = async (): Promise<FileSystemDirectoryHandle | null> => {
   try {
-    const handle = await localforage.getItem<FileSystemDirectoryHandle>(DIR_HANDLE_KEY);
+    const handle = await materialIdb.getItem<FileSystemDirectoryHandle>(DIR_HANDLE_KEY);
     return handle || null;
   } catch {
     return null;
@@ -55,7 +55,7 @@ export const getSavedDirectoryHandle = async (): Promise<FileSystemDirectoryHand
 };
 
 export const clearSavedDirectoryHandle = async () => {
-  await localforage.removeItem(DIR_HANDLE_KEY);
+  await materialIdb.removeItem(DIR_HANDLE_KEY);
   usePostsStore().saveLocalDirectoryName = null;
 };
 
@@ -65,7 +65,7 @@ export const pickSaveDirectory = async () => {
     throw new Error("Folder picker is not supported in this browser");
   }
   const handle = await picker({ id: "me621-save-local", mode: "readwrite" });
-  await localforage.setItem(DIR_HANDLE_KEY, handle);
+  await materialIdb.setItem(DIR_HANDLE_KEY, handle);
   usePostsStore().saveLocalDirectoryName = handle.name;
   return handle;
 };

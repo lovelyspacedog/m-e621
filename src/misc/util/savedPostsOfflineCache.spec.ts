@@ -2,9 +2,8 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 
 const store = new Map<string, unknown>();
 
-vi.mock("localforage", () => ({
+vi.mock("@/misc/util/materialIdb", () => ({
   default: {
-    config: vi.fn(),
     getItem: vi.fn(async (key: string) => store.get(key) ?? null),
     setItem: vi.fn(async (key: string, value: unknown) => {
       store.set(key, value);
@@ -14,6 +13,14 @@ vi.mock("localforage", () => ({
       store.delete(key);
     }),
   },
+  materialIdbGetItem: vi.fn(async (key: string) => store.get(key) ?? null),
+  materialIdbSetItem: vi.fn(async (key: string, value: unknown) => {
+    store.set(key, value);
+    return value;
+  }),
+  materialIdbRemoveItem: vi.fn(async (key: string) => {
+    store.delete(key);
+  }),
 }));
 
 import {

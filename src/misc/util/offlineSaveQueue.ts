@@ -1,4 +1,4 @@
-import localforage from "localforage";
+import materialIdb from "@/misc/util/materialIdb";
 import type { EnhancedPost } from "@/worker/ApiService";
 import { useSnackbarStore } from "@/services";
 
@@ -21,7 +21,7 @@ const serializePost = (post: EnhancedPost): EnhancedPost =>
 
 export const loadOfflineSaveQueue = async (): Promise<QueuedOfflineSave[]> => {
   try {
-    const items = await localforage.getItem<QueuedOfflineSave[]>(QUEUE_KEY);
+    const items = await materialIdb.getItem<QueuedOfflineSave[]>(QUEUE_KEY);
     return Array.isArray(items) ? items : [];
   } catch {
     return [];
@@ -29,7 +29,7 @@ export const loadOfflineSaveQueue = async (): Promise<QueuedOfflineSave[]> => {
 };
 
 const persistQueue = async (items: QueuedOfflineSave[]) => {
-  await localforage.setItem(QUEUE_KEY, items);
+  await materialIdb.setItem(QUEUE_KEY, items);
   notifyOfflineQueueChanged();
 };
 

@@ -1,14 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("localforage", () => ({
-  default: {
-    config: vi.fn(),
-    getItem: vi.fn(async () => null),
-    setItem: vi.fn(async () => null),
-    setDriver: vi.fn(async () => undefined),
-  },
-}));
-
+import { describe, expect, it } from "vitest";
 import { allocateUniqueFileName } from "./saveLocal";
 
 describe("allocateUniqueFileName", () => {

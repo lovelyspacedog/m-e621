@@ -129,7 +129,7 @@ From capability table + `siteCapabilities.ts`.
 
 ### Performance / architecture
 
-- [ ] **Replace localforage with slimmer IDB layer** — noted in `PersistanceService.ts`; simplifies migrations.
+- [x] **Replace localforage with slimmer IDB layer** — `materialIdb.ts` (same `material-e621` / `material_e621`); PersistanceService + Local/News/Saved offline caches (2026-12-16).
 - [x] **Tag occurrences in worker** — `computeTagOccurrences` + worker accepts tag sets only; limit applied in worker (2026-12-16).
 
 ### Product polish

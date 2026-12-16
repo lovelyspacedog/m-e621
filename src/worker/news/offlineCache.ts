@@ -1,7 +1,7 @@
 /**
  * Persist last-good News RSS parses for offline fallback.
  */
-import localforage from "localforage";
+import materialIdb from "@/misc/util/materialIdb";
 import type { NewsArticle } from "./parseRss";
 
 const KEY = "news-feed-cache-v1";
@@ -17,7 +17,7 @@ export interface NewsFeedOfflineCache {
 }
 
 async function readAll(): Promise<NewsFeedOfflineCache> {
-  const raw = await localforage.getItem<NewsFeedOfflineCache>(KEY);
+  const raw = await materialIdb.getItem<NewsFeedOfflineCache>(KEY);
   if (!raw || typeof raw !== "object" || !raw.byFeed) {
     return { byFeed: {} };
   }
@@ -40,7 +40,7 @@ export async function saveNewsFeedOffline(
     for (const { k } of sorted) next[k] = all.byFeed[k];
     all.byFeed = next;
   }
-  await localforage.setItem(KEY, all);
+  await materialIdb.setItem(KEY, all);
 }
 
 const ARTICLE_KEY = "news-article-cache-v1";
@@ -79,7 +79,7 @@ export async function saveNewsArticleOffline(
 ): Promise<void> {
   if (!article?.id) return;
   const raw =
-    (await localforage.getItem<ArticleCacheStore>(ARTICLE_KEY)) || {};
+    (await materialIdb.getItem<ArticleCacheStore>(ARTICLE_KEY)) || {};
   const next: Record<string, ArticleCacheEntry> = {};
   for (const [id, value] of Object.entries(raw)) {
     const entry = asEntry(value);
@@ -97,16 +97,16 @@ export async function saveNewsArticleOffline(
       const hit = next[id];
       if (hit) trimmed[id] = hit;
     }
-    await localforage.setItem(ARTICLE_KEY, trimmed);
+    await materialIdb.setItem(ARTICLE_KEY, trimmed);
     return;
   }
-  await localforage.setItem(ARTICLE_KEY, next);
+  await materialIdb.setItem(ARTICLE_KEY, next);
 }
 
 export async function touchNewsArticleOffline(id: string): Promise<void> {
   if (!id) return;
   const raw =
-    (await localforage.getItem<ArticleCacheStore>(ARTICLE_KEY)) || {};
+    (await materialIdb.getItem<ArticleCacheStore>(ARTICLE_KEY)) || {};
   const entry = asEntry(raw[id]);
   if (!entry) return;
   const next: Record<string, ArticleCacheEntry> = {};
@@ -115,7 +115,7 @@ export async function touchNewsArticleOffline(id: string): Promise<void> {
     if (e) next[otherId] = e;
   }
   next[id] = { article: entry.article, accessedAt: Date.now() };
-  await localforage.setItem(ARTICLE_KEY, next);
+  await materialIdb.setItem(ARTICLE_KEY, next);
 }
 
 export async function loadNewsArticleOffline(
@@ -123,7 +123,7 @@ export async function loadNewsArticleOffline(
 ): Promise<NewsArticle | null> {
   if (!id) return null;
   const raw =
-    (await localforage.getItem<ArticleCacheStore>(ARTICLE_KEY)) || {};
+    (await materialIdb.getItem<ArticleCacheStore>(ARTICLE_KEY)) || {};
   const entry = asEntry(raw[id]);
   if (!entry) return null;
   // Bump access so recently opened articles survive eviction.

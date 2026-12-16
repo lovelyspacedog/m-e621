@@ -1,14 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// Module imports localforage; jsdom has no IndexedDB — mock before import.
 const idb = new Map<string, unknown>();
 vi.mock("@/misc/util/saveLocal", () => ({
   savePostLocally: vi.fn(async () => undefined),
 }));
 
-vi.mock("localforage", () => ({
+vi.mock("@/misc/util/materialIdb", () => ({
   default: {
-    config: vi.fn(),
     getItem: vi.fn(async (key: string) => idb.get(key) ?? null),
     setItem: vi.fn(async (key: string, v: unknown) => {
       idb.set(key, v);
@@ -17,9 +15,6 @@ vi.mock("localforage", () => ({
     removeItem: vi.fn(async (key: string) => {
       idb.delete(key);
     }),
-    ready: vi.fn(async () => undefined),
-    INDEXEDDB: "asyncStorage",
-    LOCALSTORAGE: "localStorageWrapper",
   },
 }));
 

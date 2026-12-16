@@ -1,30 +1,34 @@
 /**
- * jsdom has no IndexedDB; localforage rejects async and Vitest treats that as
- * an unhandled error after store imports. Memory stub keeps unit/CI green.
+ * jsdom has no IndexedDB; materialIdb rejects async without a stub.
  */
 import { vi } from "vitest";
 
-vi.mock("localforage", () => {
+vi.mock("@/misc/util/materialIdb", () => {
   const memory = new Map<string, unknown>();
-  const api = {
-    config: vi.fn(),
-    createInstance: vi.fn(() => api),
-    getItem: vi.fn(async (key: string) => (memory.has(key) ? memory.get(key) : null)),
-    setItem: vi.fn(async (key: string, value: unknown) => {
+  return {
+    MATERIAL_IDB_NAME: "material-e621",
+    MATERIAL_IDB_STORE: "material_e621",
+    materialIdbGetItem: vi.fn(async (key: string) =>
+      memory.has(key) ? (memory.get(key) as unknown) : null,
+    ),
+    materialIdbSetItem: vi.fn(async (key: string, value: unknown) => {
       memory.set(key, value);
       return value;
     }),
-    removeItem: vi.fn(async (key: string) => {
+    materialIdbRemoveItem: vi.fn(async (key: string) => {
       memory.delete(key);
     }),
-    clear: vi.fn(async () => {
-      memory.clear();
-    }),
-    ready: vi.fn(async () => undefined),
-    setDriver: vi.fn(async () => undefined),
-    INDEXEDDB: "asyncStorage",
-    LOCALSTORAGE: "localStorageWrapper",
-    WEBSQL: "webSQLStorage",
+    default: {
+      getItem: vi.fn(async (key: string) =>
+        memory.has(key) ? (memory.get(key) as unknown) : null,
+      ),
+      setItem: vi.fn(async (key: string, value: unknown) => {
+        memory.set(key, value);
+        return value;
+      }),
+      removeItem: vi.fn(async (key: string) => {
+        memory.delete(key);
+      }),
+    },
   };
-  return { default: api, ...api };
 });

@@ -32,7 +32,7 @@ Repos: origin `lovelyspacedog/m-e621`; upstream remote `avoonix/material-e621`. 
 | Package manager | **npm only**. `package.json` `engines` blocks yarn/pnpm. Node **≥20** |
 | Lockfile | `package-lock.json` |
 | Workers | Comlink + module workers (`src/worker/services.ts`) |
-| Persistence | localforage → IndexedDB (name still `"material-e621"`) |
+| Persistence | `materialIdb` → IndexedDB (`material-e621` / `material_e621`) |
 | Media | `@ffmpeg/ffmpeg` (wasm remux), `@ruffle-rs/ruffle` (SWF), `mammoth` (DOCX) |
 | Python proxy | `serve.py` + `faapi`, `curl_cffi` (`requirements.txt`) |
 | Desktop | Tauri 1 (`src-tauri/`, Rust 2021, bundle id `com.lovelyspacedog.me621`) |
@@ -106,7 +106,7 @@ UI (Vue pages)
 - Domain stores are mostly getters/setters over slices of that tree.
 - **Profile mirrors:** live `account` / `blacklist` / `favorites` / `searches` / `history` on main state are copied into `profiles[activeMode]` on save and mode switch (`siteProfiles.ts`). Always sync both; do not persist only the detached copy.
 - Top-level (not under profiles): `savedPosts`, `watchedPools`, `watchedComics`, `news` (legacy `flayrahNews` migrated), `previousModeBeforeUnified`.
-- `PersistanceService` (filename spelling is upstream) writes the whole tree to localforage. **Never `JSON.stringify` reactive proxies inside `$subscribe`** — that retriggers the deep watcher and freezes the tab. Snackbar is stripped before save.
+- `PersistanceService` (filename spelling is upstream) writes the whole tree to `materialIdb` (IndexedDB). **Never `JSON.stringify` reactive proxies inside `$subscribe`** — that retriggers the deep watcher and freezes the tab. Snackbar is stripped before save.
 
 **Posts**
 
@@ -149,7 +149,7 @@ npm run test:live-smoke     # LIVE=1 upstream canaries (e621 / Flayrah RSS / Wea
 npm run test:e2e            # playwright
 ```
 
-**Contracts vs live:** `test:contracts` uses checked-in HTML/RSS fixtures under `fixtures/contracts/` and never hits the network. It covers FA / Weasyl / u18chan HTML parsers (`src/worker/*/htmlParse.ts`), `resolveApiBackend`, and existing news/badpups parser specs. Vite proxies import those TS parsers; production Python mirrors in `serve.py` / `u18chan_proxy.py` are **not** dual-tested — keep them in sync manually when markup changes. `test:live-smoke` is local-only (`LIVE=1`); CI runs `test:unit` + `test:contracts` via `.github/workflows/unit.yml` and never sets `LIVE`. `vitest.setup.ts` stubs `localforage` (jsdom has no IndexedDB).
+**Contracts vs live:** `test:contracts` uses checked-in HTML/RSS fixtures under `fixtures/contracts/` and never hits the network. It covers FA / Weasyl / u18chan HTML parsers (`src/worker/*/htmlParse.ts`), `resolveApiBackend`, and existing news/badpups parser specs. Vite proxies import those TS parsers; production Python mirrors in `serve.py` / `u18chan_proxy.py` are **not** dual-tested — keep them in sync manually when markup changes. `test:live-smoke` is local-only (`LIVE=1`); CI runs `test:unit` + `test:contracts` via `.github/workflows/unit.yml` and never sets `LIVE`. `vitest.setup.ts` stubs `materialIdb` (jsdom has no IndexedDB).
 
 Self-host:
 
@@ -236,7 +236,7 @@ PWA: `registerType: 'prompt'`, `display: "standalone"`, update poll every 10 min
 
 - **Hash router.** Real paths are `/#/posts`, `/#/settings`, etc. Landing is `/#/`.
 - **Rollup output format is `iife`** (`vite.config.ts` `build.rollupOptions`). Changing this can break workers/PWA; treat as load-bearing until proven otherwise.
-- **localforage DB name is still `material-e621` / store `material_e621`.** Renaming wipes user settings. Filename `PersistanceService.ts` is misspelled on purpose relative to “persistence”.
+- **IndexedDB name is still `material-e621` / store `material_e621`.** Renaming wipes user settings. Filename `PersistanceService.ts` is misspelled on purpose relative to “persistence”.
 - **DNS `ipv4first`** in Vite: Furbooru’s Cloudflare IPv6 path 520s from some hosts.
 - **Furbooru** needs `curl_cffi` + cached `_philomena_key` (`.furbooru_philomena_key`, gitignored). Node `fetch` gets HTTP 501 “I'm not a robot”.
 - **FA search** scrapes HTML and **deliberately delays** between requests (`fa_proxy.py`).
@@ -268,7 +268,7 @@ PWA: `registerType: 'prompt'`, `display: "standalone"`, update poll every 10 min
 ## Do not change / must preserve
 
 - **AGPL-3.0** notices and source-offer obligation for hosted copies.
-- **localforage** database/store names (user data).
+- **materialIdb** database/store names (user data).
 - **`custom-protocol` Tauri feature** — comment in `Cargo.toml` says DO NOT REMOVE.
 - **`#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]`** in `src-tauri/src/main.rs`.
 - Bundle id **`com.lovelyspacedog.me621`** (already rebranded away from `com.avoonix.me621`).

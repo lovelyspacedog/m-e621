@@ -1,6 +1,5 @@
 import { useMainStore } from "./state";
-import localforage from "localforage";
-// TODO: remove localforage and implement persistance ourselves
+import materialIdb from "@/misc/util/materialIdb";
 import type { FavoriteTagEntry, FavoriteTagGroup, ISettingsServiceState, NewsState, SiteMode } from "./types";
 import { DataSaverType, SITE_MODE_URLS, UNGROUPED_FAVORITE_GROUP_ID } from "./types";
 import type { SiteProfile } from "./types";
@@ -17,16 +16,9 @@ import { migrateE6aiToBlepFloofgens } from "@/services/migrateBlepFloofgens";
 import { clampHistoryMaxLength, clampPostLimits } from "./wholeNumber";
 import { migrateReaderContinueFromLocalStorage } from "@/misc/util/readerContinueState";
 
-localforage.config({
-  description: "",
-  driver: [localforage.INDEXEDDB, localforage.LOCALSTORAGE],
-  name: "material-e621",
-  storeName: "material_e621",
-});
-
 const log = debug("app:PersistanceService");
 
-/** Plain clone for localforage. Must not run inside deep `$subscribe` (freezes tab). */
+/** Plain clone for IDB snapshot. Must not run inside deep `$subscribe` (freezes tab). */
 export const toPlain = (value: unknown): unknown => {
   const raw = toRaw(value);
   if (Array.isArray(raw)) return raw.map(toPlain);
@@ -175,7 +167,7 @@ class PersistanceService {
     }
   }
   public async stateToFile(opts?: { sanitizeCredentials?: boolean }) {
-    // Flush mirrors + durable save so the download matches what localforage holds.
+    // Flush mirrors + durable save so the download matches what IDB holds.
     await this.saveState();
     const snapshot = JSON.parse(JSON.stringify(toPlain(this.getState()))) as ISettingsServiceState;
     snapshot.snackbar = null;
@@ -1642,13 +1634,13 @@ class PersistanceService {
   }
 
   private saveToLocalStorage<T>(key: string, value: T): Promise<T> {
-    return localforage.setItem<T>(key, value);
+    return materialIdb.setItem<T>(key, value);
   }
   private getFromLocalStorage<T>(key: string): Promise<T | null> {
-    return localforage.getItem<T>(key);
+    return materialIdb.getItem<T>(key);
   }
   private deleteFromLocalStorage(key: string): Promise<void> {
-    return localforage.removeItem(key);
+    return materialIdb.removeItem(key);
   }
 }
 

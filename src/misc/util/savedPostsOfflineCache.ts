@@ -1,4 +1,4 @@
-import localforage from "localforage";
+import materialIdb from "@/misc/util/materialIdb";
 import type { EnhancedPost } from "@/worker/ApiService";
 
 const STORE_KEY = "saved-posts-offline-v1";
@@ -18,7 +18,7 @@ const plainPost = (post: EnhancedPost): EnhancedPost =>
   JSON.parse(JSON.stringify(post)) as EnhancedPost;
 
 const readStore = async (): Promise<SavedPostOfflineStore> => {
-  const raw = await localforage.getItem<SavedPostOfflineStore>(STORE_KEY);
+  const raw = await materialIdb.getItem<SavedPostOfflineStore>(STORE_KEY);
   if (!raw || typeof raw !== "object") return {};
   return raw;
 };
@@ -26,7 +26,7 @@ const readStore = async (): Promise<SavedPostOfflineStore> => {
 const writeStore = async (store: SavedPostOfflineStore): Promise<void> => {
   const ids = Object.keys(store);
   if (ids.length <= CAP) {
-    await localforage.setItem(STORE_KEY, store);
+    await materialIdb.setItem(STORE_KEY, store);
     return;
   }
   const sorted = ids
@@ -41,9 +41,9 @@ const writeStore = async (store: SavedPostOfflineStore): Promise<void> => {
   const dropped = ids.filter((id) => !trimmed[id]);
   for (const id of dropped) {
     const thumbKey = store[id]?.thumbBlobKey;
-    if (thumbKey) void localforage.removeItem(thumbKey);
+    if (thumbKey) void materialIdb.removeItem(thumbKey);
   }
-  await localforage.setItem(STORE_KEY, trimmed);
+  await materialIdb.setItem(STORE_KEY, trimmed);
 };
 
 const fetchThumbBlob = async (url: string | null | undefined): Promise<Blob | null> => {
@@ -77,9 +77,9 @@ export const cacheSavedPostsOffline = async (
       const blob = await fetchThumbBlob(thumbUrl);
       if (blob) {
         thumbBlobKey = thumbKeyFor(feedKey);
-        await localforage.setItem(thumbBlobKey, blob);
+        await materialIdb.setItem(thumbBlobKey, blob);
         if (prevThumbKey && prevThumbKey !== thumbBlobKey) {
-          void localforage.removeItem(prevThumbKey);
+          void materialIdb.removeItem(prevThumbKey);
         }
       }
     }
@@ -99,7 +99,7 @@ const attachThumbUrl = async (
   const post = plainPost(entry.post);
   if (!entry.thumbBlobKey) return post;
   try {
-    const blob = await localforage.getItem<Blob>(entry.thumbBlobKey);
+    const blob = await materialIdb.getItem<Blob>(entry.thumbBlobKey);
     if (!blob) return post;
     const url = URL.createObjectURL(blob);
     if (post.preview) post.preview.url = url;

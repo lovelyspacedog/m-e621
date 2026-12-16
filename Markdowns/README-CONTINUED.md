@@ -111,7 +111,7 @@ Chromium uses the File System Access API for browse and write. The Tauri desktop
 
 ## Saving and remuxing
 
-**Save Locally** downloads a post using configurable filename tokens (`%artist%`, `%tags 1-5%`, `%ext%`, `%id%`, `%origin%`) with collision suffixes like `name (1).ext`. Folder saves merge post metadata into `.me621-tags.json` and localforage.
+**Save Locally** downloads a post using configurable filename tokens (`%artist%`, `%tags 1-5%`, `%ext%`, `%id%`, `%origin%`) with collision suffixes like `name (1).ext`. Folder saves merge post metadata into `.me621-tags.json` and IndexedDB (`materialIdb`).
 
 After saving, **Open in Local** can reuse the destination as the Local browse root and focus the saved file. Failed network or offline downloads enter an IndexedDB queue and retry at startup or when connectivity returns. The app-bar **Downloads** menu shows the Save Locally destination (folder + path template), **Change destination…** (Settings → Downloads), the offline queue (retry or remove), and a running Local bulk remux with cancel. Post settings → **Downloads** offers path presets (artist/tags, flat id, site/artist) and token hints.
 
