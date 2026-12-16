@@ -122,6 +122,15 @@
               v-if="files.length > 1"
               variant="tonal"
               size="x-small"
+              prepend-icon="mdi-book-open-page-variant"
+              @click.stop="openGalleryReader"
+            >
+              Open as reader
+            </v-btn>
+            <v-btn
+              v-if="files.length > 1"
+              variant="tonal"
+              size="x-small"
               :loading="cbzDownloading"
               prepend-icon="mdi-book-arrow-down"
               @click.stop="downloadGalleryCbz"
@@ -230,6 +239,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 import type { PropType } from "vue";
 import type { EnhancedPost } from "@/worker/ApiService";
 import type { InkbunnyFile } from "@/worker/inkbunny/api";
@@ -270,6 +280,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["close", "next-post", "previous-post"]);
+const router = useRouter();
 
 const fileIndex = ref(0);
 const keywordsExpanded = ref(false);
@@ -410,6 +421,16 @@ const hiddenKeywordCount = computed(() => Math.max(0, keywords.value.length - KE
 const submissionHref = computed(() =>
   props.current ? submissionUrl(props.current.id) : "https://inkbunny.net/",
 );
+
+const openGalleryReader = () => {
+  if (!props.current || files.value.length <= 1) return;
+  emit("close");
+  void router.push({
+    name: "InkbunnyGalleryReader",
+    params: { id: String(props.current.id) },
+  });
+};
+
 const ratingLabel = computed(() => {
   switch (props.current?.rating) {
     case "s":

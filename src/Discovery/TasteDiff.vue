@@ -7,10 +7,55 @@
           <v-card-text>
             <p class="text-body-2 text-medium-emphasis text-start mb-4">
               Compare top tags from two favorites samples — you vs another user,
-              or this site vs your Local library.
+              this site vs Local, or two Saved collections (e.g. refs vs read
+              later).
             </p>
             <v-form @submit="submit">
-              <template v-if="showUsername">
+              <v-radio-group
+                v-if="canCompareCollections"
+                v-model="compareKind"
+                class="text-start mb-2"
+                density="compact"
+              >
+                <v-radio
+                  v-if="showUsername"
+                  label="Two users’ favorites"
+                  value="users"
+                />
+                <v-radio
+                  v-if="!showUsername"
+                  label="Favorites vs Local or larger self-sample"
+                  value="profiles"
+                />
+                <v-radio label="Two Saved collections" value="collections" />
+              </v-radio-group>
+
+              <template v-if="compareKind === 'collections'">
+                <v-select
+                  v-model="leftColId"
+                  :items="collectionItems"
+                  item-title="title"
+                  item-value="value"
+                  label="Left collection"
+                  class="mb-2"
+                />
+                <v-select
+                  v-model="rightColId"
+                  :items="collectionItems"
+                  item-title="title"
+                  item-value="value"
+                  label="Right collection"
+                  class="mb-2"
+                />
+                <p
+                  v-if="leftColId && leftColId === rightColId"
+                  class="text-error text-body-2 mb-2"
+                >
+                  Pick two different collections.
+                </p>
+              </template>
+
+              <template v-else-if="showUsername">
                 <v-text-field
                   v-model="leftName"
                   label="Left username (blank = you)"
@@ -24,7 +69,7 @@
                   class="mb-2"
                 />
               </template>
-              <template v-else>
+              <template v-else-if="compareKind === 'profiles'">
                 <div class="text-body-2 text-medium-emphasis mb-2 text-start">
                   Left: {{ ownFavoritesLabel }}
                 </div>
@@ -69,14 +114,22 @@
       <p class="mb-0">
         On sites with public favorites, leave the left blank for yourself and
         enter another username on the right. Elsewhere, compare against Local
-        library favorites when available.
+        library favorites when available. With two or more Saved collections, diff
+        tag profiles between folders (refs vs read later, etc.).
       </p>
     </TipDialog>
   </v-container>
 </template>
 
 <script setup lang="ts">
-import { useAccountStore, useSiteModeStore } from "@/services";
+import {
+  useAccountStore,
+  useSavedPostsStore,
+  useSiteModeStore,
+} from "@/services";
+import {
+  defaultCollectionCompareIds,
+} from "@/misc/util/tasteDiffCollections";
 import TipDialog from "@/misc/TipDialog.vue";
 import { TIP_IDS } from "@/misc/tipIds";
 import { useTipOpen } from "@/misc/useTipOpen";
@@ -93,6 +146,12 @@ useHead({ title: "Taste Diff" });
 
 const account = useAccountStore();
 const siteMode = useSiteModeStore();
+const savedPosts = useSavedPostsStore();
+const compareKind = ref<"users" | "profiles" | "collections">(
+  "profiles",
+);
+const leftColId = ref<string | null>(null);
+const rightColId = ref<string | null>(null);
 const leftName = ref(account.username || "");
 const rightName = ref("");
 const rightSource = ref<"local" | "self">(
@@ -110,11 +169,6 @@ const refreshFaHostCookies = async () => {
   hostFaCookiesAvailable.value = await probeFaHostCookiesAvailable();
 };
 
-onMounted(() => {
-  tryOpen();
-  void refreshFaHostCookies();
-});
-
 watch(
   () => siteMode.activeMode,
   () => {
@@ -125,6 +179,45 @@ watch(
 
 const showUsername = computed(() =>
   modeSupportsOtherUserFavorites(siteMode.activeMode),
+);
+
+watch(
+  showUsername,
+  (on) => {
+    compareKind.value = on ? "users" : "profiles";
+  },
+  { immediate: true },
+);
+
+const canCompareCollections = computed(
+  () =>
+    siteMode.supportsSavedPosts && savedPosts.collections.length >= 2,
+);
+
+const collectionItems = computed(() =>
+  savedPosts.collections.map((c) => ({
+    title: `${c.name} (${c.postKeys.length})`,
+    value: c.id,
+  })),
+);
+
+const syncDefaultCollections = () => {
+  if (!canCompareCollections.value) return;
+  const pair = defaultCollectionCompareIds(savedPosts.collections);
+  if (!pair) return;
+  if (!leftColId.value) leftColId.value = pair.leftId;
+  if (!rightColId.value) rightColId.value = pair.rightId;
+};
+
+onMounted(() => {
+  tryOpen();
+  void refreshFaHostCookies();
+  syncDefaultCollections();
+});
+
+watch(
+  () => savedPosts.collections.map((c) => c.id).join(","),
+  () => syncDefaultCollections(),
 );
 
 const submitGate = computed(() =>
@@ -145,6 +238,13 @@ const ownFavoritesLabel = computed(() => {
 });
 
 const canSubmit = computed(() => {
+  if (compareKind.value === "collections") {
+    return (
+      !!leftColId.value &&
+      !!rightColId.value &&
+      leftColId.value !== rightColId.value
+    );
+  }
   if (!submitGate.value.ok) return false;
   if (showUsername.value) return !!rightName.value.trim();
   return true;
@@ -153,10 +253,22 @@ const canSubmit = computed(() => {
 const submit = (event?: SubmitEvent | MouseEvent) => {
   event?.preventDefault?.();
   if (!canSubmit.value) return;
+  if (compareKind.value === "collections") {
+    router.push({
+      name: "TasteDiffResult",
+      query: {
+        compare: "collections",
+        leftCol: leftColId.value!,
+        rightCol: rightColId.value!,
+      },
+    });
+    return;
+  }
   if (showUsername.value) {
     router.push({
       name: "TasteDiffResult",
       query: {
+        compare: "users",
         ...(leftName.value.trim() ? { left: leftName.value.trim() } : {}),
         right: rightName.value.trim(),
       },
@@ -165,7 +277,7 @@ const submit = (event?: SubmitEvent | MouseEvent) => {
   }
   router.push({
     name: "TasteDiffResult",
-    query: { rightMode: rightSource.value },
+    query: { compare: "profiles", rightMode: rightSource.value },
   });
 };
 </script>

@@ -31,6 +31,44 @@
           </div>
         </section>
 
+        <section v-if="showFederatedFollowingSection" class="mb-6">
+          <div class="d-flex flex-wrap align-center ga-2 mb-2">
+            <div class="text-subtitle-2 mb-0">Federated following</div>
+            <v-spacer />
+            <v-btn
+              size="small"
+              variant="text"
+              :loading="federatedFollowingChecking"
+              @click="checkFederatedFollowing"
+            >
+              Check
+            </v-btn>
+          </div>
+          <p class="text-caption text-medium-emphasis mb-2">
+            Who posted on each Following-capable site since your last visit.
+          </p>
+          <div class="d-flex flex-wrap ga-2">
+            <v-btn
+              v-for="row in federatedFollowingRows"
+              :key="row.mode"
+              size="small"
+              variant="tonal"
+              @click="openFederatedFollowing(row.mode)"
+            >
+              <v-icon size="small" start>{{ row.icon }}</v-icon>
+              {{ row.label }}
+              <v-chip
+                v-if="row.count > 0"
+                size="x-small"
+                color="primary"
+                class="ml-2"
+              >
+                +{{ row.count > 99 ? "99+" : row.count }}
+              </v-chip>
+            </v-btn>
+          </div>
+        </section>
+
         <section v-if="!siteMode.isNews" class="mb-6">
           <div class="d-flex flex-wrap align-center ga-2 mb-2">
             <div class="text-subtitle-2 mb-0">Saved-search wake</div>
@@ -314,7 +352,14 @@ import { browsePostsRoute } from "@/misc/util/browsePostsRoute";
 import type { SavedSearchEntry } from "@/services/types";
 import { useHead } from "@unhead/vue";
 import { feedSeenKeyFor } from "@/misc/util/feedSeen";
-import { refreshFeedSeenBadges } from "@/misc/util/refreshFeedSeen";
+import {
+  feedSeenFollowingKey,
+  unifiedFollowingChildModes,
+} from "@/misc/util/federatedFollowingHome";
+import {
+  refreshFeedSeenBadges,
+  refreshUnifiedFollowingFeedSeen,
+} from "@/misc/util/refreshFeedSeen";
 import { computed, onMounted, ref, toRaw, watch } from "vue";
 import { useRoute, type RouteLocationRaw } from "vue-router";
 import { peekNewsCachedArticles } from "@/worker/news/api";
@@ -332,12 +377,17 @@ import {
   artistWatchSearchTagsForMode,
   sumArtistWatchNewer,
 } from "@/misc/util/artistWatch";
-import { authFromAccount } from "@/misc/util/postOrigin";
+import {
+  authFromAccount,
+  unifiedChildIcon,
+  unifiedChildLabel,
+} from "@/misc/util/postOrigin";
 import { ensureSiteProfile } from "@/services/siteProfiles";
 import {
   BlacklistMode,
   SITE_MODE_URLS,
   type ArtistWatchMode,
+  type UnifiedChildMode,
 } from "@/services/types";
 import { getApiService } from "@/worker/services";
 import { useRouter } from "vue-router";
@@ -466,6 +516,14 @@ watch(() => siteMode.activeMode, () => {
   void refreshFeedSeenBadges();
 });
 
+watch(
+  () => discovery.feedSeenByKey,
+  () => {
+    followingTick.value += 1;
+  },
+  { deep: true },
+);
+
 const postsNewCount = computed(() =>
   discovery.feedSeenCount(
     feedSeenKeyFor({ mode: siteMode.activeMode, tags: [] }) || "",
@@ -474,6 +532,50 @@ const postsNewCount = computed(() =>
 const followingNewCount = computed(() =>
   discovery.feedSeenCount(`${siteMode.activeMode}:following`),
 );
+
+const followingTick = ref(0);
+const federatedFollowingChecking = ref(false);
+
+const federatedFollowingModes = computed(() =>
+  siteMode.isUnified
+    ? unifiedFollowingChildModes(siteMode.unifiedSites)
+    : [],
+);
+
+const showFederatedFollowingSection = computed(
+  () => federatedFollowingModes.value.length > 0,
+);
+
+const federatedFollowingRows = computed(() => {
+  void followingTick.value;
+  return federatedFollowingModes.value.map((mode) => ({
+    mode,
+    label: unifiedChildLabel(mode),
+    icon: unifiedChildIcon(mode),
+    count: discovery.feedSeenCount(feedSeenFollowingKey(mode)),
+  }));
+});
+
+const openFederatedFollowing = (mode: UnifiedChildMode) => {
+  siteMode.setUnifiedFeedSource("following");
+  siteMode.setUnifiedChild(mode, true);
+  void router.push({ name: "Posts" });
+};
+
+const checkFederatedFollowing = async () => {
+  if (federatedFollowingChecking.value) return;
+  federatedFollowingChecking.value = true;
+  try {
+    await refreshUnifiedFollowingFeedSeen();
+    followingTick.value += 1;
+  } catch (err) {
+    snackbar.addMessage(
+      err instanceof Error ? err.message : "Following check failed",
+    );
+  } finally {
+    federatedFollowingChecking.value = false;
+  }
+};
 
 const showDiscovery = computed(() =>
   modeSupportsDiscoveryTools(siteMode.activeMode),

@@ -1,4 +1,8 @@
 import { feedSeenCursorIsStale, feedSeenKeysForMode } from "@/misc/util/feedSeen";
+import {
+  recordFederatedFollowingByChild,
+  unifiedFollowingChildModes,
+} from "@/misc/util/federatedFollowingHome";
 import { buildUnifiedFetchArgs, buildVideoFetchArgs } from "@/misc/util/postOrigin";
 import { modeSupportsFollowing } from "@/misc/util/siteCapabilities";
 import {
@@ -9,7 +13,11 @@ import {
   useUrlStore,
 } from "@/services";
 import { useSiteModeStore } from "@/services/SiteModeStore";
-import { BlacklistMode, type SiteMode } from "@/services/types";
+import {
+  BlacklistMode,
+  defaultUnifiedSites,
+  type SiteMode,
+} from "@/services/types";
 import { getApiService } from "@/worker/services";
 import { toRaw } from "vue";
 
@@ -19,6 +27,45 @@ let inflight: Promise<void> | null = null;
  * Page-1 check for the current mode's Posts and Following watermarks.
  * Blur blacklist so the count is not hidden by hide-mode. At most those two feeds.
  */
+/** Federated Following page-1 check (+ per-child +N on Home). */
+export const refreshUnifiedFollowingFeedSeen = async (): Promise<void> => {
+  const siteMode = useSiteModeStore();
+  if (!siteMode.isUnified) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+
+  const discovery = useDiscoveryStore();
+  const account = useAccountStore();
+  const urlStore = useUrlStore();
+  const postsStore = usePostsStore();
+  const main = useMainStore();
+  const key = "unified:following";
+
+  const api = await getApiService();
+  const result = await api.getPosts({
+    blacklistMode: BlacklistMode.blur,
+    blacklist: [],
+    limit: 24,
+    tags: [],
+    baseUrl: urlStore.e621Url,
+    mode: "unified",
+    page: 1,
+    auth: toRaw(account.auth),
+    userId: account.userId,
+    sfwOnly: postsStore.sfwOnly,
+    unified: unifiedArgs("following"),
+  });
+  discovery.recordFeedSeenCheck(key, result.posts);
+  const unifiedSites = toRaw(main.profiles.unified?.unifiedSites) || {};
+  recordFederatedFollowingByChild(
+    discovery,
+    result.posts,
+    unifiedFollowingChildModes({
+      ...defaultUnifiedSites(),
+      ...unifiedSites,
+    }),
+  );
+};
+
 export const refreshFeedSeenBadges = (): Promise<void> => {
   if (inflight) return inflight;
   inflight = run().finally(() => {
@@ -65,6 +112,17 @@ const run = async () => {
           : {}),
       });
       discovery.recordFeedSeenCheck(key, result.posts);
+      if (key === "unified:following" && mode === "unified") {
+        const unifiedSites = toRaw(main.profiles.unified?.unifiedSites) || {};
+        recordFederatedFollowingByChild(
+          discovery,
+          result.posts,
+          unifiedFollowingChildModes({
+            ...defaultUnifiedSites(),
+            ...unifiedSites,
+          }),
+        );
+      }
     } catch {
       // Sidebar badges retry on the next stale window.
     }

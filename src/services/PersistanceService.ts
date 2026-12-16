@@ -931,7 +931,10 @@ class PersistanceService {
     if (newState.configVersion < 50) {
       newState.discovery = {
         artistRadar: { cursors: {} },
-        savedSearchWake: { byId: {} },
+        savedSearchWake: {
+          byId: {},
+          rules: { minScore: null, ratings: [], minTasteScore: null },
+        },
         feedSeen: { byKey: {} },
       };
       newState.configVersion = 50;
@@ -1047,7 +1050,10 @@ class PersistanceService {
       if (!newState.discovery) {
         newState.discovery = {
           artistRadar: { cursors: {} },
-          savedSearchWake: { byId: {} },
+          savedSearchWake: {
+            byId: {},
+            rules: { minScore: null, ratings: [], minTasteScore: null },
+          },
           feedSeen: { byKey: {} },
         };
       } else if (!newState.discovery.feedSeen) {
@@ -1155,6 +1161,50 @@ class PersistanceService {
         }
       }
       newState.configVersion = 69;
+    }
+    if (newState.configVersion < 70) {
+      if (!newState.discovery) {
+        newState.discovery = {
+          artistRadar: { cursors: {} },
+          savedSearchWake: {
+            byId: {},
+            rules: { minScore: null, ratings: [], minTasteScore: null },
+          },
+          feedSeen: { byKey: {} },
+        };
+      } else if (!newState.discovery.savedSearchWake?.rules) {
+        newState.discovery.savedSearchWake = {
+          ...newState.discovery.savedSearchWake,
+          byId: newState.discovery.savedSearchWake?.byId || {},
+          rules: { minScore: null, ratings: [], minTasteScore: null },
+        };
+      }
+      newState.configVersion = 70;
+    }
+    if (newState.configVersion < 71) {
+      const font =
+        newState.news?.readerFontScale === "sm" ||
+        newState.news?.readerFontScale === "lg"
+          ? newState.news.readerFontScale
+          : "md";
+      const width =
+        newState.news?.readerWidth === "narrow" ||
+        newState.news?.readerWidth === "wide"
+          ? newState.news.readerWidth
+          : "normal";
+      if (!newState.reader) {
+        newState.reader = {
+          fontScale: font,
+          columnWidth: width,
+          colorPreset: "default",
+        };
+      }
+      if (!newState.news) {
+        newState.news = reactive(clone(defaultSettings.news));
+      }
+      newState.news.readerFontScale = newState.reader.fontScale;
+      newState.news.readerWidth = newState.reader.columnWidth;
+      newState.configVersion = 71;
     }
     if (
       newState.previousModeBeforeUnified !== null &&
@@ -1521,8 +1571,18 @@ class PersistanceService {
     ) {
       newState.discovery = {
         artistRadar: newState.discovery?.artistRadar || { cursors: {} },
-        savedSearchWake: newState.discovery?.savedSearchWake || { byId: {} },
+        savedSearchWake: newState.discovery?.savedSearchWake || {
+          byId: {},
+          rules: { minScore: null, ratings: [], minTasteScore: null },
+        },
         feedSeen: newState.discovery?.feedSeen || { byKey: {} },
+      };
+    }
+    if (!newState.discovery.savedSearchWake.rules) {
+      newState.discovery.savedSearchWake.rules = {
+        minScore: null,
+        ratings: [],
+        minTasteScore: null,
       };
     }
     if (!newState.discovery.feedSeen) {

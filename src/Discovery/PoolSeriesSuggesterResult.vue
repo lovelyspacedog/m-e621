@@ -67,9 +67,18 @@ import {
   useSiteModeStore,
   useSnackbarStore,
   useUrlStore,
+  useWatchedComicsStore,
   useWatchedPoolsStore,
 } from "@/services";
-import { poolSearchSeeds, type RankedTag } from "@/misc/util/discoveryTools";
+import type { RankedTag } from "@/misc/util/discoveryTools";
+import {
+  mergePoolSeriesSeeds,
+  poolSeriesListOrigins,
+  poolSeriesRowFromPool,
+  poolSeriesRowFromWatchedComic,
+  watchSeedLabel,
+  type PoolSeriesSuggesterRow,
+} from "@/misc/util/poolSeriesSuggesterFederated";
 import { sampleFavoriteProfile } from "@/misc/util/discoveryFavoriteSample";
 import { probeFaHostCookiesAvailable } from "@/misc/util/favoriteAuthGate";
 import { authFromAccount } from "@/misc/util/postOrigin";
@@ -79,22 +88,13 @@ import {
 } from "@/misc/util/siteCapabilities";
 import { createEmptySiteProfile } from "@/services/siteProfiles";
 import { SITE_MODE_URLS, type PoolOriginMode } from "@/services/types";
+import { getComic } from "@/worker/tailspace/api";
 import { getApiService } from "@/worker/services";
 import { useHead } from "@unhead/vue";
 import { computed, onMounted, ref, toRaw, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 useHead({ title: "Pool / Series Suggester" });
-
-type PoolRow = {
-  key: string;
-  id: number;
-  name: string;
-  origin: PoolOriginMode;
-  seed: string;
-  postCount?: number;
-  watched: boolean;
-};
 
 const route = useRoute();
 const router = useRouter();
@@ -105,17 +105,25 @@ const postsStore = usePostsStore();
 const snackbar = useSnackbarStore();
 const main = useMainStore();
 const watched = useWatchedPoolsStore();
+const watchedComics = useWatchedComicsStore();
 
 const loading = ref(false);
 const errorMessage = ref<string | null>(null);
 const seeds = ref<RankedTag[]>([]);
-const rows = ref<PoolRow[]>([]);
+const rows = ref<PoolSeriesSuggesterRow[]>([]);
 const hostFaCookiesAvailable = ref(false);
 let generation = 0;
 
 const username = computed(() => route.query.name?.toString() || "");
 
-const openPool = (row: PoolRow) => {
+const openPool = (row: PoolSeriesSuggesterRow) => {
+  if (row.origin === "tailspace" && row.comicName) {
+    router.push({
+      name: "TailspaceComic",
+      params: { name: row.comicName },
+    });
+    return;
+  }
   router.push({
     name: "Pool",
     params: { id: String(row.id) },
@@ -158,22 +166,83 @@ const run = async () => {
       onWarning: (msg) => snackbar.addMessage(msg),
     });
     if (thisGen !== generation) return;
-    seeds.value = poolSearchSeeds(sample.profile.counts, 6);
-    if (!seeds.value.length) {
-      errorMessage.value = "No artist/character seeds in this favorites sample.";
-      return;
-    }
 
     const api = await getApiService();
     const seen = new Set<string>();
-    const out: PoolRow[] = [];
+    const out: PoolSeriesSuggesterRow[] = [];
     const watchedIds = new Set(
       watched.entries.map((e) => watchedKey(e.originMode, e.id)),
     );
+    const watchedPoolTitles: string[] = [];
+    const watchLabel = watchSeedLabel();
+    const isUnified = siteMode.activeMode === "unified";
+
+    const pushRow = (row: PoolSeriesSuggesterRow) => {
+      if (seen.has(row.key)) return;
+      seen.add(row.key);
+      out.push(row);
+    };
+
+    if (isUnified) {
+      for (const entry of watched.entries) {
+        if (thisGen !== generation) return;
+        const origin = entry.originMode;
+        try {
+          const profile =
+            main.$state.profiles[origin] || createEmptySiteProfile(origin);
+          const pool = await api.getPool({
+            id: entry.id,
+            baseUrl: profile.baseUrl || SITE_MODE_URLS[origin],
+            mode: origin,
+            auth: authFromAccount(origin, toRaw(profile.account)),
+          });
+          const title = (pool.name || "").trim();
+          if (title) watchedPoolTitles.push(title);
+          pushRow(poolSeriesRowFromPool(pool, origin, watchLabel, true));
+        } catch (err: unknown) {
+          snackbar.addMessage(
+            `watch ${origin}/${entry.id}: ${
+              err instanceof Error ? err.message : String(err)
+            }`,
+          );
+        }
+      }
+      for (const entry of watchedComics.entries) {
+        if (thisGen !== generation) return;
+        try {
+          const detail = await getComic(entry.name);
+          pushRow(
+            poolSeriesRowFromWatchedComic(entry, {
+              displayName: detail.name.replace(/_/g, " "),
+              pageCount: detail.numberOfPages,
+            }),
+          );
+        } catch (err: unknown) {
+          snackbar.addMessage(
+            `comic ${entry.name}: ${
+              err instanceof Error ? err.message : String(err)
+            }`,
+          );
+        }
+      }
+    }
+
+    seeds.value = mergePoolSeriesSeeds({
+      favoriteCounts: sample.profile.counts,
+      favoriteLimit: 6,
+      watchedComics: isUnified ? watchedComics.entries : [],
+      watchedPoolTitles: isUnified ? watchedPoolTitles : [],
+      totalLimit: 8,
+    });
+    if (!seeds.value.length && !out.length) {
+      errorMessage.value =
+        "No artist/character seeds in favorites and no watched pools or comics.";
+      return;
+    }
 
     const origins: PoolOriginMode[] =
-      siteMode.activeMode === "unified"
-        ? ["e621", "blep", "floofgens", "furbooru"]
+      isUnified
+        ? poolSeriesListOrigins()
         : siteMode.activeMode === "furbooru"
           ? ["furbooru"]
           : isE621FamilyMode(siteMode.activeMode)
@@ -198,17 +267,14 @@ const run = async () => {
           });
           for (const pool of pools) {
             const key = watchedKey(origin, pool.id);
-            if (seen.has(key)) continue;
-            seen.add(key);
-            out.push({
-              key,
-              id: pool.id,
-              name: pool.name || `Pool ${pool.id}`,
-              origin,
-              seed: seed.name,
-              postCount: pool.post_count,
-              watched: watchedIds.has(key),
-            });
+            pushRow(
+              poolSeriesRowFromPool(
+                pool,
+                origin,
+                seed.name,
+                watchedIds.has(key),
+              ),
+            );
           }
         } catch (err: unknown) {
           snackbar.addMessage(

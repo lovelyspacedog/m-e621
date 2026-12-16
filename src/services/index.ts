@@ -15,6 +15,7 @@ export * from "./ArtistWatchStore";
 export * from "./DiscoveryStore";
 export * from "./SavedPostsStore";
 export * from "./NewsStore";
+export * from "./ReaderThemeStore";
 export * from "./WatchedPoolsStore";
 export * from "./WatchedComicsStore";
 export * from "./WatchedU18chanStore";

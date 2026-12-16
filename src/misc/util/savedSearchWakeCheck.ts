@@ -2,8 +2,16 @@ import {
   countNewerThanCursor,
   type PostCursorLike,
 } from "@/misc/util/discoveryTools";
+import {
+  filterPostsForWakeRules,
+  type WakeRulePost,
+} from "@/misc/util/savedSearchWakeRules";
 import type { SavedSearchWakeCursor } from "@/services/DiscoveryStore";
-import type { SiteMode } from "@/services/types";
+import type {
+  FavoriteTagEntry,
+  SavedSearchWakeRules,
+  SiteMode,
+} from "@/services/types";
 
 export type SavedSearchWakeCheckResult = {
   newer: number;
@@ -18,6 +26,8 @@ export type SavedSearchWakeCheckArgs = {
   fetchRemote?: () => Promise<{ posts: PostCursorLike[] }>;
   /** Local mode page fetch. */
   fetchLocal?: () => Promise<{ posts: PostCursorLike[] }>;
+  rules?: SavedSearchWakeRules;
+  favoriteTags?: FavoriteTagEntry[];
 };
 
 /**
@@ -26,10 +36,14 @@ export type SavedSearchWakeCheckArgs = {
 export const checkSavedSearchWake = async (
   args: SavedSearchWakeCheckArgs,
 ): Promise<SavedSearchWakeCheckResult> => {
-  const posts =
+  const raw =
     args.mode === "local"
       ? ((await args.fetchLocal?.())?.posts ?? [])
       : ((await args.fetchRemote?.())?.posts ?? []);
+  const posts = filterPostsForWakeRules(raw as WakeRulePost[], args.rules, {
+    mode: args.mode,
+    favoriteTags: args.favoriteTags || [],
+  });
   return countNewerThanCursor(posts, args.cursor);
 };
 

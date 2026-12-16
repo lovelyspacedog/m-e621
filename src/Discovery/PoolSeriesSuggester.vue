@@ -7,8 +7,9 @@
           <v-card-text>
             <p class="text-body-2 text-medium-emphasis text-start mb-4">
               Suggests pools and galleries matching top artists/characters from
-              your favorites. Available where pools are supported
-              (e621-family, Furbooru, Federated). Inkbunny has no list API.
+              your favorites. In Federated mode, seeds also use your watched
+              pools (including Inkbunny), Tailspace comics, and watched titles
+              fan out across e621-family and Furbooru. Inkbunny has no list API.
             </p>
             <v-alert
               v-if="!poolsOk"
@@ -48,8 +49,10 @@
       v-model="tipOpen"
     >
       <p class="mb-0">
-        Seeds pool searches from your favorite artists and characters. Already
-        watched pools are marked. No fake pools on sites without a pools API.
+        Seeds pool searches from your favorite artists and characters. In
+        Federated, your watched pools and Tailspace comics seed cross-site
+        search too. Already watched rows are marked. No fake pools on sites
+        without a pools API.
       </p>
     </TipDialog>
   </v-container>

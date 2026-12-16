@@ -76,6 +76,14 @@ const router = createRouter({
         import(/* webpackChunkName: "misc" */ "@/Pool/PoolsSearchPage.vue"),
     },
     {
+      path: "/inkbunny/gallery/:id",
+      name: "InkbunnyGalleryReader",
+      component: () =>
+        import(
+          /* webpackChunkName: "inkbunny" */ "@/Inkbunny/InkbunnyGalleryReaderPage.vue"
+        ),
+    },
+    {
       path: "/pools/:id",
       name: "Pool",
       component: () =>
@@ -538,6 +546,13 @@ router.beforeEach((to, from) => {
       (to.name === "Pools" || to.name === "Pool")
     ) {
       return { name: blockedToolRedirectName(mode), query: to.query };
+    }
+    if (
+      to.name === "InkbunnyGalleryReader" &&
+      mode !== "inkbunny" &&
+      mode !== "unified"
+    ) {
+      return { name: "Posts", query: to.query };
     }
     // Federated pool reader needs ?origin=e621|blep|floofgens|inkbunny|furbooru (IDs collide across sites).
     if (

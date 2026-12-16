@@ -63,7 +63,7 @@ Try the public instance: **[pawdeck.tonypup.box.ca](https://pawdeck.tonypup.box.
 - **Per-site accounts** — auth, blacklist, favorites, history, and prefs stay independent per mode.
 - **Saved + Home** — mode-independent bookmarks with named collections; Home for wake hits, cross-site artist watch, continue reading, watched pools/comics, and +N on browse and Following.
 - **Tools** — Post Suggester, Favorite Analyzer, and discovery utilities (Radar, Taste Diff, Wake-up, Cross-post Finder, and more). → [Discovery tools](./README-CONTINUED.md#discovery-tools)
-- **Readers** — pools / Tailspace comics, u18chan Gallery & Scroll, fullscreen stories / PDF / RTF / DOCX, comments rail, slideshows.
+- **Readers** — pools / Tailspace comics, u18chan Gallery & Scroll, Inkbunny multi-file gallery reader, shared font/width/Sepia/OLED theme, fullscreen stories / PDF / RTF / DOCX, comments rail, slideshows.
 - **Settings that scale** — searchable hub, sanitized backups, host push/pull snapshot, SFW-only, blacklist push into Federated children.
 
 ## Site capabilities

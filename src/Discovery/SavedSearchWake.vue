@@ -23,6 +23,49 @@
           seen.
         </p>
 
+        <v-expansion-panels class="mb-4" variant="accordion">
+          <v-expansion-panel title="Wake rules (reduce +N noise)">
+            <v-expansion-panel-text>
+              <p class="text-caption text-medium-emphasis mb-3">
+                Applied to every gallery saved search on this profile before
+                counting +N. Taste score uses your starred favorite tags and
+                default Suggester category weights.
+              </p>
+              <v-text-field
+                v-model.number="rulesMinScore"
+                type="number"
+                label="Minimum score"
+                hint="e621-family score total; leave empty for no minimum"
+                persistent-hint
+                density="compact"
+                clearable
+                class="mb-2"
+              />
+              <div class="text-caption mb-1">Allowed ratings</div>
+              <div class="d-flex flex-wrap ga-2 mb-3">
+                <v-checkbox
+                  v-for="r in ratingOptions"
+                  :key="r.value"
+                  :label="r.label"
+                  :model-value="rulesRatings.includes(r.value)"
+                  density="compact"
+                  hide-details
+                  @update:model-value="(on) => setRating(r.value, !!on)"
+                />
+              </div>
+              <v-text-field
+                v-model.number="rulesMinTaste"
+                type="number"
+                label="Minimum taste score"
+                hint="Suggester-style match vs favorite tags; leave empty to skip"
+                persistent-hint
+                density="compact"
+                clearable
+              />
+            </v-expansion-panel-text>
+          </v-expansion-panel>
+        </v-expansion-panels>
+
         <v-alert
           v-if="!galleryEntries.length"
           type="info"
@@ -96,6 +139,8 @@ import {
 import TipDialog from "@/misc/TipDialog.vue";
 import { TIP_IDS } from "@/misc/tipIds";
 import { useTipOpen } from "@/misc/useTipOpen";
+import { defaultSavedSearchWakeRules } from "@/misc/util/defaultWakeRules";
+import { wakeCheckArgsFromMain } from "@/misc/util/savedSearchWakeContext";
 import { checkSavedSearchWake } from "@/misc/util/savedSearchWakeCheck";
 import { getApiService } from "@/worker/services";
 import { BlacklistMode } from "@/services/types";
@@ -128,6 +173,57 @@ const router = useRouter();
 const { open: tipOpen, tryOpen } = useTipOpen(TIP_IDS.savedSearchWake);
 
 const checking = computed(() => rows.some((r) => r.loading));
+
+const ratingOptions = [
+  { value: "s", label: "Safe" },
+  { value: "q", label: "Questionable" },
+  { value: "e", label: "Explicit" },
+  { value: "m", label: "Mature" },
+] as const;
+
+const ensureWakeRules = () => {
+  if (!main.discovery.savedSearchWake.rules) {
+    main.discovery.savedSearchWake.rules = defaultSavedSearchWakeRules();
+  }
+};
+
+const rulesMinScore = computed({
+  get: () => {
+    ensureWakeRules();
+    return main.discovery.savedSearchWake.rules.minScore ?? undefined;
+  },
+  set: (v: number | undefined | null) => {
+    ensureWakeRules();
+    main.discovery.savedSearchWake.rules.minScore =
+      v == null || Number.isNaN(v) ? null : Math.max(0, v);
+  },
+});
+
+const rulesRatings = computed(() => {
+  ensureWakeRules();
+  return [...main.discovery.savedSearchWake.rules.ratings];
+});
+
+const setRating = (value: string, on: boolean) => {
+  ensureWakeRules();
+  const key = value.toLowerCase();
+  const set = new Set(rulesRatings.value);
+  if (on) set.add(key);
+  else set.delete(key);
+  main.discovery.savedSearchWake.rules.ratings = [...set];
+};
+
+const rulesMinTaste = computed({
+  get: () => {
+    ensureWakeRules();
+    return main.discovery.savedSearchWake.rules.minTasteScore ?? undefined;
+  },
+  set: (v: number | undefined | null) => {
+    ensureWakeRules();
+    main.discovery.savedSearchWake.rules.minTasteScore =
+      v == null || Number.isNaN(v) ? null : Math.max(0, v);
+  },
+});
 
 const galleryEntries = computed(() =>
   saved.entries.filter((e) => !e.news),
@@ -166,6 +262,7 @@ const checkOne = async (row: WakeRow) => {
     const counted = await checkSavedSearchWake({
       mode: siteMode.activeMode,
       cursor,
+      ...wakeCheckArgsFromMain(main.$state, siteMode.activeMode),
       fetchLocal:
         siteMode.activeMode === "local"
           ? async () => {

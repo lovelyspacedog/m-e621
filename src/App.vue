@@ -319,3 +319,4 @@ watch(mobile, (val, prevVal) => {
   overscroll-behavior: contain;
 }
 </style>
+<style src="@/misc/styles/shared-reader-theme.css"></style>

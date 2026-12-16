@@ -65,40 +65,7 @@
       >
         Open on {{ sourceLabel }}
       </v-btn>
-      <v-btn-toggle
-        v-if="article"
-        :model-value="newsStore.readerFontScale"
-        density="compact"
-        variant="outlined"
-        divided
-        mandatory
-        class="news-reader-toggle"
-        @update:model-value="onFontScale"
-      >
-        <v-btn value="sm" size="small" aria-label="Smaller text">A−</v-btn>
-        <v-btn value="md" size="small" aria-label="Default text">A</v-btn>
-        <v-btn value="lg" size="small" aria-label="Larger text">A+</v-btn>
-      </v-btn-toggle>
-      <v-btn-toggle
-        v-if="article"
-        :model-value="newsStore.readerWidth"
-        density="compact"
-        variant="outlined"
-        divided
-        mandatory
-        class="news-reader-toggle"
-        @update:model-value="onReaderWidth"
-      >
-        <v-btn value="narrow" size="small" aria-label="Narrow column" icon>
-          <v-icon size="small">mdi-arrow-collapse-horizontal</v-icon>
-        </v-btn>
-        <v-btn value="normal" size="small" aria-label="Normal column" icon>
-          <v-icon size="small">mdi-arrow-expand-horizontal</v-icon>
-        </v-btn>
-        <v-btn value="wide" size="small" aria-label="Wide column" icon>
-          <v-icon size="small">mdi-arrow-left-right</v-icon>
-        </v-btn>
-      </v-btn-toggle>
+      <reader-theme-controls v-if="article" />
     </div>
 
     <v-alert v-if="error" type="error" class="ma-4" closable @click:close="error = null">
@@ -111,10 +78,9 @@
 
     <article
       v-else-if="article"
-      class="news-article pa-4"
+      class="news-article pa-4 shared-reader-surface"
       :class="[
-        `news-article--font-${newsStore.readerFontScale}`,
-        `news-article--width-${newsStore.readerWidth}`,
+        ...readerTheme.classNames,
         { 'news-article--flayrah': article.source === 'flayrah' },
       ]"
     >
@@ -148,7 +114,7 @@
       <!-- Sanitized in sanitizeNewsHtml before bind. -->
       <!-- eslint-disable-next-line vue/no-v-html -->
       <div
-        class="news-body text-body-1"
+        class="news-body shared-reader-body text-body-1"
         v-html="bodyHtml"
         @click="onBodyClick"
       />
@@ -227,14 +193,16 @@ import { sanitizeNewsHtml } from "@/misc/util/newsHtml";
 import { useGoToTop } from "@/misc/useGoToTop";
 import {
   useNewsStore,
+  useReaderThemeStore,
   useSnackbarStore,
 } from "@/services";
-import type { NewsReaderFontScale, NewsReaderWidth } from "@/services/types";
+import ReaderThemeControls from "@/misc/components/ReaderThemeControls.vue";
 
 const route = useRoute();
 const router = useRouter();
 const snackbar = useSnackbarStore();
 const newsStore = useNewsStore();
+const readerTheme = useReaderThemeStore();
 const {
   visible: goToTopVisible,
   narrow: goToTopNarrow,
@@ -249,18 +217,6 @@ const error = ref<string | null>(null);
 const lightboxOpen = ref(false);
 const lightboxSrc = ref("");
 const lightboxAlt = ref("");
-
-function onFontScale(value: unknown) {
-  if (value === "sm" || value === "md" || value === "lg") {
-    newsStore.readerFontScale = value as NewsReaderFontScale;
-  }
-}
-
-function onReaderWidth(value: unknown) {
-  if (value === "narrow" || value === "normal" || value === "wide") {
-    newsStore.readerWidth = value as NewsReaderWidth;
-  }
-}
 
 function onBodyClick(e: MouseEvent) {
   const t = e.target;
@@ -606,30 +562,6 @@ onUnmounted(() => {
 <style scoped>
 .news-article {
   margin-inline: auto;
-}
-.news-article--width-narrow {
-  max-width: 36rem;
-}
-.news-article--width-normal {
-  max-width: 48rem;
-}
-.news-article--width-wide {
-  max-width: 64rem;
-}
-.news-article--font-sm .news-body {
-  font-size: 0.925rem;
-  line-height: 1.55;
-}
-.news-article--font-md .news-body {
-  font-size: 1.05rem;
-  line-height: 1.65;
-}
-.news-article--font-lg .news-body {
-  font-size: 1.2rem;
-  line-height: 1.7;
-}
-.news-reader-toggle {
-  flex: 0 0 auto;
 }
 .news-body :deep(img) {
   max-width: 100%;

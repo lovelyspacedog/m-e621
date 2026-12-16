@@ -99,6 +99,7 @@
             <v-icon size="18">mdi-arrow-expand-horizontal</v-icon>
             <span class="ts-view-label">{{ fullWidthScroll ? "Fit" : "Full width" }}</span>
           </v-btn>
+          <reader-theme-controls v-if="comic && viewMode === 'scroll'" />
           <dedicated-grid-size-control
             v-if="comic && viewMode === 'gallery'"
             variant="menu"
@@ -192,7 +193,10 @@
     <div
       v-else-if="comic && viewMode === 'scroll'"
       class="ts-scroll"
-      :class="{ 'ts-scroll--full': fullWidthScroll }"
+      :class="[
+        ...readerTheme.scrollBgClasses,
+        { 'ts-scroll--full': fullWidthScroll },
+      ]"
     >
       <div
         v-for="page in visiblePages"
@@ -459,7 +463,13 @@ import {
 import { useTailspaceSession } from "./useTailspaceSession";
 import DedicatedGridSizeControl from "@/misc/components/DedicatedGridSizeControl.vue";
 import { useDedicatedGridStyle } from "@/misc/util/dedicatedGridMin";
-import { useSiteModeStore, useSnackbarStore, useWatchedComicsStore } from "@/services";
+import {
+  useReaderThemeStore,
+  useSiteModeStore,
+  useSnackbarStore,
+  useWatchedComicsStore,
+} from "@/services";
+import ReaderThemeControls from "@/misc/components/ReaderThemeControls.vue";
 import {
   buildComicCbzFilename,
   comicCbzArchiveName,
@@ -488,6 +498,7 @@ const route = useRoute();
 const router = useRouter();
 const { isLoggedIn } = useTailspaceSession();
 const siteMode = useSiteModeStore();
+const readerTheme = useReaderThemeStore();
 const watchedComics = useWatchedComicsStore();
 const { open: tailspaceComicsTipOpen, tryOpen: tryTailspaceComicsTip } =
   useTipOpen(TIP_IDS.tailspaceComics);

@@ -48,6 +48,19 @@ export interface SavedSearchGroup {
   order: number;
 }
 
+/** Optional filters for saved-search wake +N (profile-wide). */
+export interface SavedSearchWakeRules {
+  /** Minimum `score.total` (or derived up−down) when present on posts. */
+  minScore: number | null;
+  /** Allowed ratings (`s`, `q`, `e`, `m`). Empty = any rating. */
+  ratings: string[];
+  /**
+   * Minimum Suggester-style score from active profile favorite tags
+   * (Taste Pack–style weights).
+   */
+  minTasteScore: number | null;
+}
+
 export interface SavedSearchEntry {
   id: string;
   name: string;
@@ -160,11 +173,26 @@ export interface NewsSavedArticle {
 
 export type NewsFeedLayout = "list" | "magazine";
 
-/** Article body text size. */
-export type NewsReaderFontScale = "sm" | "md" | "lg";
+/** Long-form reader text size (News, stories, document fullscreen). */
+export type ReaderFontScale = "sm" | "md" | "lg";
 
-/** Article column max-width. */
-export type NewsReaderWidth = "narrow" | "normal" | "wide";
+/** Long-form reader column max-width. */
+export type ReaderColumnWidth = "narrow" | "normal" | "wide";
+
+/** Reader background preset for text / scroll surfaces. */
+export type ReaderColorPreset = "default" | "sepia" | "oled";
+
+export interface ReaderThemeState {
+  fontScale: ReaderFontScale;
+  columnWidth: ReaderColumnWidth;
+  colorPreset: ReaderColorPreset;
+}
+
+/** @deprecated Use ReaderFontScale */
+export type NewsReaderFontScale = ReaderFontScale;
+
+/** @deprecated Use ReaderColumnWidth */
+export type NewsReaderWidth = ReaderColumnWidth;
 
 /** User-added RSS/Atom feed (browser-local). */
 export interface NewsCustomFeed {
@@ -440,7 +468,9 @@ export interface ISettingsServiceState {
     | 66
     | 67
     | 68
-    | 69;
+    | 69
+    | 70
+    | 71;
   activeMode: SiteMode;
   /** Mode before entering Federated; restored when leaving or demoting on landing. */
   previousModeBeforeUnified: SiteMode | null;
@@ -561,6 +591,8 @@ export interface ISettingsServiceState {
     /** Collection id → last viewed post (`savedEntryFeedKey` / `postFeedKey`). */
     continueByCollectionId: Record<string, SavedCollectionContinue>;
   };
+  /** Shared long-form reader theme (News, stories, scroll readers). */
+  reader: ReaderThemeState;
   /** News (Flayrah + Dogpatch) read-state, saved articles, and feed layout. Not under profiles. */
   news: NewsState;
   /** Mode-independent registry; views filter entries by their origin site. */
@@ -606,6 +638,8 @@ export interface ISettingsServiceState {
           checkedAt?: number;
         }
       >;
+      /** Filters applied before counting wake +N (all gallery saved searches). */
+      rules: SavedSearchWakeRules;
     };
     /**
      * Default Posts browse and Following scroll watermarks.

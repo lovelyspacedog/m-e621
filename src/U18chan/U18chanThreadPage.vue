@@ -61,6 +61,9 @@
           <v-icon size="18">mdi-arrow-expand-horizontal</v-icon>
           <span class="u18-view-label">{{ fullWidthScroll ? "Fit" : "Full width" }}</span>
         </v-btn>
+        <reader-theme-controls
+          v-if="viewMode === 'scroll' && dumpPages.length"
+        />
         <v-btn
           v-if="thread"
           size="small"
@@ -156,7 +159,10 @@
       <div
         v-else-if="viewMode === 'scroll'"
         class="u18-scroll"
-        :class="{ 'u18-scroll--full': fullWidthScroll }"
+        :class="[
+          ...readerTheme.scrollBgClasses,
+          { 'u18-scroll--full': fullWidthScroll },
+        ]"
       >
         <div
           v-for="page in visiblePages"
@@ -385,6 +391,8 @@ import {
 } from "@/misc/util/comicCbzDownload";
 import U18chanComposeForm from "./U18chanComposeForm.vue";
 import DedicatedGridSizeControl from "@/misc/components/DedicatedGridSizeControl.vue";
+import ReaderThemeControls from "@/misc/components/ReaderThemeControls.vue";
+import { useReaderThemeStore } from "@/services";
 import { useDedicatedGridStyle } from "@/misc/util/dedicatedGridMin";
 
 const gridStyle = useDedicatedGridStyle(140);
@@ -398,6 +406,7 @@ const watchedStore = useWatchedU18chanStore();
 const savedPosts = useSavedPostsStore();
 const snackbar = useSnackbarStore();
 const downloadJobs = useDownloadJobsStore();
+const readerTheme = useReaderThemeStore();
 
 const loading = ref(false);
 const downloading = ref(false);

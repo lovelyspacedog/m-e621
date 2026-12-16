@@ -16,6 +16,20 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 2 — Federated Following on Home",
+    items: [
+      "Home in Federated mode lists Following-capable sites with per-origin +N; Check reuses the merged Following fetch and tracks each child separately",
+      "Saved-search Wake-up supports optional wake rules: minimum score, rating allowlist, and minimum taste score from favorite tags (sidebar +N uses the same filters)",
+      "Post Suggester and Federated feed cards show Why this post chips (matched favorite tags or cross-post sibling)",
+      "Pool / Series Suggester in Federated hydrates watched pools (Inkbunny via getPool), Tailspace comics, and fans those seeds out across e621-family and Furbooru list APIs",
+      "Taste Diff can compare tag profiles between two Saved collections (defaults to refs vs read-later names when present)",
+      "Blacklist Coach shows Federated push preview chips per signed-in child (remapped line + sample collateral, or drop)",
+      "Shared reader theme in settings (`reader`, config 71): font, column width, and Default/Sepia/OLED presets sync across News, SoFurry stories, document fullscreen, Tailspace/u18chan scroll, and Inkbunny gallery reader",
+      "Inkbunny multi-file submissions: Open as reader at `/inkbunny/gallery/:id` with Gallery/Scroll (Inkbunny or Federated mode)",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 1 polish",
     items: [
       "Home Artist watch also covers FurAffinity, Inkbunny, and Itaku (per-origin cursors, FA/IB/Itaku chips on Home, Watch from post artist menus on those sites)",

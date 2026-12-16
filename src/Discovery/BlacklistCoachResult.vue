@@ -15,6 +15,17 @@
           {{ blacklistedCount }} already match blacklist ·
           {{ blacklist.tags.length }} rule lines
         </p>
+        <v-alert
+          v-if="federatedTargets.length"
+          type="info"
+          density="compact"
+          variant="tonal"
+          class="mb-4"
+        >
+          Federated push preview: collateral if you later merge into signed-in
+          children ({{ federatedTargets.map(childLabel).join(", ") }}). Lines
+          remap like Federated search / Blacklist → Push.
+        </v-alert>
 
         <v-alert v-if="errorMessage" type="error" class="mb-4" density="compact">
           {{ errorMessage }}
@@ -47,6 +58,32 @@
                 {{ preview[s.tag]!.hits }}/{{ preview[s.tag]!.total }} hit
               </span>
             </v-list-item-subtitle>
+            <div
+              v-if="federatedPreviews[s.tag]?.length"
+              class="d-flex flex-wrap ga-1 mt-2"
+            >
+              <v-tooltip
+                v-for="row in federatedPreviews[s.tag]"
+                :key="row.mode"
+                :text="federatedTooltip(row)"
+              >
+                <template #activator="{ props: tipProps }">
+                  <v-chip
+                    v-bind="tipProps"
+                    size="x-small"
+                    variant="outlined"
+                    :color="row.remappedLine ? undefined : 'warning'"
+                  >
+                    {{ childLabel(row.mode) }}:
+                    {{
+                      row.remappedLine
+                        ? `${row.collateral.hits}/${row.collateral.total}`
+                        : "drop"
+                    }}
+                  </v-chip>
+                </template>
+              </v-tooltip>
+            </div>
             <template #append>
               <v-btn
                 size="small"
@@ -76,10 +113,16 @@ import {
   useUrlStore,
 } from "@/services";
 import {
+  buildFederatedCoachPreviews,
+  signedInFederatedPushTargets,
+  type FederatedCoachChildPreview,
+} from "@/misc/util/blacklistCoachFederatedPreview";
+import {
   previewBlacklistHitCount,
   suggestBlacklistTags,
   type BlacklistSuggestion,
 } from "@/misc/util/discoveryTools";
+import { unifiedChildLabel } from "@/misc/util/postOrigin";
 import { sampleFavoriteProfile } from "@/misc/util/discoveryFavoriteSample";
 import { probeFaHostCookiesAvailable } from "@/misc/util/favoriteAuthGate";
 import { isPostBlacklisted } from "@/worker/blacklist";
@@ -107,6 +150,23 @@ const suggestions = ref<BlacklistSuggestion[]>([]);
 const samplePosts = ref<EnhancedPost[]>([]);
 const sampleSize = ref(0);
 const preview = ref<Record<string, { hits: number; total: number }>>({});
+const federatedPreviews = ref<
+  Record<string, FederatedCoachChildPreview[]>
+>({});
+const federatedTargets = computed(() =>
+  signedInFederatedPushTargets(toRaw(main.$state)),
+);
+const childLabel = (mode: FederatedCoachChildPreview["mode"]) =>
+  unifiedChildLabel(mode);
+
+const federatedTooltip = (row: FederatedCoachChildPreview) => {
+  if (!row.remappedLine) {
+    return `${childLabel(row.mode)}: line drops after remap (no push)`;
+  }
+  const line = row.remappedLine.join(" ");
+  return `${childLabel(row.mode)} → “${line}” · ${row.collateral.hits}/${row.collateral.total} sample posts would match`;
+};
+
 const hostFaCookiesAvailable = ref(false);
 const added = ref<Set<string>>(new Set());
 let generation = 0;
@@ -142,6 +202,7 @@ const run = async () => {
   suggestions.value = [];
   samplePosts.value = [];
   preview.value = {};
+  federatedPreviews.value = {};
   try {
     const sample = await sampleFavoriteProfile({
       mode: siteMode.activeMode,
@@ -169,10 +230,16 @@ const run = async () => {
     const list = suggestBlacklistTags(posts, bl, 30);
     suggestions.value = list;
     const prev: Record<string, { hits: number; total: number }> = {};
-    for (const s of list.slice(0, 15)) {
+    const top = list.slice(0, 15);
+    for (const s of top) {
       prev[s.tag] = previewBlacklistHitCount(posts, bl, [s.tag]);
     }
     preview.value = prev;
+    federatedPreviews.value = buildFederatedCoachPreviews(
+      toRaw(main.$state),
+      posts,
+      top.map((s) => s.tag),
+    );
     progress.value = { message: "done", progress: 1 };
   } catch (err: unknown) {
     if (thisGen !== generation) return;

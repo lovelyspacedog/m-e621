@@ -1,3 +1,4 @@
+import { wakeCheckArgsFromMain } from "@/misc/util/savedSearchWakeContext";
 import { checkSavedSearchWake, WAKE_SIDEBAR_CHECK_LIMIT, wakeCursorIsStale } from "@/misc/util/savedSearchWakeCheck";
 import {
   useAccountStore,
@@ -40,6 +41,7 @@ export const runStaleSavedSearchWakeChecks = async (opts?: {
       const counted = await checkSavedSearchWake({
         mode: siteMode.activeMode,
         cursor,
+        ...wakeCheckArgsFromMain(main.$state, siteMode.activeMode),
         fetchLocal:
           siteMode.activeMode === "local"
             ? async () => {

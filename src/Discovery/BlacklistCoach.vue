@@ -8,7 +8,8 @@
             <p class="text-body-2 text-medium-emphasis text-start mb-4">
               Samples favorites, finds posts that already match your blacklist,
               and suggests single tags that would cover more of those posts —
-              with a collateral preview on the rest of the sample.
+              with collateral on the sample and per-child Federated push preview
+              (remapped lines) when other gallery children are signed in.
             </p>
             <v-form @submit="submit">
               <v-text-field
@@ -46,8 +47,9 @@
     >
       <p class="mb-3">
         Looks at favorites that already hit your blacklist and suggests tags you
-        might add as single-line rules. Each suggestion shows how many extra
-        (non-blacklisted) sample posts would also match.
+        might add as single-line rules. Each suggestion shows collateral on the
+        sample and, for signed-in Federated children, how many of that child’s
+        sample posts would match after the same remap used by Push blacklist.
       </p>
       <p class="mb-0">
         Apply only when the collateral count looks acceptable. Suggestions never

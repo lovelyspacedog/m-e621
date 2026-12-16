@@ -84,10 +84,15 @@ import {
   useAccountStore,
   useMainStore,
   usePostsStore,
+  useSavedPostsStore,
   useSiteModeStore,
   useSnackbarStore,
   useUrlStore,
 } from "@/services";
+import {
+  collectionLabel,
+  sampleCollectionTasteProfile,
+} from "@/misc/util/tasteDiffCollections";
 import { diffFavoriteTagCounts } from "@/misc/util/discoveryTools";
 import { sampleFavoriteProfile } from "@/misc/util/discoveryFavoriteSample";
 import { modeSupportsOtherUserFavorites } from "@/misc/util/siteCapabilities";
@@ -109,6 +114,7 @@ const urlStore = useUrlStore();
 const postsStore = usePostsStore();
 const snackbar = useSnackbarStore();
 const main = useMainStore();
+const savedPosts = useSavedPostsStore();
 
 const loading = ref(false);
 const errorMessage = ref<string | null>(null);
@@ -122,11 +128,25 @@ const rightName = computed(() => route.query.right?.toString() || "");
 const rightMode = computed(
   () => (route.query.rightMode?.toString() || "local") as "local" | "self",
 );
+const compareKind = computed(() => {
+  const raw = route.query.compare?.toString() || "";
+  if (raw === "collections") return "collections";
+  if (raw === "users") return "users";
+  if (raw === "profiles") return "profiles";
+  if (route.query.leftCol || route.query.rightCol) return "collections";
+  if (route.query.right) return "users";
+  return "profiles";
+});
+const leftColId = computed(() => route.query.leftCol?.toString() || "");
+const rightColId = computed(() => route.query.rightCol?.toString() || "");
 const showUsername = computed(() =>
   modeSupportsOtherUserFavorites(siteMode.activeMode),
 );
 
 const leftLabel = computed(() => {
+  if (compareKind.value === "collections") {
+    return collectionLabel(savedPosts.collections, leftColId.value);
+  }
   if (showUsername.value && leftName.value) return leftName.value;
   if (siteMode.activeMode === "local") return "Local";
   if (siteMode.activeMode === "unified") return "Federated";
@@ -134,6 +154,9 @@ const leftLabel = computed(() => {
 });
 
 const rightLabel = computed(() => {
+  if (compareKind.value === "collections") {
+    return collectionLabel(savedPosts.collections, rightColId.value);
+  }
   if (showUsername.value && rightName.value) return rightName.value;
   if (rightMode.value === "self") return "You (larger sample)";
   return "Local library";
@@ -180,39 +203,70 @@ const run = async () => {
   errorMessage.value = null;
   diff.value = null;
   try {
-    if (showUsername.value && !rightName.value.trim()) {
-      errorMessage.value = "Right username is required.";
-      return;
-    }
-    const left = await sampleOne(
-      siteMode.activeMode,
-      leftName.value,
-      960,
-      "left",
-    );
-    if (thisGen !== generation) return;
-
-    let right;
-    if (showUsername.value) {
-      right = await sampleOne(
-        siteMode.activeMode,
-        rightName.value,
-        960,
-        "right",
-      );
-    } else if (rightMode.value === "local") {
-      right = await sampleOne("local", "", 960, "local");
+    if (compareKind.value === "collections") {
+      if (!leftColId.value || !rightColId.value) {
+        errorMessage.value = "Pick two Saved collections.";
+        return;
+      }
+      if (leftColId.value === rightColId.value) {
+        errorMessage.value = "Collections must be different.";
+        return;
+      }
+      progress.value = { message: "loading left collection", progress: 0.2 };
+      const left = await sampleCollectionTasteProfile({
+        entries: savedPosts.entriesForCollection(leftColId.value),
+        settings: toRaw(main.$state),
+        onWarning: (msg) => snackbar.addMessage(msg),
+      });
+      if (thisGen !== generation) return;
+      progress.value = { message: "loading right collection", progress: 0.55 };
+      const right = await sampleCollectionTasteProfile({
+        entries: savedPosts.entriesForCollection(rightColId.value),
+        settings: toRaw(main.$state),
+        onWarning: (msg) => snackbar.addMessage(msg),
+      });
+      if (thisGen !== generation) return;
+      if (!left.sampleSize || !right.sampleSize) {
+        errorMessage.value =
+          "Each collection needs at least one reloadable saved post with tags.";
+        return;
+      }
+      diff.value = diffFavoriteTagCounts(left.profile, right.profile);
     } else {
-      right = await sampleOne(
+      if (compareKind.value === "users" && !rightName.value.trim()) {
+        errorMessage.value = "Right username is required.";
+        return;
+      }
+      const left = await sampleOne(
         siteMode.activeMode,
         leftName.value,
-        1920,
-        "right",
+        960,
+        "left",
       );
-    }
-    if (thisGen !== generation) return;
+      if (thisGen !== generation) return;
 
-    diff.value = diffFavoriteTagCounts(left.profile, right.profile);
+      let right;
+      if (compareKind.value === "users") {
+        right = await sampleOne(
+          siteMode.activeMode,
+          rightName.value,
+          960,
+          "right",
+        );
+      } else if (rightMode.value === "local") {
+        right = await sampleOne("local", "", 960, "local");
+      } else {
+        right = await sampleOne(
+          siteMode.activeMode,
+          leftName.value,
+          1920,
+          "right",
+        );
+      }
+      if (thisGen !== generation) return;
+
+      diff.value = diffFavoriteTagCounts(left.profile, right.profile);
+    }
     progress.value = { message: "done", progress: 1 };
   } catch (err: unknown) {
     if (thisGen !== generation) return;
@@ -235,6 +289,9 @@ watch(
       route.query.left,
       route.query.right,
       route.query.rightMode,
+      route.query.compare,
+      route.query.leftCol,
+      route.query.rightCol,
       siteMode.activeMode,
     ] as const,
   () => {

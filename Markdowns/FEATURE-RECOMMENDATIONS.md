@@ -69,24 +69,24 @@ Finish or v2 the NEXT-SLATE items and honorable mentions.
 
 ### Home as hub
 
-- [ ] **Federated Following on Home** — merged “who posted since last visit” strip with origin chips (reuse Federated following fetch).
-- [ ] **Smart Saved-search wake rules** — wake / +N only if score ≥ N, rating matches, or Taste Pack weights — reduce sidebar noise.
+- [x] **Federated Following on Home** — per-site Following chips with +N; Check uses merged Federated following fetch + per-child cursors (`federatedFollowingHome.ts`, `HomePage.vue`).
+- [x] **Smart Saved-search wake rules** — profile-wide min score, rating allowlist, and min taste score on Wake-up tool (`savedSearchWake.rules`, `configVersion` 70).
 
 **Touch:** `HomePage.vue`, `SavedSearchWake.vue`, `DiscoveryStore`, saved-search groups in profiles.
 
 ### Discovery / taste
 
-- [ ] **“Why this post?” chips** — on Suggester and/or Federated cards: matched artist, tag co-occurrence, Cross-post sibling.
-- [ ] **Taste Diff vs collections** — diff refs vs read-later (or Local favs vs e621 favs); collections as taste axes.
-- [ ] **Pool Series Suggester → Federated** — seeds include Tailspace watched comics + Inkbunny watches, not only e621-family / Furbooru.
-- [ ] **Blacklist Coach → Federated push preview** — per-child collateral before applying remapped blacklist lines.
+- [x] **“Why this post?” chips** — Suggester scores show top favorite-tag matches; Federated list cards show cross-post chips on `PostText` (`whyPostChips.ts`).
+- [x] **Taste Diff vs collections** — diff refs vs read-later (or Local favs vs e621 favs); collections as taste axes.
+- [x] **Pool Series Suggester → Federated** — seeds include Tailspace watched comics + Inkbunny watches, not only e621-family / Furbooru.
+- [x] **Blacklist Coach → Federated push preview** — per-child collateral before applying remapped blacklist lines.
 
 **Touch:** `Suggester/`, `Discovery/`, `BlacklistCoach*.vue`, `PoolSeriesSuggester.vue`.
 
 ### Readers
 
-- [ ] **Shared reading themes** — font, width, sepia, OLED presets across SoFurry stories, News, Tailspace comics, u18chan Scroll.
-- [ ] **Inkbunny multi-file “Open as reader”** — shared pool/comic chrome (u18chan Gallery pattern).
+- [x] **Shared reading themes** — font, width, sepia, OLED presets across SoFurry stories, News, Tailspace comics, u18chan Scroll.
+- [x] **Inkbunny multi-file “Open as reader”** — shared pool/comic chrome (u18chan Gallery pattern).
 
 **Touch:** story/comic/scroll reader components, appearance or shared reader settings slice.
 

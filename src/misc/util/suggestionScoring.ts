@@ -1,10 +1,15 @@
 import type { Post, PostTags } from "@/worker/api";
 import type { EnhancedPost } from "@/worker/ApiService";
 import type { SuggesterWeights } from "@/misc/util/favoriteQuery";
+import {
+  attachSuggesterWhyChipsToPool,
+  type WhyPostChip,
+} from "@/misc/util/whyPostChips";
 import { postFeedKey } from "@/misc/util/postOrigin";
 
 export interface ScoredPost extends EnhancedPost {
   __score: number;
+  __whyChips?: WhyPostChip[];
 }
 
 export type TagCountMap = {
@@ -134,9 +139,10 @@ export const rankSuggestionPool = (args: {
   const filtered = dedupePosts(args.candidates).filter(
     (p) => !exclude.has(postFeedKey(p)),
   );
-  return scorePosts(args.tags, args.weights, filtered).sort(
+  const ranked = scorePosts(args.tags, args.weights, filtered).sort(
     (a, b) => b.__score - a.__score,
   );
+  return attachSuggesterWhyChipsToPool(ranked, args.tags, args.weights);
 };
 
 /** Stamp suggestion page onto posts so postListManager next/prev advances correctly. */

@@ -1,0 +1,60 @@
+.shared-reader-root {
+  margin-inline: auto;
+}
+
+.shared-reader--width-narrow {
+  max-width: 36rem;
+}
+.shared-reader--width-normal {
+  max-width: 48rem;
+}
+.shared-reader--width-wide {
+  max-width: 64rem;
+}
+
+.shared-reader--font-sm .shared-reader-body,
+.shared-reader--font-sm.shared-reader-body {
+  font-size: 0.925rem;
+  line-height: 1.55;
+}
+.shared-reader--font-md .shared-reader-body,
+.shared-reader--font-md.shared-reader-body {
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+.shared-reader--font-lg .shared-reader-body,
+.shared-reader--font-lg.shared-reader-body {
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.shared-reader--preset-default.shared-reader-surface {
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.shared-reader--preset-sepia.shared-reader-surface {
+  background: #f4ecd8;
+  color: #3d3424;
+}
+.shared-reader--preset-sepia.shared-reader-surface .text-medium-emphasis {
+  color: rgba(61, 52, 36, 0.75);
+}
+
+.shared-reader--preset-oled.shared-reader-surface {
+  background: #000;
+  color: #e8e8e8;
+}
+.shared-reader--preset-oled.shared-reader-surface .text-medium-emphasis {
+  color: rgba(232, 232, 232, 0.72);
+}
+
+.shared-reader-scroll-bg.shared-reader--preset-sepia {
+  background: #ebe3cf;
+}
+.shared-reader-scroll-bg.shared-reader--preset-oled {
+  background: #000;
+}
+.shared-reader-scroll-bg.shared-reader--preset-default {
+  background: rgb(var(--v-theme-background));
+}

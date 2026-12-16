@@ -24,9 +24,12 @@
         </div>
         <div
           v-else-if="current && isDocumentPost"
-          class="middle bg-black document-middle"
-          :class="blacklistClasses"
+          class="middle document-middle shared-reader-surface"
+          :class="[blacklistClasses, ...readerTheme.classNames]"
         >
+          <div v-if="!hideUi" class="document-reader-toolbar">
+            <reader-theme-controls />
+          </div>
           <iframe
             v-if="showPdfFrame"
             class="document-frame"
@@ -34,7 +37,7 @@
             title="PDF document"
           />
           <div v-else class="document-scroll">
-            <div class="document-body text-body-1">
+            <div class="document-body shared-reader-body text-body-1">
               <div v-if="documentTitle" class="text-h5 mb-4">
                 {{ documentTitle }}
               </div>
@@ -204,12 +207,14 @@
               <div v-show="descriptionExpanded">
                 <div
                   v-if="isSofurryStory"
-                  class="text-body-2 sofurry-story"
+                  class="text-body-2 sofurry-story shared-reader-surface"
+                  :class="readerTheme.classNames"
                 >
+                  <reader-theme-controls class="mb-2" />
                   <div v-if="sofurryStoryTitle" class="text-subtitle-2 mb-2">
                     {{ sofurryStoryTitle }}
                   </div>
-                  <pre class="sofurry-story-text">{{
+                  <pre class="sofurry-story-text shared-reader-body">{{
                     current.description || "No story text"
                   }}</pre>
                 </div>
@@ -289,7 +294,8 @@ import AppLogo from "../App/AppLogo.vue";
 import TipDialog from "@/misc/TipDialog.vue";
 import { TIP_IDS } from "@/misc/tipIds";
 import { useTipOpen } from "@/misc/useTipOpen";
-import { useAppearanceStore, useBlacklistStore, useMainStore, usePostsStore, useShortcutService, useSiteModeStore, useUiStore } from "@/services";
+import { useAppearanceStore, useBlacklistStore, useMainStore, usePostsStore, useReaderThemeStore, useShortcutService, useSiteModeStore, useUiStore } from "@/services";
+import ReaderThemeControls from "@/misc/components/ReaderThemeControls.vue";
 import RufflePlayer from "./RufflePlayer.vue";
 import ZoomPanImage from "./ZoomPanImage.vue";
 import NotesOverlay from "./NotesOverlay.vue";
@@ -380,6 +386,7 @@ const props = defineProps({
 
 const appearance = useAppearanceStore();
 const blacklist = useBlacklistStore();
+const readerTheme = useReaderThemeStore();
 const posts = usePostsStore();
 const siteMode = useSiteModeStore();
 const main = useMainStore();
@@ -1395,6 +1402,12 @@ useHead({
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+.document-reader-toolbar {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  z-index: 1;
 }
 
 .unavailable-fullscreen {

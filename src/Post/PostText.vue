@@ -50,6 +50,17 @@
           {{ score }}
         </span>
       </v-chip>
+      <v-chip
+        v-for="chip in whyChips"
+        :key="chip.key"
+        size="x-small"
+        variant="tonal"
+        color="info"
+        class="mr-2 mb-2 no-before-content"
+        :title="chip.label"
+      >
+        {{ chip.label }}
+      </v-chip>
       <tag-with-menu
         v-for="name in visibleCreatorTags"
         :key="name"
@@ -126,6 +137,7 @@ import { originModeOf } from "@/misc/util/postOrigin";
 import { isVideoChildMode } from "@/misc/util/videoMode";
 import { useSiteModeStore } from "@/services";
 import TagWithMenu from "@/Tag/TagWithMenu.vue";
+import { whyChipsForPost } from "@/misc/util/whyPostChips";
 import type { ScoredPost } from "@/worker/AnalyzeService";
 import type { EnhancedPost } from "@/worker/ApiService";
 import type { Post } from "@/worker/api";
@@ -254,6 +266,9 @@ export default defineComponent({
       }
       return null;
     });
+    const whyChips = computed(() =>
+      whyChipsForPost(props.post as ScoredPost & EnhancedPost),
+    );
     const artistWatchOrigin = computed(() => {
       const o = origin.value;
       if (
@@ -271,6 +286,7 @@ export default defineComponent({
     return {
       fileSize,
       score,
+      whyChips,
       artistColor,
       creatorTags,
       creatorCategory,
