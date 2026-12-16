@@ -337,6 +337,69 @@
             description="Use the app bar download icon for Save Locally queues, bulk remux, and CBZ jobs. Retry queued saves when you are back online."
           />
           <settings-row
+            title="Save Locally destination"
+            anchor="save-destination"
+            :description="saveLocallyDescription"
+            stack
+          >
+            <div class="text-body-2 text-medium-emphasis mb-2">
+              {{ saveDestinationSummary }}
+            </div>
+            <div class="d-flex flex-wrap ga-1 mb-3">
+              <v-btn
+                v-for="preset in pathPresets"
+                :key="preset.id"
+                size="small"
+                variant="tonal"
+                color="accent"
+                @click="posts.saveLocalPathTemplate = preset.template"
+              >
+                {{ preset.label }}
+              </v-btn>
+            </div>
+            <v-text-field
+              class="mb-2"
+              variant="outlined"
+              hide-details="auto"
+              density="comfortable"
+              label="Path template"
+              v-model="posts.saveLocalPathTemplate"
+              hint="Collision → foo (1).ext"
+              persistent-hint
+            />
+            <div class="d-flex flex-wrap ga-1 mb-2">
+              <v-tooltip
+                v-for="item in pathTokens"
+                :key="item.token"
+                :text="item.hint"
+                location="bottom"
+              >
+                <template #activator="{ props: tipProps }">
+                  <v-chip
+                    v-bind="tipProps"
+                    size="small"
+                    label
+                    variant="tonal"
+                    color="accent"
+                    @click="insertPathToken(item.token)"
+                  >
+                    {{ item.token }}
+                  </v-chip>
+                </template>
+              </v-tooltip>
+            </div>
+            <local-folder-picker v-if="supportsLocalMode" purpose="save" />
+            <v-switch
+              v-if="supportsLocalMode"
+              class="mt-2"
+              hide-details
+              color="accent"
+              density="compact"
+              label="Open in Local after save"
+              v-model="posts.openInLocalAfterSave"
+            />
+          </settings-row>
+          <settings-row
             v-if="isTauriShell()"
             title="Tray wake checks (desktop)"
             description="Periodic background saved-search refresh and notifications. Manual checks stay in the tray menu → Check for updates."
@@ -367,40 +430,68 @@
         </settings-group>
 
         <settings-group title="Save & Local" anchor="local">
-          <settings-row title="Save locally" :description="saveLocallyDescription" stack>
-            <v-text-field
-              class="mb-2"
-              variant="outlined"
-              hide-details="auto"
-              density="comfortable"
-              label="Path template"
-              v-model="posts.saveLocalPathTemplate"
-              hint="Collision → foo (1).ext"
-              persistent-hint
-            />
+          <settings-row
+            v-if="supportsLocalMode"
+            title="Local smart folders"
+            anchor="local-smart-folders"
+            description="Named tag rules for Local Posts (folder:, type:audio, rating tags from sidecars, etc.). Shown in the Posts sidebar on Local."
+            stack
+          >
+            <v-list v-if="localSmartFolders.entries.length" density="compact" class="pa-0 mb-2">
+              <v-list-item
+                v-for="row in localSmartFolders.entries"
+                :key="row.id"
+                :title="row.name"
+                :subtitle="row.tags.join(' ')"
+              >
+                <template #append>
+                  <v-btn size="small" variant="text" @click="editSmartFolder(row)">
+                    Edit
+                  </v-btn>
+                  <v-btn
+                    size="small"
+                    variant="text"
+                    color="error"
+                    @click="localSmartFolders.deleteEntry(row.id)"
+                  >
+                    Delete
+                  </v-btn>
+                </template>
+              </v-list-item>
+            </v-list>
             <div class="d-flex flex-wrap ga-1 mb-2">
               <v-chip
-                v-for="token in pathTemplateTokens"
-                :key="token"
+                v-for="tag in localSmartFolderTagPresets"
+                :key="tag"
                 size="small"
                 label
                 variant="tonal"
-                color="accent"
-                @click="insertPathToken(token)"
+                @click="smartFolderDraftTags = appendTag(smartFolderDraftTags, tag)"
               >
-                {{ token }}
+                {{ tag }}
               </v-chip>
             </div>
-            <local-folder-picker v-if="supportsLocalMode" purpose="save" />
-            <v-switch
-              v-if="supportsLocalMode"
-              class="mt-2"
+            <v-text-field
+              v-model="smartFolderDraftName"
+              class="mb-2"
+              variant="outlined"
+              density="comfortable"
               hide-details
-              color="accent"
-              density="compact"
-              label="Open in Local after save"
-              v-model="posts.openInLocalAfterSave"
+              label="Name"
             />
+            <v-text-field
+              v-model="smartFolderDraftTags"
+              class="mb-2"
+              variant="outlined"
+              density="comfortable"
+              hide-details
+              label="Tags"
+              hint="Space-separated Local search tags"
+              persistent-hint
+            />
+            <v-btn color="accent" variant="tonal" @click="addSmartFolder">
+              Add smart folder
+            </v-btn>
           </settings-row>
           <settings-row
             v-if="supportsLocalMode"
@@ -417,14 +508,27 @@
 </template>
 
 <script setup lang="ts">
-import { postLimitRanges, useMainStore, usePostsStore, useSiteModeStore } from "@/services";
+import {
+  parseLocalSmartFolderTags,
+  postLimitRanges,
+  useLocalSmartFolderStore,
+  useMainStore,
+  usePostsStore,
+  useSiteModeStore,
+} from "@/services";
+import {
+  formatSaveLocalDestinationSummary,
+  SAVE_LOCAL_PATH_PRESETS,
+  SAVE_LOCAL_PATH_TOKENS,
+} from "@/misc/util/saveLocalPathPresets";
+import type { LocalSmartFolderEntry } from "@/services/types";
 import { DataSaverType, FullscreenZoomUiMode } from "@/services/types";
 import {
   clearKindPlaybackPrefs,
   ensureKindPlaybackPrefs,
 } from "@/misc/util/playbackPrefs";
 import { isTauriShell } from "@/misc/util/tauriLocalFs";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import AutomaticDataSaverInfo from "./AutomaticDataSaverInfo.vue";
 import LocalFolderPicker from "./LocalFolderPicker.vue";
 import OriginPlaybackPrefsEditor from "./OriginPlaybackPrefsEditor.vue";
@@ -442,6 +546,23 @@ useHead({
 const posts = usePostsStore();
 const main = useMainStore();
 const siteMode = useSiteModeStore();
+const localSmartFolders = useLocalSmartFolderStore();
+const pathPresets = SAVE_LOCAL_PATH_PRESETS;
+const pathTokens = SAVE_LOCAL_PATH_TOKENS;
+const saveDestinationSummary = computed(() =>
+  formatSaveLocalDestinationSummary(
+    posts.saveLocalPathTemplate,
+    posts.saveLocalDirectoryName,
+  ),
+);
+const smartFolderDraftName = ref("");
+const smartFolderDraftTags = ref("");
+const localSmartFolderTagPresets = [
+  "type:audio",
+  "type:video",
+  "type:unplayable",
+  "order:duration",
+];
 const supportsLocalMode = computed(() => siteMode.supportsLocalMode);
 const saveLocallyDescription = computed(() =>
   supportsLocalMode.value
@@ -515,6 +636,7 @@ const navChips = computed<SettingsNavChip[]>(() => {
     { label: "Media", anchor: "media" },
     { label: "Slideshow", anchor: "slideshow" },
     { label: "Loading", anchor: "loading" },
+    { label: "Downloads", anchor: "downloads" },
   ];
   if (supportsLocalMode.value) {
     chips.push({ label: "Local", anchor: "local" });
@@ -587,13 +709,30 @@ const showAutomaticDataSaverInfo = computed(
   () => posts.dataSaver === DataSaverType.auto,
 );
 
-const pathTemplateTokens = [
-  "%artist%",
-  "%tags 1-5%",
-  "%ext%",
-  "%id%",
-  "%origin%",
-];
+const appendTag = (draft: string, tag: string) => {
+  const parts = draft.trim() ? draft.trim().split(/\s+/) : [];
+  if (parts.includes(tag)) return draft;
+  return [...parts, tag].join(" ");
+};
+
+const addSmartFolder = () => {
+  const tags = parseLocalSmartFolderTags(smartFolderDraftTags.value);
+  const name = smartFolderDraftName.value.trim() || tags.join(" ") || "Smart folder";
+  localSmartFolders.addEntry(name, tags);
+  smartFolderDraftName.value = "";
+  smartFolderDraftTags.value = "";
+};
+
+const editSmartFolder = (row: LocalSmartFolderEntry) => {
+  const name = window.prompt("Smart folder name", row.name);
+  if (name === null) return;
+  const tagsRaw = window.prompt("Tags (space-separated)", row.tags.join(" "));
+  if (tagsRaw === null) return;
+  localSmartFolders.updateEntry(row.id, {
+    name,
+    tags: parseLocalSmartFolderTags(tagsRaw),
+  });
+};
 
 const insertPathToken = (token: string) => {
   const current = posts.saveLocalPathTemplate || "";

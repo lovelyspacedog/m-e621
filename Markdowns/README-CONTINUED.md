@@ -104,7 +104,8 @@ Local mode can:
 - Use poster images where available
 - Remux individual files or every unplayable result in the current filter
 - **Fluffle tag** on the Posts toolbar matches untagged stills on the current Local page (≤4 MiB) and writes tags into `.me621-tags.json` — full e621/e6ai tags when Fluffle finds an exact hit there, otherwise `artist:` names from Fluffle authors
-- **Sidecar health** (`/tools/local-health`, sidebar on Local) audits each browse folder for missing tag sidecars, orphan favorite/tag paths, remux candidates, and untagged stills
+- **Sidecar health** (`/tools/local-health`, sidebar on Local) audits each browse folder for missing tag sidecars, orphan favorite/tag paths, remux candidates, exact duplicate stills (same size + basename), and untagged stills
+- **Smart folders** — saved tag rules in settings and the Posts sidebar (e.g. `type:audio`, `folder:Refs`); synced in settings backup
 
 Chromium uses the File System Access API for browse and write. The Tauri desktop build can browse and **write under the picked Local browse roots** (Save Locally into the first browse folder when no Chromium save folder is set, remux output, and sidecars). Picking an arbitrary save folder outside those roots still needs Chromium's File System Access API. **Open in Local** after a single or bulk save replaces the browse list with that save folder and focuses the file (Chromium directory handle or Tauri browse root).
 
@@ -112,7 +113,7 @@ Chromium uses the File System Access API for browse and write. The Tauri desktop
 
 **Save Locally** downloads a post using configurable filename tokens (`%artist%`, `%tags 1-5%`, `%ext%`, `%id%`, `%origin%`) with collision suffixes like `name (1).ext`. Folder saves merge post metadata into `.me621-tags.json` and localforage.
 
-After saving, **Open in Local** can reuse the destination as the Local browse root and focus the saved file. Failed network or offline downloads enter an IndexedDB queue and retry at startup or when connectivity returns. The app-bar **Downloads** menu lists that queue (retry or remove) and shows a running Local bulk remux with cancel.
+After saving, **Open in Local** can reuse the destination as the Local browse root and focus the saved file. Failed network or offline downloads enter an IndexedDB queue and retry at startup or when connectivity returns. The app-bar **Downloads** menu shows the Save Locally destination (folder + path template), **Change destination…** (Settings → Downloads), the offline queue (retry or remove), and a running Local bulk remux with cancel. Post settings → **Downloads** offers path presets (artist/tags, flat id, site/artist) and token hints.
 
 Remuxing uses `@ffmpeg/ffmpeg`. It is available per file and as a cancellable bulk operation for the current Local filter. Remux jobs are not added to the offline queue.
 
@@ -246,7 +247,7 @@ TLS for `*.tonypup.box.ca` is handled by the Expedition reverse proxy. `serve.py
 ## Settings and appearance
 
 - Settings hub search finds pages and rows across groups (including synonyms like “hotkey” → shortcuts, plus playback, route transitions, git pull, and sanitized backup).
-- **Command palette** (`mod+k`, rebindable under Shortcuts) searches navigation, discovery tools, settings index rows, saved searches, and saved collections; settings hits open the overlay with the right section and anchor on desktop.
+- **Command palette** (`mod+k`, rebindable under Shortcuts) searches navigation, site modes, discovery tools, settings index rows, saved searches, saved collections, and Local smart folders; settings hits open the overlay with the right section and anchor on desktop.
 - On desktop, Settings open as an overlay over the current page (`?settings=` sync); on mobile they stay full-page `/settings*` routes.
 - Appearance includes themes, System/Dark/Light color scheme, navigation density, fullscreen and route transitions (route animations respect reduced motion), an optional paw cursor, and a Prompts subgroup for dismissable banners plus **Reset tooltips** for one-time tip toasts (Federated mode/Following, Local, Layout, pools, watched comics, fullscreen, Saved posts, blacklist, Tailspace comics, Fluffle, remux, Suggester, Analyzer, News offline, News intro, starred tags — see `Markdowns/TIP_CHECKLIST.md`). On mobile, the sidebar drawer is 300px (desktop stays 400px), shows a close button next to the logo, and closes after navigation; the menu button uses the same mobile breakpoint as the drawer. Fullscreen uses dynamic viewport height with safe-area padding; comments go full-bleed on narrow screens.
 - **SFW only** (Post settings, app-bar shield, and Site block in the sidebar) forces safe rating on adapters that support it, overrides conflicting rating search tags, and hides non-safe posts in list feeds. On e621, e6ai, Furbooru, FurAffinity, and Federated, adding `rating:safe` or `rating:s` to the search turns SFW on (removing that tag does not turn it off; excludes like `-rating:safe` do not turn it on). Turning SFW only off removes the injected safe markers from the search bar (`rating:safe` / Furbooru `safe` + rating negations / FurAffinity `rating:general`), restores the Inkbunny session to all ratings, and reloads. Federated no longer snackbars when SFW’s injected safe rating is dropped on children that lack rating search (e.g. SoFurry). Direct post URLs still open. Off by default; global across site modes (not per-profile). While SFW only is on, Video mode is removed from the picker and an active Video mode demotes to e621.

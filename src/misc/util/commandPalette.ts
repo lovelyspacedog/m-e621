@@ -3,6 +3,7 @@ import {
   type SettingsIndexEntry,
   settingsHref,
 } from "@/Settings/settingsIndex";
+import type { SiteMode } from "@/services/types";
 import type { RouteLocationRaw } from "vue-router";
 
 export type CommandPaletteItem = {
@@ -12,6 +13,7 @@ export type CommandPaletteItem = {
   keywords: string[];
   to?: RouteLocationRaw;
   settingsPath?: string;
+  siteMode?: SiteMode;
 };
 
 const NAV_ITEMS: CommandPaletteItem[] = [
@@ -61,11 +63,18 @@ const settingsItem = (entry: SettingsIndexEntry, index: number): CommandPaletteI
   settingsPath: settingsHref(entry),
 });
 
+const modeKeywords = (mode: SiteMode, label: string) =>
+  [mode, label.toLowerCase(), "mode", "site", "switch"];
+
 export const buildCommandPaletteItems = (args: {
   postsRoute: RouteLocationRaw;
+  siteModes: SiteMode[];
+  modeLabel: (mode: SiteMode) => string;
   savedSearches: Array<{ id: string; name: string; tags: string[] }>;
   collections: Array<{ id: string; name: string }>;
+  localSmartFolders: Array<{ id: string; name: string; tags: string[] }>;
   includeTools: boolean;
+  includeSiteModes: boolean;
 }): CommandPaletteItem[] => {
   const items: CommandPaletteItem[] = [
     { ...NAV_ITEMS[0]! },
@@ -79,6 +88,19 @@ export const buildCommandPaletteItems = (args: {
     ...NAV_ITEMS.slice(1),
   ];
   if (args.includeTools) items.push(...TOOL_ITEMS);
+  if (args.includeSiteModes) {
+    for (const mode of args.siteModes) {
+      if (mode === "murrtube" || mode === "badpups") continue;
+      const label = args.modeLabel(mode);
+      items.push({
+        id: `mode:${mode}`,
+        label: `Switch to ${label}`,
+        group: "Site mode",
+        keywords: modeKeywords(mode, label),
+        siteMode: mode,
+      });
+    }
+  }
   items.push(...SETTINGS_INDEX.map(settingsItem));
   for (const search of args.savedSearches) {
     const tags = search.tags.join(" ").trim();
@@ -97,6 +119,16 @@ export const buildCommandPaletteItems = (args: {
       group: "Saved collections",
       keywords: ["collection", col.name, "saved"],
       to: { name: "SavedPosts", query: { collection: col.id } },
+    });
+  }
+  for (const folder of args.localSmartFolders) {
+    const tags = folder.tags.join(" ").trim();
+    items.push({
+      id: `local-folder:${folder.id}`,
+      label: `Local folder: ${folder.name}`,
+      group: "Local smart folders",
+      keywords: ["local", "smart folder", folder.name, ...folder.tags],
+      to: { name: "Posts", query: tags ? { tags } : undefined },
     });
   }
   return items;

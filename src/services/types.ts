@@ -62,6 +62,13 @@ export interface SavedSearchWakeRules {
   minTasteScore: number | null;
 }
 
+export interface LocalSmartFolderEntry {
+  id: string;
+  name: string;
+  tags: string[];
+  order: number;
+}
+
 export interface SavedSearchEntry {
   id: string;
   name: string;
@@ -472,7 +479,8 @@ export interface ISettingsServiceState {
     | 69
     | 70
     | 71
-    | 72;
+    | 72
+    | 73;
   activeMode: SiteMode;
   /** Mode before entering Federated; restored when leaving or demoting on landing. */
   previousModeBeforeUnified: SiteMode | null;
@@ -681,6 +689,10 @@ export interface ISettingsServiceState {
         updatedAt: number;
       }
     >;
+  };
+  /** Local mode smart folders (tag rules → Posts search). */
+  localSmartFolders: {
+    entries: LocalSmartFolderEntry[];
   };
   /** Recent Download manager session rows (cap enforced in store). */
   downloadHistory: {

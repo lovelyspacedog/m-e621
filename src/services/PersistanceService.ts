@@ -1218,6 +1218,14 @@ class PersistanceService {
       }
       newState.configVersion = 72;
     }
+    if (newState.configVersion < 73) {
+      if (!newState.localSmartFolders?.entries) {
+        newState.localSmartFolders = reactive(
+          clone(defaultSettings.localSmartFolders),
+        );
+      }
+      newState.configVersion = 73;
+    }
     if (
       newState.previousModeBeforeUnified !== null &&
       newState.previousModeBeforeUnified !== undefined &&
@@ -1229,6 +1237,9 @@ class PersistanceService {
       newState.previousModeBeforeUnified = null;
     }
 
+    if (!newState.localSmartFolders?.entries) {
+      newState.localSmartFolders = reactive(clone(defaultSettings.localSmartFolders));
+    }
     if (!newState.watchedPools || !Array.isArray(newState.watchedPools.entries)) {
       newState.watchedPools = { entries: [] };
     }

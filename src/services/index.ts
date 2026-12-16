@@ -23,4 +23,5 @@ export * from "./SiteModeStore";
 export * from "./PwaUpdateStore";
 export * from "./UiStore";
 export * from "./DownloadJobsStore";
+export * from "./LocalSmartFolderStore";
 export * from "./state";

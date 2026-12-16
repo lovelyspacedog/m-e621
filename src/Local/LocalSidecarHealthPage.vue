@@ -12,8 +12,8 @@
 
         <p class="text-body-2 text-medium-emphasis mb-4">
           Quick audit of browse folders: missing <code>.me621-tags.json</code>,
-          orphan sidecar/favorite paths, remux candidates, and stills without
-          extra sidecar tags.
+          orphan sidecar/favorite paths, remux candidates, exact duplicate stills
+          (same size + basename), and stills without extra sidecar tags.
         </p>
 
         <v-alert v-if="statusMessage" type="warning" density="compact" class="mb-4">
@@ -24,6 +24,7 @@
           <thead>
             <tr>
               <th>Folder</th>
+              <th class="text-end">Dup stills</th>
               <th class="text-end">Untagged stills</th>
               <th class="text-end">Remux</th>
               <th class="text-end">Orphan favs</th>
@@ -35,6 +36,15 @@
           <tbody>
             <tr v-for="row in rows" :key="row.folderKey">
               <td>{{ row.folderLabel }}</td>
+              <td class="text-end">
+                <span v-if="row.duplicateStillGroupCount">
+                  {{ row.duplicateStillFileCount }}
+                  <span class="text-caption text-medium-emphasis">
+                    ({{ row.duplicateStillGroupCount }} groups)
+                  </span>
+                </span>
+                <span v-else>0</span>
+              </td>
               <td class="text-end">{{ row.untaggedStillCount }}</td>
               <td class="text-end">{{ row.remuxCandidateCount }}</td>
               <td class="text-end">{{ row.orphanFavoritePathCount }}</td>

@@ -38,7 +38,7 @@ export const commandPaletteShortcut: Shortcut = {
 };
 
 export const defaultSettings: ISettingsServiceState = {
-  configVersion: 72,
+  configVersion: 73,
   activeMode: "e621",
   previousModeBeforeUnified: null,
   profiles: {
@@ -235,6 +235,9 @@ export const defaultSettings: ISettingsServiceState = {
   readerContinue: {
     pools: {},
     tailspaceComics: {},
+  },
+  localSmartFolders: {
+    entries: [],
   },
   downloadHistory: {
     rows: [],

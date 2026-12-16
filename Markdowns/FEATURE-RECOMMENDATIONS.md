@@ -108,8 +108,8 @@ From capability table + `siteCapabilities.ts`.
 
 ## Tier 4 — Local library
 
-- [ ] **Local smart folders / collections** — rules: `folder:`, rating, duration, `type:audio`, etc.
-- [ ] **Duplicate / similar stills** — Fluffle and/or perceptual hash; cleanup before bulk remux.
+- [x] **Local smart folders / collections** — `localSmartFolders` settings + Local Posts sidebar; tag rules (`folder:`, `type:`, …) (2026-12-16).
+- [~] **Duplicate / similar stills** — health scan flags exact dupes (same size + basename); perceptual hash / Fluffle cleanup still open.
 - [x] **Sidecar sync health dashboard** — `/tools/local-health` scan per folder; remux deep link (`type:unplayable`); orphan/still counts (2026-12-16).
 - [x] **Offline Saved cache** — `savedPostsOfflineCache.ts`: LRU post snapshots + thumb blobs; Saved reload offline / partial fallback (2026-12-16).
 
@@ -119,9 +119,9 @@ From capability table + `siteCapabilities.ts`.
 
 ## Tier 5 — UX glue
 
-- [x] **Keyboard command palette** — `mod+k` jumps to navigation, tools (when enabled), settings index entries, saved searches, and collections (`commandPalette.ts`, `CommandPalette.vue`).
+- [x] **Keyboard command palette** — `mod+k` jumps to navigation, site modes, tools (when enabled), settings index entries, saved searches, collections, and Local smart folders (`commandPalette.ts`, `CommandPalette.vue`).
 - [x] **Shareable Federated deep links** — `fed=1` on Posts encodes enabled children, feed source, layout; sidebar **Copy Federated link**; router applies on open (auth stays local) (2026-12-16).
-- [ ] **Download destination defaults** — clearer default folder tokens / picker in Settings (extends download manager).
+- [x] **Download destination defaults** — path presets + token hints under Downloads; app-bar Download manager shows destination + **Change destination…** (2026-12-16).
 
 ---
 
@@ -177,9 +177,9 @@ Pick one lane per sprint; avoid multi-item megadiffs (NEXT-SLATE rule).
 
 ### Local-first
 
-- [ ] Local smart folders
+- [x] Local smart folders
 - [x] Sidecar health dashboard
-- [ ] Duplicate / similar stills
+- [~] Duplicate / similar stills (exact dupes on health dashboard)
 - [x] Offline Saved cache (device IDB; not host snapshot)
 
 ### Desktop-first

@@ -94,6 +94,7 @@
       @open-duplicate-origin="openDuplicateOrigin"
       :feed-seen-key="feedSeenKey" />
     <portal to="sidebar-suggestions">
+      <local-smart-folders-nav />
       <v-list v-if="siteMode.isUnified" class="pa-0 mt-1 mb-2 unified-sidebar" density="compact">
         <v-list-subheader class="text-overline unified-sidebar__label">
           Federated source
@@ -398,6 +399,7 @@ import {
 } from "@/misc/util/sidebarSections";
 import { useDisplay } from "vuetify";
 import WoofArfDialog from "./WoofArfDialog.vue";
+import LocalSmartFoldersNav from "./LocalSmartFoldersNav.vue";
 import { buildFederatedShareHref } from "@/misc/util/federatedShareLink";
 
 /** Federated-only: exact tags woof + arf (any order, case-insensitive). */

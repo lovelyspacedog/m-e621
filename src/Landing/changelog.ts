@@ -16,6 +16,16 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 4–5 — Local folders, downloads, dupes",
+    items: [
+      "Local smart folders: named tag rules in settings and the Local Posts sidebar (synced in settings backup)",
+      "Downloads: Save Locally path presets, token hints, and destination summary in the app-bar Download manager",
+      "Local sidecar health: duplicate still counts (exact same size + basename per browse folder)",
+      "Command palette: switch site mode and jump to Local smart folders",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 5 — Federated share links",
     items: [
       "Federated Posts: Copy Federated link in the sidebar copies a URL with tags, enabled child sites, Search vs Following, and feed layout flags (`fed=1` query params on the hash route)",

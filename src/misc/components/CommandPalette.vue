@@ -55,7 +55,13 @@ import {
 } from "@/misc/util/commandPalette";
 import { modeSupportsDiscoveryTools } from "@/misc/util/siteCapabilities";
 import { openSettings } from "@/Settings/settingsOverlay";
-import { useSavedPostsStore, useSavedSearchStore, useSiteModeStore } from "@/services";
+import { unifiedChildLabel } from "@/misc/util/postOrigin";
+import {
+  useLocalSmartFolderStore,
+  useSavedPostsStore,
+  useSavedSearchStore,
+  useSiteModeStore,
+} from "@/services";
 import { commandPaletteBus } from "@/misc/util/commandPaletteBus";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -69,11 +75,14 @@ const router = useRouter();
 const siteMode = useSiteModeStore();
 const savedSearch = useSavedSearchStore();
 const savedPosts = useSavedPostsStore();
+const localSmartFolders = useLocalSmartFolderStore();
 const { mobile } = useDisplay();
 
 const allItems = computed(() =>
   buildCommandPaletteItems({
     postsRoute: browsePostsRoute(siteMode.activeMode),
+    siteModes: siteMode.siteModes,
+    modeLabel: unifiedChildLabel,
     savedSearches: savedSearch.entries.map((e) => ({
       id: e.id,
       name: e.name,
@@ -83,7 +92,13 @@ const allItems = computed(() =>
       id: c.id,
       name: c.name,
     })),
+    localSmartFolders: localSmartFolders.entries.map((e) => ({
+      id: e.id,
+      name: e.name,
+      tags: e.tags,
+    })),
     includeTools: modeSupportsDiscoveryTools(siteMode.activeMode),
+    includeSiteModes: true,
   }),
 );
 
@@ -110,6 +125,11 @@ const activate = async (item: CommandPaletteItem) => {
   open.value = false;
   if (item.settingsPath) {
     openSettings(item.settingsPath);
+    return;
+  }
+  if (item.siteMode) {
+    siteMode.setMode(item.siteMode, { silent: true });
+    await router.push(browsePostsRoute(item.siteMode));
     return;
   }
   if (item.to) await router.push(item.to);

@@ -83,6 +83,18 @@ export const SETTINGS_INDEX: SettingsIndexEntry[] = [
     hash: "downloads",
   },
   {
+    label: "Save Locally destination",
+    keywords: ["save locally", "path", "template", "folder", "destination", "download"],
+    section: "posts",
+    hash: "save-destination",
+  },
+  {
+    label: "Local smart folders",
+    keywords: ["local", "smart folder", "folder:", "type:audio", "collection"],
+    section: "posts",
+    hash: "local-smart-folders",
+  },
+  {
     label: "Tray wake checks",
     keywords: ["tray", "notification", "wake", "desktop", "tauri", "periodic"],
     section: "posts",

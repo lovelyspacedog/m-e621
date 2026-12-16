@@ -1,4 +1,5 @@
 import type { LocalMediaEntry } from "@/misc/util/localMedia";
+import { duplicateStillCountsForFolder } from "@/misc/util/localDuplicateStills";
 
 export type LocalFolderHealthRow = {
   folderKey: string;
@@ -11,6 +12,9 @@ export type LocalFolderHealthRow = {
   orphanFavoritePathCount: number;
   remuxCandidateCount: number;
   untaggedStillCount: number;
+  /** Groups of stills with identical size + basename in this folder. */
+  duplicateStillGroupCount: number;
+  duplicateStillFileCount: number;
 };
 
 export const buildFolderHealthRow = (args: {
@@ -37,6 +41,7 @@ export const buildFolderHealthRow = (args: {
     (e) => e.kind === "image" && e.extraTags.length === 0,
   ).length;
   const hasExtraTags = Object.keys(args.extraTagsByPath).length > 0;
+  const dupes = duplicateStillCountsForFolder(args.entries);
   return {
     folderKey: args.folderKey,
     folderLabel: args.folderLabel,
@@ -46,5 +51,7 @@ export const buildFolderHealthRow = (args: {
     orphanFavoritePathCount,
     remuxCandidateCount,
     untaggedStillCount,
+    duplicateStillGroupCount: dupes.groupCount,
+    duplicateStillFileCount: dupes.fileCount,
   };
 };

@@ -36,6 +36,15 @@
         </v-btn>
       </v-card-title>
       <v-card-text class="pt-0">
+        <div class="mb-3">
+          <div class="text-caption text-medium-emphasis mb-1">
+            Save Locally destination
+          </div>
+          <p class="text-body-2 mb-2">{{ destinationSummary }}</p>
+          <v-btn size="small" variant="tonal" color="accent" @click="openDestinationSettings">
+            Change destination…
+          </v-btn>
+        </div>
         <div v-if="jobs.inFlightBusy" class="mb-3">
           <div class="text-caption text-medium-emphasis mb-1">In progress</div>
           <div class="d-flex align-center ga-2">
@@ -97,12 +106,27 @@
 </template>
 
 <script setup lang="ts">
-import { useDownloadJobsStore } from "@/services/DownloadJobsStore";
-import { onMounted, ref } from "vue";
+import { formatSaveLocalDestinationSummary } from "@/misc/util/saveLocalPathPresets";
+import { openSettings } from "@/Settings/settingsOverlay";
+import { useDownloadJobsStore, usePostsStore } from "@/services";
+import { computed, onMounted, ref } from "vue";
 
 const jobs = useDownloadJobsStore();
+const posts = usePostsStore();
 const open = ref(false);
 const flushing = ref(false);
+
+const destinationSummary = computed(() =>
+  formatSaveLocalDestinationSummary(
+    posts.saveLocalPathTemplate,
+    posts.saveLocalDirectoryName,
+  ),
+);
+
+const openDestinationSettings = () => {
+  open.value = false;
+  openSettings("/settings/posts#save-destination");
+};
 
 onMounted(() => {
   jobs.ensureListening();
