@@ -11,6 +11,8 @@ import { postSupportsFluffle } from "@/misc/util/fluffleSearch";
 import { isVideoChildMode, isVideoMode, videoModeSelectable, defaultVideoSites, VIDEO_CHILD_MODES } from "@/misc/util/videoMode";
 import { useMainStore } from "./state";
 import { useSnackbarStore } from "./SnackbarStore";
+import type { FederatedSharePayload } from "@/misc/util/federatedShareLink";
+import { applyFederatedShareToMain } from "@/misc/util/federatedShareLink";
 import type { ButtonType, SiteMode, UnifiedChildMode, UnifiedFeedSource, VideoChildMode } from "./types";
 import { SITE_MODE_URLS, UNIFIED_CHILD_MODES, defaultUnifiedSites } from "./types";
 import {
@@ -240,6 +242,17 @@ export const useSiteModeStore = defineStore("site-mode", () => {
     const auth = authenticatedUnifiedSites();
     if (!Object.values(auth).some(Boolean)) return false;
     return unifiedSitesMatch(unifiedSites.value, auth);
+  };
+
+  const applyFederatedShare = (payload: FederatedSharePayload) => {
+    applyFederatedShareToMain(main.$state, payload);
+    const wasUnified = main.activeMode === "unified";
+    if (!wasUnified) {
+      setMode("unified", { silent: true });
+      return;
+    }
+    void getApiService().then((api) => api.resetUnifiedMerge());
+    modeChangeCount.value++;
   };
 
   const setUnifiedChild = (child: UnifiedChildMode, enabled: boolean) => {
@@ -527,6 +540,7 @@ export const useSiteModeStore = defineStore("site-mode", () => {
     u18chanIncludeGore,
     setU18chanIncludeGore,
     setUnifiedChild,
+    applyFederatedShare,
     setUnifiedFeedSource,
     applyUnifiedSitesPreset,
     isUnifiedSitesPresetActive,

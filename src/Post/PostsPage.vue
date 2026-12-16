@@ -120,6 +120,16 @@
           </v-btn-toggle>
         </v-list-item>
         <v-list-item
+          class="py-2"
+          title="Copy Federated link"
+          subtitle="Tags, sites, layout — sign-in stays on this device"
+          @click="copyFederatedShareLink"
+        >
+          <template #prepend>
+            <v-icon>mdi-link-variant</v-icon>
+          </template>
+        </v-list-item>
+        <v-list-item
           class="sidebar-section-header unified-sidebar__sites-header mt-2"
           @click="toggleUnifiedSitesOpen"
         >
@@ -319,7 +329,7 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useHistory } from "@/Post/historyManager";
 import { usePostListManager } from "@/Post/postListManager";
 import FeedLayoutMenu from "@/Post/FeedLayoutMenu.vue";
@@ -388,6 +398,7 @@ import {
 } from "@/misc/util/sidebarSections";
 import { useDisplay } from "vuetify";
 import WoofArfDialog from "./WoofArfDialog.vue";
+import { buildFederatedShareHref } from "@/misc/util/federatedShareLink";
 
 /** Federated-only: exact tags woof + arf (any order, case-insensitive). */
 const isWoofArfEasterEgg = (tags: readonly string[]): boolean => {
@@ -445,6 +456,35 @@ const onUnifiedFeedSource = (value: unknown) => {
   }
 };
 
+const copyFederatedShareLink = async () => {
+  const raw = route.query.tags;
+  const tagsQuery =
+    typeof raw === "string"
+      ? raw
+      : Array.isArray(raw)
+        ? raw.map(String).join(" ")
+        : tags.value.join(" ");
+  const page = Number(route.query.page) || 0;
+  const url = buildFederatedShareHref(router, {
+    sites: { ...siteMode.unifiedSites },
+    feedSource: siteMode.unifiedFeedSource,
+    includeTailspaceComics: siteMode.unifiedIncludeTailspaceComics,
+    layout: {
+      feedLayout: postsStore.feedLayout,
+      fullWidthFeed: postsStore.fullWidthFeed,
+      compactCards: postsStore.compactCards,
+    },
+    tagsQuery,
+    page: page > 1 ? page : undefined,
+  });
+  try {
+    await navigator.clipboard.writeText(url);
+    snackbar.addMessage("Federated link copied");
+  } catch {
+    snackbar.addMessage("Could not copy link");
+  }
+};
+
 const { open: followingTipOpen, tryOpenOnEdge: tryFollowingTip } = useTipOpen(
   TIP_IDS.federatedFollowing,
 );
@@ -485,6 +525,7 @@ const feedSeenKey = computed(
 );
 const urlStore = useUrlStore();
 const route = useRoute();
+const router = useRouter();
 
 const { removeRouterQuery, updateRouterQuery } = useRouterQueryHelpers();
 

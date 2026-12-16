@@ -120,7 +120,7 @@ From capability table + `siteCapabilities.ts`.
 ## Tier 5 — UX glue
 
 - [x] **Keyboard command palette** — `mod+k` jumps to navigation, tools (when enabled), settings index entries, saved searches, and collections (`commandPalette.ts`, `CommandPalette.vue`).
-- [ ] **Shareable Federated deep links** — encode enabled children + tags + layout in hash; auth stays local.
+- [x] **Shareable Federated deep links** — `fed=1` on Posts encodes enabled children, feed source, layout; sidebar **Copy Federated link**; router applies on open (auth stays local) (2026-12-16).
 - [ ] **Download destination defaults** — clearer default folder tokens / picker in Settings (extends download manager).
 
 ---

@@ -4,7 +4,12 @@ import { resolvePoolOrigin } from '@/misc/util/poolOrigin'
 import { isE621FamilyMode, modeSupportsDiscoveryTools, modeSupportsFavoriteAnalyzer, modeSupportsPools, modeSupportsSuggester } from '@/misc/util/siteCapabilities'
 import { blockedToolRedirectName } from '@/misc/util/blockedToolRedirect'
 import { shouldSkipViewTransition } from '@/misc/util/viewTransition'
+import {
+  isFederatedShareQuery,
+  parseFederatedShareQuery,
+} from '@/misc/util/federatedShareLink'
 import { useMainStore } from '@/services/state'
+import { useSiteModeStore } from '@/services/SiteModeStore'
 import {
   applySettingsOverlay,
   queryValueForSection,
@@ -475,6 +480,12 @@ router.beforeEach((to, from) => {
 
   // Mode ↔ route guards (C3 / M31). Pinia may be unavailable during early boot.
   try {
+    if (to.name === "Posts" && isFederatedShareQuery(to.query)) {
+      const parsed = parseFederatedShareQuery(to.query);
+      if (parsed) {
+        useSiteModeStore().applyFederatedShare(parsed);
+      }
+    }
     const mode = useMainStore().activeMode;
     const tailspaceRoutes = new Set([
       "TailspacePosts",

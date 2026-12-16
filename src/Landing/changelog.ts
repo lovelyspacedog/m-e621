@@ -16,6 +16,14 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 5 — Federated share links",
+    items: [
+      "Federated Posts: Copy Federated link in the sidebar copies a URL with tags, enabled child sites, Search vs Following, and feed layout flags (`fed=1` query params on the hash route)",
+      "Opening a share link switches to Federated and applies the encoded toggles; cookies and API keys stay on the recipient device",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 5 — Command palette",
     items: [
       "Keyboard command palette (`mod+k`, rebindable in Shortcuts): search navigation, discovery tools, settings index rows, saved searches, and saved collections",
