@@ -15,6 +15,14 @@ export interface ChangelogSection {
  */
 export const changelogSections: ChangelogSection[] = [
   {
+    date: "2026-12-15",
+    title: "Feed video previews",
+    items: [
+      "Layout → Video in feed cards turns off loading the full video file on list cards (still thumbs only; open the post to play)",
+      "Autoplay video in feed is disabled while Video in feed cards is off",
+    ],
+  },
+  {
     date: "2026-12-14",
     title: "blep and Floofgens replace e6ai",
     items: [

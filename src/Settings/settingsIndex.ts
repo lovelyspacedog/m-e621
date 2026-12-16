@@ -89,6 +89,7 @@ export const SETTINGS_INDEX: SettingsIndexEntry[] = [
   { label: "Compact cards", keywords: ["compact", "hover", "tags"], section: "posts", hash: "layout" },
   { label: "Infinite scroll", keywords: ["infinite", "scroll", "autoload", "auto load", "next page", "pagination"], section: "posts", hash: "layout" },
   { label: "Video autoplay (Layout)", keywords: ["autoplay", "video mode", "layout", "murrtube", "badpups"], section: "posts", hash: "layout" },
+  { label: "Video in feed cards", keywords: ["video", "preview", "download", "layout", "feed", "thumbnail"], section: "posts", hash: "layout" },
   { label: "Autoplay video", keywords: ["autoplay", "video", "mute", "silent"], section: "posts", hash: "media" },
   { label: "Animate GIFs", keywords: ["gif", "animate"], section: "posts", hash: "media" },
   { label: "Video volume", keywords: ["volume", "playback", "speed", "muted"], section: "posts", hash: "media" },

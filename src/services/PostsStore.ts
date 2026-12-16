@@ -200,6 +200,14 @@ export const usePostsStore = defineStore("posts", () => {
       main.posts.animateFeedGifs = value;
     },
   });
+  const loadFeedVideoPreviews = computed({
+    get() {
+      return main.posts.loadFeedVideoPreviews !== false;
+    },
+    set(value: boolean) {
+      main.posts.loadFeedVideoPreviews = value;
+    },
+  });
   const autoplayFeedVideo = computed({
     get() {
       return main.posts.autoplayFeedVideo;
@@ -333,6 +341,7 @@ export const usePostsStore = defineStore("posts", () => {
     videoPlaybackRate,
     playbackPrefs,
     animateFeedGifs,
+    loadFeedVideoPreviews,
     autoplayFeedVideo,
     autoplayFeedVideoSilent,
     videoModeAutoplayFeedVideo,

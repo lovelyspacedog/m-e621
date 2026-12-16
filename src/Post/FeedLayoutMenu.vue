@@ -105,6 +105,21 @@
             />
           </template>
         </v-list-item>
+        <v-list-item>
+          <template #prepend>
+            <v-icon>mdi-file-video-outline</v-icon>
+          </template>
+          <v-list-item-title>Video in feed cards</v-list-item-title>
+          <template #append>
+            <v-switch
+              class="ma-0"
+              color="accent"
+              density="compact"
+              hide-details
+              v-model="postsStore.loadFeedVideoPreviews"
+            />
+          </template>
+        </v-list-item>
         <v-list-item v-if="siteMode.isVideo">
           <template #prepend>
             <v-icon>mdi-play-circle-outline</v-icon>
@@ -116,6 +131,7 @@
               color="accent"
               density="compact"
               hide-details
+              :disabled="!postsStore.loadFeedVideoPreviews"
               v-model="postsStore.videoModeAutoplayFeedVideo"
             />
           </template>
@@ -131,6 +147,7 @@
       <p class="mb-3">
         Use Layout to switch grid, compact cards, full-width list, auto-next,
         and infinite scroll. Turn infinite scroll off to page with previous/next.
+        Video in feed cards loads the full file on list cards (off = still thumbs only).
         In Video mode, Autoplay video only controls the Video hub (Media → Autoplay
         video in feed stays separate).
       </p>

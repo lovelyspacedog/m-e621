@@ -1108,6 +1108,12 @@ class PersistanceService {
       migrateArtistWatchByMode(newState);
       newState.configVersion = 64;
     }
+    if (newState.configVersion < 65) {
+      if (newState.posts.loadFeedVideoPreviews === undefined) {
+        newState.posts.loadFeedVideoPreviews = true;
+      }
+      newState.configVersion = 65;
+    }
     if (
       newState.previousModeBeforeUnified !== null &&
       newState.previousModeBeforeUnified !== undefined &&
@@ -1445,6 +1451,9 @@ class PersistanceService {
     }
     if (newState.posts.animateFeedGifs === undefined) {
       newState.posts.animateFeedGifs = true;
+    }
+    if (newState.posts.loadFeedVideoPreviews === undefined) {
+      newState.posts.loadFeedVideoPreviews = true;
     }
     if (newState.posts.autoplayFeedVideo === undefined) {
       newState.posts.autoplayFeedVideo = true;

@@ -361,7 +361,11 @@ export default defineComponent({
     // Grid cells are thumbnails — never load/play full video from the card.
     const isGrid = computed(() => posts.feedLayout === "grid");
     const playableUrl = computed(() =>
-      !isGrid.value && !props.unplayable && isVideo.value && props.file.url
+      !isGrid.value &&
+      posts.loadFeedVideoPreviews &&
+      !props.unplayable &&
+      isVideo.value &&
+      props.file.url
         ? proxyDownloadUrl(props.file.url)
         : null,
     );

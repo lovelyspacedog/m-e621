@@ -126,6 +126,7 @@
               color="accent"
               hide-details
               density="compact"
+              :disabled="!posts.loadFeedVideoPreviews"
             />
           </settings-row>
           <settings-row
@@ -135,7 +136,7 @@
           >
             <v-switch
               v-model="posts.autoplayFeedVideoSilent"
-              :disabled="!posts.autoplayFeedVideo"
+              :disabled="!posts.loadFeedVideoPreviews || !posts.autoplayFeedVideo"
               color="accent"
               hide-details
               density="compact"

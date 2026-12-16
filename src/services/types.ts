@@ -425,7 +425,8 @@ export interface ISettingsServiceState {
     | 61
     | 62
     | 63
-    | 64;
+    | 64
+    | 65;
   activeMode: SiteMode;
   /** Mode before entering Federated; restored when leaving or demoting on landing. */
   previousModeBeforeUnified: SiteMode | null;
@@ -511,6 +512,11 @@ export interface ISettingsServiceState {
     playbackPrefs: PlaybackPrefs;
     /** Load full GIF file.url in feed so previews animate (sample/preview are still). */
     animateFeedGifs: boolean;
+    /**
+     * Attach file.url on feed video cards (inline video). Off = preview/sample
+     * stills only; open the post to play. Independent of autoplay.
+     */
+    loadFeedVideoPreviews: boolean;
     /** Autoplay looped video while the feed card is on screen. */
     autoplayFeedVideo: boolean;
     /** Force mute during feed autoplay (helps browser autoplay policies). */
