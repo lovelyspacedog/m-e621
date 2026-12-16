@@ -16,9 +16,9 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
-    title: "Tier 4 — Local duplicate bytes",
+    title: "Tier 4 — Local duplicate bytes & dHash",
     items: [
-      "Local sidecar health → Review dupes: optional SHA-256 scan groups byte-identical stills even when filenames differ (Chromium folder handles; skips files over 16 MiB)",
+      "Local sidecar health → Review dupes: SHA-256 scan for byte-identical stills (renamed copies) and dHash scan for visually similar clusters (≤80 images/folder; Hamming ≤8)",
       "Settings import integration test proves a JSON restore replaces stale in-tab profile fields",
     ],
   },

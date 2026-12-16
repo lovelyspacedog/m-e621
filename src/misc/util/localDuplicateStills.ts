@@ -7,8 +7,8 @@ export type LocalDuplicateStillGroup = {
   signature: string;
   count: number;
   names: string[];
-  /** `content` = identical SHA-256 bytes (names may differ). */
-  matchKind?: "basename" | "content";
+  /** `content` = identical SHA-256 bytes; `perceptual` = similar dHash. */
+  matchKind?: "basename" | "content" | "perceptual";
 };
 
 const stillDuplicateKey = (entry: LocalMediaEntry) =>

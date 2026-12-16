@@ -102,24 +102,42 @@
             <v-card-text>
               <p class="text-body-2 text-medium-emphasis mb-3">
                 <strong>Basename</strong> — same size and filename.
-                <strong>Identical bytes</strong> — SHA-256 match (renamed copies).
-                Perceptual / near-duplicate detection is still out of scope.
+                <strong>Identical bytes</strong> — SHA-256 (renamed copies).
+                <strong>Visually similar</strong> — dHash (resize/recompress variants; not Fluffle).
               </p>
-              <v-btn
-                size="small"
-                variant="tonal"
-                class="mb-3"
-                :loading="contentDupesLoading"
-                :disabled="contentDupesLoading"
-                @click="scanContentDupes"
-              >
-                Scan identical content (SHA-256)
-              </v-btn>
+              <div class="d-flex flex-wrap ga-2 mb-3">
+                <v-btn
+                  size="small"
+                  variant="tonal"
+                  :loading="contentDupesLoading"
+                  :disabled="contentDupesLoading || perceptualDupesLoading"
+                  @click="scanContentDupes"
+                >
+                  Scan identical content (SHA-256)
+                </v-btn>
+                <v-btn
+                  size="small"
+                  variant="tonal"
+                  :loading="perceptualDupesLoading"
+                  :disabled="contentDupesLoading || perceptualDupesLoading"
+                  @click="scanPerceptualDupes"
+                >
+                  Scan visually similar (dHash)
+                </v-btn>
+              </div>
               <p
-                v-if="contentDupesSkipped"
+                v-if="contentDupesSkipped || perceptualDupesSkipped"
                 class="text-caption text-medium-emphasis mb-2"
               >
-                Skipped {{ contentDupesSkipped }} image(s) over 16&nbsp;MiB or without file handles.
+                Skipped
+                <template v-if="contentDupesSkipped">
+                  {{ contentDupesSkipped }} for SHA-256
+                </template>
+                <template v-if="contentDupesSkipped && perceptualDupesSkipped"> · </template>
+                <template v-if="perceptualDupesSkipped">
+                  {{ perceptualDupesSkipped }} for dHash
+                </template>
+                (over 16&nbsp;MiB, missing handles, or dHash cap).
               </p>
               <v-list density="compact">
                 <v-list-item
@@ -134,6 +152,14 @@
                       color="info"
                     >
                       bytes
+                    </v-chip>
+                    <v-chip
+                      v-else-if="group.matchKind === 'perceptual'"
+                      size="x-small"
+                      class="mr-1"
+                      color="secondary"
+                    >
+                      visual
                     </v-chip>
                     {{ group.count }}× {{ group.names[0] }}
                   </v-list-item-title>
@@ -196,6 +222,9 @@ const statusMessage = computed(() => {
 const contentDupesLoading = ref(false);
 const contentDupGroups = ref<LocalDuplicateStillGroup[]>([]);
 const contentDupesSkipped = ref(0);
+const perceptualDupesLoading = ref(false);
+const perceptualDupGroups = ref<LocalDuplicateStillGroup[]>([]);
+const perceptualDupesSkipped = ref(0);
 
 const folderEntries = (folderKey: string) =>
   entries.value.filter((e) => e.folderKey === folderKey);
@@ -205,13 +234,18 @@ const dupDialogGroups = computed(() => {
   if (!folder) return [] as LocalDuplicateStillGroup[];
   const basename = groupDuplicateStills(folderEntries(folder.folderKey));
   const content = contentDupGroups.value.filter((g) => g.folderKey === folder.folderKey);
-  return [...basename, ...content];
+  const perceptual = perceptualDupGroups.value.filter(
+    (g) => g.folderKey === folder.folderKey,
+  );
+  return [...basename, ...content, ...perceptual];
 });
 
 const openDupes = (row: LocalFolderHealthRow) => {
   dupDialogFolder.value = row;
   contentDupGroups.value = [];
   contentDupesSkipped.value = 0;
+  perceptualDupGroups.value = [];
+  perceptualDupesSkipped.value = 0;
   dupDialog.value = true;
 };
 
@@ -238,6 +272,39 @@ const scanContentDupes = async () => {
     snackbar.addMessage("Content scan failed");
   } finally {
     contentDupesLoading.value = false;
+  }
+};
+
+const scanPerceptualDupes = async () => {
+  const folder = dupDialogFolder.value;
+  if (!folder) return;
+  perceptualDupesLoading.value = true;
+  perceptualDupesSkipped.value = 0;
+  try {
+    const {
+      LOCAL_DHASH_MAX_IMAGES,
+      dhashLocalStillEntry,
+      groupPerceptualSimilarStills,
+    } = await import("@/misc/util/localImageDhash");
+    const images = folderEntries(folder.folderKey).filter((e) => e.kind === "image");
+    const capped = images.slice(0, LOCAL_DHASH_MAX_IMAGES);
+    if (images.length > capped.length) {
+      perceptualDupesSkipped.value += images.length - capped.length;
+    }
+    const dhashByPath = new Map<string, string>();
+    for (const entry of capped) {
+      const hash = await dhashLocalStillEntry(entry);
+      if (hash) dhashByPath.set(entry.relativePath, hash);
+      else perceptualDupesSkipped.value += 1;
+    }
+    perceptualDupGroups.value = groupPerceptualSimilarStills(capped, dhashByPath);
+    if (!perceptualDupGroups.value.length) {
+      snackbar.addMessage("No visually similar groups found");
+    }
+  } catch {
+    snackbar.addMessage("dHash scan failed");
+  } finally {
+    perceptualDupesLoading.value = false;
   }
 };
 
