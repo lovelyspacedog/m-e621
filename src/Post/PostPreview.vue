@@ -658,20 +658,21 @@ export default defineComponent({
 
     const { dataSaverInfo } = useDataSaverInfo();
 
+    /** Same-origin proxy for COEP pages (Firefox ORB on cross-origin CDN <img>). */
+    const feedMediaUrl = (url?: string | null) => {
+      if (!url) return "";
+      return proxyDownloadUrl(url) || url;
+    };
+
     const imageSrcPerQuality = computed<{ high: string, low: string, medium: string }>(() => {
       if (isSwf.value) {
-        return {
-          high: props.preview.url,
-          medium: props.preview.url,
-          low: props.preview.url,
-        };
+        const swf = feedMediaUrl(props.preview.url);
+        return { high: swf, medium: swf, low: swf };
       }
       if (isVideo.value) {
-        return {
-          high: props.sample.url || props.preview.url,
-          medium: props.sample.url || props.preview.url,
-          low: props.preview.url,
-        };
+        const hi = feedMediaUrl(props.sample.url || props.preview.url);
+        const lo = feedMediaUrl(props.preview.url);
+        return { high: hi, medium: hi, low: lo };
       }
       // GIFs must use file.url in list — sample/preview are usually still frames.
       // Grid stays on still thumbs; full animated GIFs are too heavy for a dense grid.
@@ -681,18 +682,22 @@ export default defineComponent({
         posts.animateFeedGifs &&
         props.file.url
       ) {
-        const animated = props.file.url;
+        const animated = feedMediaUrl(props.file.url);
         return { high: animated, medium: animated, low: animated };
       }
       const sampleOrPreview = props.sample.url || props.preview.url;
-      return {
-        // Grid thumbnails never pull file.url (full res).
-        // file.url may be null (e621 global blacklist / deleted).
+      const raw = {
+        // Prefer sample/preview in list feeds (lighter + works when COEP blocks bare CDN).
         high: isGrid.value
           ? sampleOrPreview || props.file.url || props.preview.url || ""
-          : props.file.url || sampleOrPreview || props.preview.url || "",
+          : sampleOrPreview || props.preview.url || props.file.url || "",
         medium: sampleOrPreview || props.preview.url || "",
         low: props.preview.url || "",
+      };
+      return {
+        high: feedMediaUrl(raw.high),
+        medium: feedMediaUrl(raw.medium),
+        low: feedMediaUrl(raw.low),
       };
     });
 
