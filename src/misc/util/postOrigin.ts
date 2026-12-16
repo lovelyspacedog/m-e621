@@ -98,7 +98,7 @@ export const unifiedChildLabel = (mode: SiteMode | UnifiedChildMode): string => 
 export const unifiedChildIcon = (mode: SiteMode | UnifiedChildMode): string => {
   switch (mode) {
     case "blep":
-      return "mdi-heart";
+      return "mdi-emoticon-tongue-outline";
     case "floofgens":
       return "$tanukiAi";
     case "furbooru":

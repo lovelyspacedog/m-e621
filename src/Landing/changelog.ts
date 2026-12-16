@@ -15,6 +15,13 @@ export interface ChangelogSection {
  */
 export const changelogSections: ChangelogSection[] = [
   {
+    date: "2026-12-16",
+    title: "blep site icon",
+    items: [
+      "blep.art site mode and Federated chips use a tongue emoticon instead of a heart so they are not confused with post favorites",
+    ],
+  },
+  {
     date: "2026-12-15",
     title: "Upstream folds and feed video",
     items: [
