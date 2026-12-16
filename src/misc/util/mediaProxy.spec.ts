@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { describeDownloadProxyFailure } from "./mediaProxy";
+import {
+  describeDownloadProxyFailure,
+  feedMediaUrl,
+  isE621FamilyCdnUrl,
+} from "./mediaProxy";
+
+describe("feedMediaUrl", () => {
+  it("keeps e621 static CDN direct", () => {
+    const u = "https://static1.e621.net/data/sample/00/00/abc.jpg";
+    expect(isE621FamilyCdnUrl(u)).toBe(true);
+    expect(feedMediaUrl(u)).toBe(u);
+  });
+
+  it("proxies other origins", () => {
+    const u = "https://d3sqhmchaby01.cloudfront.net/123-thumbnail.jpg";
+    expect(feedMediaUrl(u)).toContain("/api/download?url=");
+  });
+});
 
 describe("describeDownloadProxyFailure", () => {
   it("maps allowlist rejections to blocked", () => {

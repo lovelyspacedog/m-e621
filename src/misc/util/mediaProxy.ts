@@ -23,6 +23,26 @@ export function proxyDownloadUrl(url?: string | null): string | null {
   return `/api/download?url=${encodeURIComponent(url)}`;
 }
 
+const E621_FAMILY_CDN = /\.(?:e621\.net|e926\.net|blep\.art|floofgens\.net)$/i;
+
+/** e621-family static CDNs: browser loads them; many self-hosts cannot proxy them. */
+export const isE621FamilyCdnUrl = (url: string) => {
+  try {
+    return E621_FAMILY_CDN.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Feed list cards: direct e621 CDN in the browser; proxy other origins when needed.
+ */
+export function feedMediaUrl(url?: string | null): string {
+  if (!url) return "";
+  if (isE621FamilyCdnUrl(url)) return url;
+  return proxyDownloadUrl(url) || url;
+}
+
 /**
  * Recover the upstream https URL from a same-origin `/api/download?url=…`
  * rewrite (FA / Inkbunny / Weasyl). Leaves absolute http(s) URLs alone.

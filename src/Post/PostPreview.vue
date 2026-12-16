@@ -181,7 +181,7 @@ import {
   useDataSaverInfo,
 } from "@/misc/util/dataSaver";
 import { remuxLocalPath } from "@/misc/util/localMedia";
-import { proxyDownloadUrl } from "@/misc/util/mediaProxy";
+import { feedMediaUrl, proxyDownloadUrl } from "@/misc/util/mediaProxy";
 import {
   applyPlaybackPrefsWriteback,
   resolvePlaybackPrefs,
@@ -366,15 +366,11 @@ export default defineComponent({
       !props.unplayable &&
       isVideo.value &&
       props.file.url
-        ? proxyDownloadUrl(props.file.url)
+        ? feedMediaUrl(props.file.url)
         : null,
     );
-    // Poster through same-origin proxy so COEP pages keep a still while src is dropped.
     const previewPoster = computed(
-      () =>
-        proxyDownloadUrl(props.preview.url) ||
-        proxyDownloadUrl(props.sample.url) ||
-        "",
+      () => feedMediaUrl(props.preview.url) || feedMediaUrl(props.sample.url),
     );
     const displayRatio = computed(() => {
       if (naturalRatio.value && naturalRatio.value > 0) return naturalRatio.value;
@@ -658,7 +654,7 @@ export default defineComponent({
 
     const { dataSaverInfo } = useDataSaverInfo();
 
-    const pickThumbUrl = (url?: string | null) => (url ? url : "");
+    const pickThumbUrl = (url?: string | null) => feedMediaUrl(url);
 
     const imageSrcPerQuality = computed<{ high: string, low: string, medium: string }>(() => {
       if (isSwf.value) {
