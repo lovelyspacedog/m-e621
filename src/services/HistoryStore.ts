@@ -1,16 +1,24 @@
 import { isEqual } from "lodash";
 import { defineStore } from "pinia";
 import { computed } from "vue";
+import { defaultSettings } from "./defaultSettings";
 import { useMainStore } from "./state";
+import { historyLengthRange, toWholeNumber } from "./wholeNumber";
+
+export { historyLengthRange };
 
 export const useHistoryStore = defineStore("history", () => {
   const main = useMainStore();
-  const maxLength = computed({
+  const maxLength = computed<number>({
     get() {
-      return main.history.maxLength;
+      return toWholeNumber(
+        main.history.maxLength,
+        historyLengthRange,
+        defaultSettings.history.maxLength,
+      );
     },
     set(value) {
-      const clamped = Math.max(0, Math.floor(value));
+      const clamped = toWholeNumber(value, historyLengthRange, maxLength.value);
       main.history.maxLength = clamped;
       // Trim immediately so the stored list never exceeds the new limit
       if (main.history.entries.length > clamped) {

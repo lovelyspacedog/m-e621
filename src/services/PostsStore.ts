@@ -1,8 +1,12 @@
 import { defineStore } from "pinia";
 import { computed } from "vue";
 import { clampDedicatedGridMinPx } from "@/misc/util/dedicatedGridMin";
+import { defaultSettings } from "./defaultSettings";
 import { useMainStore } from "./state";
 import type { ButtonType } from "./types";
+import { postLimitRanges, toWholeNumber } from "./wholeNumber";
+
+export { postLimitRanges };
 
 export const usePostsStore = defineStore("posts", () => {
   const main = useMainStore();
@@ -38,28 +42,52 @@ export const usePostsStore = defineStore("posts", () => {
       main.posts.fullscreenZoomUiMode = value;
     },
   });
-  const postListFetchLimit = computed({
+  const postListFetchLimit = computed<number>({
     get() {
-      return main.posts.postListFetchLimit;
+      return toWholeNumber(
+        main.posts.postListFetchLimit,
+        postLimitRanges.postListFetchLimit,
+        defaultSettings.posts.postListFetchLimit,
+      );
     },
     set(value) {
-      main.posts.postListFetchLimit = value;
+      main.posts.postListFetchLimit = toWholeNumber(
+        value,
+        postLimitRanges.postListFetchLimit,
+        postListFetchLimit.value,
+      );
     },
   });
-  const sidebarSuggestionLimit = computed({
+  const sidebarSuggestionLimit = computed<number>({
     get() {
-      return main.posts.sidebarSuggestionLimit;
+      return toWholeNumber(
+        main.posts.sidebarSuggestionLimit,
+        postLimitRanges.sidebarSuggestionLimit,
+        defaultSettings.posts.sidebarSuggestionLimit,
+      );
     },
     set(value) {
-      main.posts.sidebarSuggestionLimit = value;
+      main.posts.sidebarSuggestionLimit = toWholeNumber(
+        value,
+        postLimitRanges.sidebarSuggestionLimit,
+        sidebarSuggestionLimit.value,
+      );
     },
   });
-  const tagFetchLimit = computed({
+  const tagFetchLimit = computed<number>({
     get() {
-      return main.posts.tagFetchLimit;
+      return toWholeNumber(
+        main.posts.tagFetchLimit,
+        postLimitRanges.tagFetchLimit,
+        defaultSettings.posts.tagFetchLimit,
+      );
     },
     set(value) {
-      main.posts.tagFetchLimit = value;
+      main.posts.tagFetchLimit = toWholeNumber(
+        value,
+        postLimitRanges.tagFetchLimit,
+        tagFetchLimit.value,
+      );
     },
   });
   const goFullscreen = computed({

@@ -12,6 +12,7 @@ import { getGitInfo } from "@/misc/util/git";
 import type { SiteMode } from "@/services/types";
 import { adaptE621ApiPost } from "./e621AdaptPost";
 import { e621PostsRequestNeedsAuth } from "./e621PostsRequestNeedsAuth";
+import { resolveApiBackend } from "./resolveApiBackend";
 
 export * from "./returnTypes";
 export * from "./requestTypes";
@@ -139,6 +140,7 @@ export const e621 = {
         tags: args.tags || "",
         limit: args.limit,
         page,
+        mode: "extended",
       });
       // Use Authorization header instead of query params so credentials
       // don't appear in browser history, proxies, or Referer headers.
@@ -276,39 +278,102 @@ const resolveApiProxyUrl = (proxyUrl: string) => {
   return url.endsWith("/") ? url : `${url}/`;
 };
 
+const useE621DirectFavorites = (args: IPostFavoriteArgs) =>
+  resolveApiBackend(args.baseUrl, args.mode) === "e621";
+
+const isNetworkFetchFailure = (error: unknown) =>
+  error instanceof TypeError ||
+  (error instanceof Error && /failed to fetch/i.test(error.message));
+
+const favoriteHeaders = (args: IPostFavoriteArgs) => ({
+  "Content-Type": "application/json",
+  ...e621FetchHeaders(args.auth, true),
+});
+
+async function favoriteViaE621Api(args: IPostFavoriteArgs) {
+  const response = await fetch(buildUrl(args.baseUrl, "favorites.json"), {
+    method: "POST",
+    headers: favoriteHeaders(args),
+    body: JSON.stringify({ post_id: args.postId }),
+  });
+  if (!response.ok) {
+    throw new Error(await fetchErrorMessage(response, "Error favoriting post"));
+  }
+  return response.json();
+}
+
+async function unfavoriteViaE621Api(args: IPostFavoriteArgs) {
+  const response = await fetch(buildUrl(args.baseUrl, `favorites/${+args.postId}.json`), {
+    method: "DELETE",
+    headers: favoriteHeaders(args),
+  });
+  if (!response.ok) {
+    throw new Error(await fetchErrorMessage(response, "Error unfavoriting post"));
+  }
+  return response.ok;
+}
+
+async function favoriteViaProxy(args: IPostFavoriteArgs) {
+  const response = await fetch(`${resolveApiProxyUrl(args.proxyUrl)}favorites`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Site-Base": args.baseUrl,
+      ...getAuthHeader(args.auth),
+    },
+    body: JSON.stringify({ post_id: args.postId }),
+  });
+  if (!response.ok) {
+    throw new Error(await fetchErrorMessage(response, "Error favoriting post"));
+  }
+  return response.json();
+}
+
+async function unfavoriteViaProxy(args: IPostFavoriteArgs) {
+  const response = await fetch(
+    `${resolveApiProxyUrl(args.proxyUrl)}favorites/${args.postId}`,
+    {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Site-Base": args.baseUrl,
+        ...getAuthHeader(args.auth),
+      },
+    },
+  );
+  if (!response.ok) {
+    throw new Error(await fetchErrorMessage(response, "Error unfavoriting post"));
+  }
+  return response.ok;
+}
+
 export const custom = {
   posts: {
     async favorite(args: IPostFavoriteArgs) {
-      const response = await fetch(`${resolveApiProxyUrl(args.proxyUrl)}favorites`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Site-Base": args.baseUrl,
-          ...getAuthHeader(args.auth),
-        },
-        body: JSON.stringify({ post_id: args.postId }),
-      });
-      if (!response.ok) {
-        throw new Error(await fetchErrorMessage(response, "Error favoriting post"));
+      if (useE621DirectFavorites(args)) {
+        try {
+          return await favoriteViaE621Api(args);
+        } catch (error: unknown) {
+          if (isNetworkFetchFailure(error)) {
+            return favoriteViaProxy(args);
+          }
+          throw error;
+        }
       }
-      return response.json();
+      return favoriteViaProxy(args);
     },
     async unfavorite(args: IPostFavoriteArgs) {
-      const response = await fetch(
-        `${resolveApiProxyUrl(args.proxyUrl)}favorites/${args.postId}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Site-Base": args.baseUrl,
-            ...getAuthHeader(args.auth),
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error(await fetchErrorMessage(response, "Error unfavoriting post"));
+      if (useE621DirectFavorites(args)) {
+        try {
+          return await unfavoriteViaE621Api(args);
+        } catch (error: unknown) {
+          if (isNetworkFetchFailure(error)) {
+            return unfavoriteViaProxy(args);
+          }
+          throw error;
+        }
       }
-      return response.ok;
+      return unfavoriteViaProxy(args);
     },
     async vote(args: IPostVoteArgs) {
       const response = await fetch(`${resolveApiProxyUrl(args.proxyUrl)}votes`, {

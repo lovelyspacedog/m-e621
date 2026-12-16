@@ -3,7 +3,8 @@
     <v-combobox item-title="name" item-value="text" bg-color="secondary" style="flex-grow: 999"
       :variant="outlined ? 'outlined' : 'solo'" multiple flat hide-selected ref="combobox" v-model="model"
       :custom-filter="filter" :items="items" v-model:search="search" :label="label" autocomplete="off"
-      :loading="tagsLoading ? 'accent' : false" hide-details @keydown.enter="onEnterPressed">
+      :loading="tagsLoading ? 'accent' : false" hide-details :hide-no-data="false" @keydown.enter="onEnterPressed">
+      <template #no-data />
       <template #prepend-item>
         <SearchFilters v-if="props.searchFilters && !search" :tags="props.tags" @add-tag="addTag($event)" @remove-tag="$emit('remove-tag', $event)" />
         <div class="mx-4" v-if="!search">
@@ -16,7 +17,7 @@
         </div>
       </template>
       <template #selection="{ item }">
-        <tag-label v-if="item === Object(item)" :tag="item.raw" closable :input-value="true" @click:close="$emit('remove-tag', item.raw.text)" />
+        <tag-label v-if="item === Object(item)" :tag="item.raw" closable @click:close="$emit('remove-tag', item.raw.text)" />
       </template>
       <template #item="{ item, props }">
         <v-list-item v-bind="{ ...props, title: undefined }" v-if="item.raw.text">
@@ -25,7 +26,7 @@
             <tag-label :tag="item.raw" />
           </v-list-item-title>
           <template #append>
-            <div v-if="item.raw.post_count && isFinite(item.raw.post_count)" class="text-grey text-caption mr-2">
+            <div v-if="item.raw.post_count && isFinite(item.raw.post_count)" class="text-grey text-body-small mr-2">
               {{ item.raw.post_count }} posts
             </div>
             <tag-favorite-button v-if="item.raw.category" :category="item.raw.category" :name="item.raw.text"
@@ -241,27 +242,15 @@ const model = computed<ITagWithText[]>({
   },
   set(val) {
     search.value = "";
-    const newItem = val.find((v) => typeof v === "string");
-    if (typeof newItem === "string") {
-      addTag(newItem);
+    const current = [...props.tags];
+    const selected = (val as (ITagWithText | string)[])
+      .map((v) => (typeof v === "string" ? v : v.text))
+      .filter((v) => v);
+    for (const item of differenceBy(current, selected)) {
+      emit("remove-tag", item);
     }
-    const removedItems = differenceBy(
-      props.tags,
-      val.map((v) => v.text).filter((v) => v),
-    );
-    if (removedItems.length) {
-      for (const item of removedItems) {
-        emit("remove-tag", item);
-      }
-    }
-    const addedItems = differenceBy(
-      val.map((v) => v.text).filter((v) => v),
-      props.tags,
-    );
-    if (addedItems.length) {
-      for (const item of addedItems) {
-        addTag(item);
-      }
+    for (const item of differenceBy(selected, current)) {
+      addTag(item);
     }
   },
 });

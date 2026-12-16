@@ -14,6 +14,7 @@ import { supportsLocalBrowse } from "@/misc/util/tauriLocalFs";
 import { clampDedicatedGridMinPx } from "@/misc/util/dedicatedGridMin";
 import { migrateArtistWatchByMode } from "@/services/migrateArtistWatchByMode";
 import { migrateE6aiToBlepFloofgens } from "@/services/migrateBlepFloofgens";
+import { clampHistoryMaxLength, clampPostLimits } from "./wholeNumber";
 
 localforage.config({
   description: "",
@@ -1219,6 +1220,8 @@ class PersistanceService {
     if (newState.posts.sidebarSuggestionLimit == null) {
       newState.posts.sidebarSuggestionLimit = 12;
     }
+    clampPostLimits(newState.posts, defaultSettings.posts);
+    clampHistoryMaxLength(newState.history, defaultSettings.history.maxLength);
 
     // Ensure profiles exist even if a partial export skipped them.
     if (!newState.profiles) {

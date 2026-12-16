@@ -29,9 +29,11 @@
             <v-text-field
               type="number"
               v-model.number.lazy="maxLength"
+              :min="historyLengthRange.min"
+              :max="historyLengthRange.max"
               variant="outlined"
               density="comfortable"
-              hide-details
+              hide-details="auto"
             />
           </settings-row>
           <settings-row stack>
@@ -54,7 +56,7 @@ import SettingsRow from "./SettingsRow.vue";
 import ActiveModeBanner from "./ActiveModeBanner.vue";
 import HistoryList from "../Tag/HistoryList.vue";
 import { computed } from "vue";
-import { useHistoryStore, useSavedSearchStore } from "@/services";
+import { historyLengthRange, useHistoryStore, useSavedSearchStore } from "@/services";
 import SavedSearchList from "@/Tag/SavedSearchList.vue";
 import ProfileListSync from "./ProfileListSync.vue";
 import { useHead } from "@unhead/vue";

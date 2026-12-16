@@ -125,23 +125,21 @@
         </settings-group>
 
         <settings-group
-          title="Favorites proxy"
-          description="Favorites are proxied through this app's /api/ so they work on this host."
+          title="e621 favorites fallback"
+          description="e621 and e926 favorites call the site API directly. If the browser blocks that (CORS), PawDeck retries through this same-origin path (serve.py /api on your host)."
           anchor="proxy"
         >
           <settings-row stack>
             <v-text-field
               variant="filled"
-              label="Favorites API"
+              label="Favorites fallback URL"
               type="text"
               v-model="proxyUrl"
               autocomplete="url"
+              hint="Usually /api/ on this host; only used when direct e621 favorites fail"
+              persistent-hint
               hide-details="auto"
             />
-            <p class="text-left text-caption text-medium-emphasis mt-2 mb-0">
-              The old public Vercel proxy only allows the original Material e621 websites, which is why it
-              returns “Failed to fetch” here.
-            </p>
           </settings-row>
         </settings-group>
       </v-col>

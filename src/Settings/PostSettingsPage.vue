@@ -274,31 +274,37 @@
 
         <settings-group title="Loading & data" anchor="loading">
           <settings-row title="Limits" stack>
-            <v-slider
+            <v-text-field
+              v-model.number="posts.postListFetchLimit"
+              type="number"
+              :min="postLimitRanges.postListFetchLimit.min"
+              :max="postLimitRanges.postListFetchLimit.max"
+              variant="outlined"
               color="accent"
-              class="my-0"
-              v-model="posts.postListFetchLimit"
-              thumb-label
-              :min="10"
-              :max="320"
+              density="comfortable"
+              hide-details="auto"
               label="Posts per page"
             />
-            <v-slider
+            <v-text-field
+              v-model.number="posts.tagFetchLimit"
+              type="number"
+              :min="postLimitRanges.tagFetchLimit.min"
+              :max="postLimitRanges.tagFetchLimit.max"
+              variant="outlined"
               color="accent"
-              class="my-0"
-              v-model="posts.tagFetchLimit"
-              thumb-label
-              :min="10"
-              :max="500"
+              density="comfortable"
+              hide-details="auto"
               label="Tags"
             />
-            <v-slider
+            <v-text-field
+              v-model.number="posts.sidebarSuggestionLimit"
+              type="number"
+              :min="postLimitRanges.sidebarSuggestionLimit.min"
+              :max="postLimitRanges.sidebarSuggestionLimit.max"
+              variant="outlined"
               color="accent"
-              class="my-0"
-              v-model="posts.sidebarSuggestionLimit"
-              thumb-label
-              :min="0"
-              :max="500"
+              density="comfortable"
+              hide-details="auto"
               label="Suggestions (sidebar)"
             />
           </settings-row>
@@ -376,7 +382,7 @@
 </template>
 
 <script setup lang="ts">
-import { useMainStore, usePostsStore, useSiteModeStore } from "@/services";
+import { postLimitRanges, useMainStore, usePostsStore, useSiteModeStore } from "@/services";
 import { DataSaverType, FullscreenZoomUiMode } from "@/services/types";
 import {
   clearKindPlaybackPrefs,

@@ -16,10 +16,12 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-15",
-    title: "Feed video previews",
+    title: "Upstream folds and feed video",
     items: [
-      "Layout → Video in feed cards turns off loading the full video file on list cards (still thumbs only; open the post to play)",
-      "Autoplay video in feed is disabled while Video in feed cards is off",
+      "Tag search combobox matches upstream fixes (suggestions show sooner; home tags add/remove reliably)",
+      "e621 and e926 favorites call the site API directly, with same-origin /api fallback when the browser blocks CORS",
+      "e621 post lists request mode=extended; post and history limits clamp to whole numbers in settings",
+      "Layout → Video in feed cards skips full video bytes on list cards; autoplay in feed respects that toggle",
     ],
   },
   {

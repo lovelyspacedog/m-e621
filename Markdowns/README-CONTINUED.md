@@ -121,6 +121,7 @@ Upstream's static image remains suitable for e621-only hosting. This fork includ
 
 - Serves the built `dist/`
 - Proxies remote APIs, account actions, comments, and downloads
+- **e621 / e926 favorites:** the browser calls the site `favorites.json` API directly when CORS allows; if that fails, the app retries through same-origin `/api/favorites` (this server). Votes and comments still use `/api/` proxies. Legacy `material-e621-proxy.vercel.app` is ignored — set **Favorites fallback URL** in Account settings (default `/api/`) only when you need the retry path.
 - Provides same-origin media URLs for Firefox and Zen playback
 - Supports optional managed-instance git updates
 - Hosts **Scent Marks** (`GET`/`POST` `/api/scent-marks`, `POST /api/scent-marks/auth`, admin `POST /api/scent-marks/:id/pin`, admin `DELETE /api/scent-marks/:id`) with JSON at `~/.config/m-e621/scent_marks.json`; pinned marks sort to the top of the trail
