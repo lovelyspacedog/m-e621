@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { useDownloadJobsStore } from "./DownloadJobsStore";
+import { useMainStore } from "./state";
 
 describe("DownloadJobsStore", () => {
   beforeEach(() => {
@@ -18,6 +19,14 @@ describe("DownloadJobsStore", () => {
     jobs.endRemux("1 remuxed, cancelled");
     expect(jobs.remuxActive).toBe(false);
     expect(jobs.session[0]?.label).toContain("cancelled");
+  });
+
+  it("persists session rows to main.downloadHistory", () => {
+    const jobs = useDownloadJobsStore();
+    jobs.endRemux("2 remuxed");
+    const main = useMainStore();
+    expect(main.downloadHistory.rows[0]?.label).toBe("2 remuxed");
+    expect(jobs.session[0]?.label).toBe("2 remuxed");
   });
 
   it("cancelCbz aborts CBZ and counts toward pending", () => {

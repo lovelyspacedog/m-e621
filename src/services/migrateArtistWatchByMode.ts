@@ -1,6 +1,6 @@
 import type {
-  ArtistWatchE621Mode,
   ArtistWatchEntry,
+  ArtistWatchMode,
   ArtistWatchModeCursor,
   ISettingsServiceState,
 } from "./types";
@@ -35,7 +35,7 @@ export const migrateArtistWatchByMode = (state: ISettingsServiceState): void => 
       raw.byMode = {};
     }
     const byMode = raw.byMode as Partial<
-      Record<ArtistWatchE621Mode, ArtistWatchModeCursor>
+      Record<ArtistWatchMode, ArtistWatchModeCursor>
     >;
     const hadLegacy =
       raw.lastSeenPostId !== undefined ||

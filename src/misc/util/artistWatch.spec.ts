@@ -7,8 +7,12 @@ import {
   artistWatchPostIds,
   artistWatchPostsQuery,
   artistWatchSearchTags,
+  artistWatchModesWithNewer,
+  artistWatchSearchTagsForMode,
   normalizeArtistWatchName,
+  sumArtistWatchNewer,
 } from "./artistWatch";
+import type { ArtistWatchEntry } from "@/services/types";
 
 describe("artistWatch", () => {
   it("normalizes artist tags", () => {
@@ -36,11 +40,57 @@ describe("artistWatch", () => {
     expect(artistWatchOriginForPost("unified", "blep")).toBe("blep");
   });
 
+  it("shows watch menu on FurAffinity / Inkbunny / Itaku artist chips", () => {
+    expect(artistWatchMenuVisible("artist", "furaffinity", null)).toBe(true);
+    expect(artistWatchMenuVisible("artist", "unified", "inkbunny")).toBe(true);
+    expect(artistWatchMenuVisible("artist", "itaku", null)).toBe(true);
+  });
+
+  it("builds per-origin search tags", () => {
+    expect(artistWatchSearchTagsForMode("furaffinity", "cool_artist")).toEqual([
+      "artist:cool artist",
+      "order:id_desc",
+    ]);
+    expect(artistWatchSearchTagsForMode("inkbunny", "cool_artist")).toEqual([
+      "username:cool artist",
+      "order:newest",
+    ]);
+    expect(artistWatchSearchTagsForMode("itaku", "cool_artist")[0]).toBe(
+      "artist:cool artist",
+    );
+  });
+
   it("coerces string post ids from worker payloads", () => {
     expect(artistWatchPostIds([{ id: "42" }, { id: 7 }])).toEqual([42, 7]);
     expect(artistWatchDelta(["100", 99] as unknown as number[], null).newest).toBe(
       100,
     );
+  });
+
+  it("sums newer counts across e621-family modes", () => {
+    const entry: ArtistWatchEntry = {
+      name: "fox",
+      byMode: {
+        e621: { lastSeenPostId: 1, newestPostId: 5, newer: 2, checkedAt: 1 },
+        blep: { lastSeenPostId: 1, newestPostId: 3, newer: 0, checkedAt: 1 },
+        floofgens: {
+          lastSeenPostId: 1,
+          newestPostId: 9,
+          newer: 1,
+          checkedAt: 1,
+        },
+      },
+    };
+    expect(sumArtistWatchNewer(entry)).toBe(3);
+    expect(artistWatchModesWithNewer(entry)).toEqual(["e621", "floofgens"]);
+    entry.byMode.furaffinity = {
+      lastSeenPostId: 1,
+      newestPostId: 2,
+      newer: 1,
+      checkedAt: 1,
+    };
+    expect(sumArtistWatchNewer(entry)).toBe(4);
+    expect(artistWatchModesWithNewer(entry)).toContain("furaffinity");
   });
 
   it("seeds on the first check and counts later ids", () => {

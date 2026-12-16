@@ -73,6 +73,63 @@ describe("stripSettingsCredentials", () => {
       state.savedPosts.continueByCollectionId,
     );
   });
+
+  it("keeps murrtube saved bookmarks in sanitized export", () => {
+    const state = clone(defaultSettings);
+    state.savedPosts.entries = [
+      {
+        originMode: "murrtube",
+        id: 42,
+        savedAt: 1_700_000_000_000,
+        videoTitle: "Clip",
+        videoThumbUrl: "https://example.com/thumb.jpg",
+        videoMurrtubeShortCode: "abc123",
+      },
+    ];
+    stripSettingsCredentials(state);
+    const roundTrip = JSON.parse(
+      JSON.stringify(toPlain(state)),
+    ) as typeof state;
+    expect(roundTrip.savedPosts.entries[0]?.originMode).toBe("murrtube");
+    expect(roundTrip.savedPosts.entries[0]?.videoTitle).toBe("Clip");
+  });
+
+  it("host sync snapshot keeps video rows and collection continue", () => {
+    const state = clone(defaultSettings);
+    state.savedPosts.entries = [
+      {
+        originMode: "murrtube",
+        id: 1,
+        savedAt: 1,
+        videoTitle: "Murrtube",
+        videoMurrtubeShortCode: "mt",
+      },
+      {
+        originMode: "badpups",
+        id: 2,
+        savedAt: 2,
+        videoTitle: "Badpups",
+        videoBadpupsSlug: "slug",
+      },
+    ];
+    const colId = "c_host_sync";
+    state.savedPosts.collections = [
+      { id: colId, name: "Clips", order: 0, postKeys: ["murrtube:1"] },
+    ];
+    state.savedPosts.continueByCollectionId = {
+      [colId]: { postKey: "murrtube:1", updatedAt: 3 },
+    };
+    state.profiles.e621.account.apiKey = "secret";
+    stripSettingsCredentials(state);
+    const pulled = JSON.parse(
+      JSON.stringify(toPlain(state)),
+    ) as typeof state;
+    expect(pulled.account.apiKey).toBeNull();
+    expect(pulled.savedPosts.entries).toHaveLength(2);
+    expect(pulled.savedPosts.continueByCollectionId[colId]?.postKey).toBe(
+      "murrtube:1",
+    );
+  });
 });
 
 describe("summarizeSettingsImport", () => {

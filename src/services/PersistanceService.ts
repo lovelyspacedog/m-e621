@@ -15,6 +15,7 @@ import { clampDedicatedGridMinPx } from "@/misc/util/dedicatedGridMin";
 import { migrateArtistWatchByMode } from "@/services/migrateArtistWatchByMode";
 import { migrateE6aiToBlepFloofgens } from "@/services/migrateBlepFloofgens";
 import { clampHistoryMaxLength, clampPostLimits } from "./wholeNumber";
+import { migrateReaderContinueFromLocalStorage } from "@/misc/util/readerContinueState";
 
 localforage.config({
   description: "",
@@ -1114,6 +1115,46 @@ class PersistanceService {
         newState.posts.loadFeedVideoPreviews = true;
       }
       newState.configVersion = 65;
+    }
+    if (newState.configVersion < 66) {
+      if (!newState.misc) {
+        newState.misc = { urls: { e621: "https://e621.net/", proxy: "/api/" }, debugLogging: true };
+      }
+      if (newState.misc.trayWakeIntervalMinutes === undefined) {
+        newState.misc.trayWakeIntervalMinutes = 0;
+      }
+      if (newState.misc.trayWakePeriodicEnabled === undefined) {
+        newState.misc.trayWakePeriodicEnabled = false;
+      }
+      newState.configVersion = 66;
+    }
+    if (newState.configVersion < 67) {
+      if (!newState.readerContinue) {
+        newState.readerContinue = { pools: {}, tailspaceComics: {} };
+      }
+      if (!newState.downloadHistory?.rows) {
+        newState.downloadHistory = { rows: [] };
+      }
+      if (!newState.discovery.watchedTray) {
+        newState.discovery.watchedTray = {
+          poolsNew: 0,
+          comicsNew: 0,
+          u18New: 0,
+        };
+      }
+      migrateReaderContinueFromLocalStorage(newState);
+      newState.configVersion = 67;
+    }
+    if (newState.configVersion < 68) {
+      newState.configVersion = 68;
+    }
+    if (newState.configVersion < 69) {
+      for (const entry of newState.artistWatchlist?.entries || []) {
+        if (entry.searchNames && typeof entry.searchNames !== "object") {
+          delete entry.searchNames;
+        }
+      }
+      newState.configVersion = 69;
     }
     if (
       newState.previousModeBeforeUnified !== null &&

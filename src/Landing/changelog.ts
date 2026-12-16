@@ -16,6 +16,26 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 1 polish",
+    items: [
+      "Home Artist watch also covers FurAffinity, Inkbunny, and Itaku (per-origin cursors, FA/IB/Itaku chips on Home, Watch from post artist menus on those sites)",
+      "Home Artist watch Check refreshes e621, blep, and Floofgens together; rows show per-site +N chips when more than one host has new posts",
+      "Tray wake digest totals artist +N across every e621-family cursor, not only the active site",
+      "Tauri: optional periodic tray wake checks (Post settings → Downloads); tray notifications click through to Home; skipped when reduced motion is on",
+      "Post settings → Downloads documents the app-bar download manager and tray wake interval",
+      "Unit tests for Video-mode Saved route access and murrtube rows in sanitized settings export",
+      "Pool and Tailspace comic continue positions live in settings (`readerContinue`) with localStorage mirror; upgrade imports existing browser resume keys",
+      "Tray Check refreshes watched pool, comic, and u18chan thread +N totals for the wake summary",
+      "Download manager session rows persist in settings (`downloadHistory`, up to 20 completed or failed entries)",
+      "Cross-post Finder can Watch artist on Home; Fluffle platform author names become per-site search aliases",
+      "Artist watch Check dedupes the same file md5 across e621, blep, and Floofgens so +N is not inflated",
+      "Playwright e2e seeds settings and checks Home Continue reading through Saved resume",
+      "Host sync sanitized snapshot tests cover murrtube and badpups bookmarks plus collection continue",
+      "Offline Save Locally queue unit tests cover offline hold and online flush",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "blep site icon",
     items: [
       "blep.art site mode and Federated chips use a tongue emoticon instead of a heart so they are not confused with post favorites",

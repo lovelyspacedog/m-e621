@@ -33,7 +33,7 @@ import {
   isPoolOriginMode,
 } from "@/misc/util/poolOrigin";
 import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
-import type { PoolOriginMode, SiteMode } from "@/services/types";
+import type { PoolOriginMode, SiteMode, TagMenuOriginMode } from "@/services/types";
 import { artistWatchMenuVisible } from "@/misc/util/artistWatch";
 
 export default defineComponent({
@@ -47,7 +47,7 @@ export default defineComponent({
             required: true,
         },
         originMode: {
-            type: String as PropType<PoolOriginMode | null>,
+            type: String as PropType<TagMenuOriginMode | null>,
             default: null,
         },
     },
@@ -59,12 +59,16 @@ export default defineComponent({
         const siteMode = useSiteModeStore();
         const main = useMainStore();
         const postOrigin = computed((): SiteMode | null => {
+          const o = props.originMode;
           if (
-            props.originMode === "e621" ||
-            props.originMode === "blep" ||
-            props.originMode === "floofgens"
+            o === "e621" ||
+            o === "blep" ||
+            o === "floofgens" ||
+            o === "furaffinity" ||
+            o === "inkbunny" ||
+            o === "itaku"
           ) {
-            return props.originMode;
+            return o;
           }
           return null;
         });

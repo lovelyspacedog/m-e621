@@ -8,6 +8,8 @@ These sit on pieces that already exist: Federated merge, Local sidecars, Saved /
 
 **Prioritized implementation guide:** [NEXT-SLATE.md](./NEXT-SLATE.md) (five “felt improvement per diff” items with code anchors and acceptance checks).
 
+**Expanded tiered checklist (2026-12-16 review):** [FEATURE-RECOMMENDATIONS.md](./FEATURE-RECOMMENDATIONS.md).
+
 ---
 
 ## Daily use

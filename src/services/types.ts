@@ -116,6 +116,14 @@ export interface SavedCollectionContinue {
 
 export type ArtistWatchE621Mode = "e621" | "blep" | "floofgens";
 
+export type ArtistWatchCrossMode = "furaffinity" | "inkbunny" | "itaku";
+
+/** Post tag menus: pool origins plus FA / Itaku (not Furbooru pool-only flows). */
+export type TagMenuOriginMode = PoolOriginMode | ArtistWatchCrossMode;
+
+/** Site modes with per-origin artist-watch cursors on Home. */
+export type ArtistWatchMode = ArtistWatchE621Mode | ArtistWatchCrossMode;
+
 export interface ArtistWatchModeCursor {
   lastSeenPostId: number | null;
   newestPostId: number | null;
@@ -123,11 +131,13 @@ export interface ArtistWatchModeCursor {
   checkedAt: number | null;
 }
 
-/** e621-family artist watch; post ids are tracked per host. */
+/** Cross-site artist watch; post ids are tracked per origin (ids are not comparable across sites). */
 export interface ArtistWatchEntry {
   /** Tag body without the `artist:` prefix. */
   name: string;
-  byMode: Partial<Record<ArtistWatchE621Mode, ArtistWatchModeCursor>>;
+  byMode: Partial<Record<ArtistWatchMode, ArtistWatchModeCursor>>;
+  /** Optional per-origin search names (from Fluffle / Cross-post hints). */
+  searchNames?: Partial<Record<ArtistWatchMode, string>>;
 }
 
 export interface NewsSavedArticle {
@@ -426,7 +436,11 @@ export interface ISettingsServiceState {
     | 62
     | 63
     | 64
-    | 65;
+    | 65
+    | 66
+    | 67
+    | 68
+    | 69;
   activeMode: SiteMode;
   /** Mode before entering Federated; restored when leaving or demoting on landing. */
   previousModeBeforeUnified: SiteMode | null;
@@ -610,6 +624,36 @@ export interface ISettingsServiceState {
         }
       >;
     };
+    /** Last tray wake refresh totals for watched pools/comics/threads (+N). */
+    watchedTray?: {
+      poolsNew: number;
+      comicsNew: number;
+      u18New: number;
+      checkedAt?: number;
+    };
+  };
+  /** Pool / Tailspace comic continue (syncs with settings backup; localStorage mirrored). */
+  readerContinue: {
+    pools: Record<string, { postId: number; updatedAt: number }>;
+    tailspaceComics: Record<
+      string,
+      {
+        pageIndex: number;
+        pageNumber?: number;
+        comicSlug?: string;
+        comicTitle?: string;
+        updatedAt: number;
+      }
+    >;
+  };
+  /** Recent Download manager session rows (cap enforced in store). */
+  downloadHistory: {
+    rows: Array<{
+      id: string;
+      label: string;
+      state: "done" | "failed";
+      at: number;
+    }>;
   };
   favorites: {
     groups: FavoriteTagGroup[];
@@ -638,5 +682,12 @@ export interface ISettingsServiceState {
     videoModeEnabled?: boolean;
     /** @deprecated Migrated to videoModeEnabled (configVersion 54). */
     xtraModeEnabled?: boolean;
+    /**
+     * Tauri only: periodic tray wake check interval in minutes (0 = manual tray
+     * “Check for updates” only).
+     */
+    trayWakeIntervalMinutes?: number;
+    /** Tauri only: run tray wake digest on `trayWakeIntervalMinutes`. */
+    trayWakePeriodicEnabled?: boolean;
   };
 }

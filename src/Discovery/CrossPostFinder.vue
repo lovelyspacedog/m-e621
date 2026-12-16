@@ -71,6 +71,23 @@
           </v-list>
           <p v-else class="text-medium-emphasis mb-4">No Fluffle hits.</p>
 
+          <div
+            v-if="primaryArtistName"
+            class="d-flex flex-wrap ga-2 align-center mb-4"
+          >
+            <v-btn
+              size="small"
+              variant="tonal"
+              color="primary"
+              @click="watchPrimaryArtist"
+            >
+              {{ artistWatched ? "Unwatch artist on Home" : "Watch artist on Home" }}
+            </v-btn>
+            <span class="text-caption text-medium-emphasis">
+              Uses {{ primaryArtistName }}; Fluffle author names become per-site search aliases when present.
+            </span>
+          </div>
+
           <h2 class="text-subtitle-1 mb-2">Heuristic searches</h2>
           <div class="d-flex flex-wrap ga-1 mb-4">
             <v-chip
@@ -109,11 +126,17 @@
 <script setup lang="ts">
 import {
   useAccountStore,
+  useArtistWatchStore,
   useMainStore,
   usePostsStore,
   useSiteModeStore,
+  useSnackbarStore,
   useUrlStore,
 } from "@/services";
+import {
+  artistWatchAliasesFromFluffle,
+  normalizeArtistWatchName,
+} from "@/misc/util/artistWatch";
 import TipDialog from "@/misc/TipDialog.vue";
 import { TIP_IDS } from "@/misc/tipIds";
 import { useTipOpen } from "@/misc/useTipOpen";
@@ -140,6 +163,8 @@ const siteMode = useSiteModeStore();
 const urlStore = useUrlStore();
 const postsStore = usePostsStore();
 const main = useMainStore();
+const artistWatch = useArtistWatchStore();
+const snackbar = useSnackbarStore();
 const { open: tipOpen, tryOpen } = useTipOpen(TIP_IDS.crossPostFinder);
 
 const postId = ref(route.query.id?.toString() || "");
@@ -155,6 +180,32 @@ const fluffleOk = computed(() => postSupportsFluffle(post.value));
 const heuristicTags = computed(() =>
   post.value ? crossPostHeuristicTags(post.value) : [],
 );
+
+const primaryArtistName = computed(() => {
+  const artist = post.value?.tags?.artist?.[0];
+  return artist ? normalizeArtistWatchName(artist) : "";
+});
+
+const artistWatched = computed(() =>
+  primaryArtistName.value
+    ? artistWatch.isWatched(primaryArtistName.value)
+    : false,
+);
+
+const watchPrimaryArtist = () => {
+  const label = post.value?.tags?.artist?.[0];
+  if (!label) return;
+  if (artistWatched.value) {
+    artistWatch.unwatch(primaryArtistName.value);
+    snackbar.addMessage(`Unwatched ${primaryArtistName.value}`);
+    return;
+  }
+  const entry = artistWatch.watch(label);
+  if (!entry) return;
+  const aliases = artistWatchAliasesFromFluffle(fluffleHits.value);
+  artistWatch.mergeSearchNames(entry, aliases);
+  snackbar.addMessage(`Watching ${entry.name} on Home`);
+};
 
 const searchTag = (tag: string) => {
   router.push({ name: "Posts", query: { tags: tag } });

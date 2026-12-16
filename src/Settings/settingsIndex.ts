@@ -76,6 +76,18 @@ export const SETTINGS_INDEX: SettingsIndexEntry[] = [
   { label: "Go fullscreen", keywords: ["fullscreen"], section: "posts", hash: "buttons" },
   { label: "SFW only", keywords: ["sfw", "safe", "nsfw", "rating", "work safe"], section: "posts", hash: "layout" },
   { label: "Video mode", keywords: ["video", "xtra", "murrtube", "badpups", "extra sites"], section: "posts", hash: "layout" },
+  {
+    label: "Download manager",
+    keywords: ["download", "downloads", "offline", "queue", "remux", "cbz", "save locally retry"],
+    section: "posts",
+    hash: "downloads",
+  },
+  {
+    label: "Tray wake checks",
+    keywords: ["tray", "notification", "wake", "desktop", "tauri", "periodic"],
+    section: "posts",
+    hash: "downloads",
+  },
   { label: "u18chan Gore Index", keywords: ["u18chan", "gore", "indices", "index"], section: "account", hash: "accounts" },
   { label: "u18chan posting identity", keywords: ["u18chan", "tripcode", "guest", "chan"], section: "account", hash: "accounts" },
   { label: "Grid layout", keywords: ["grid", "layout", "feed", "compact"], section: "posts", hash: "layout" },

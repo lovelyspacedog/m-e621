@@ -8,7 +8,7 @@ export default defineConfig((configEnv) =>
     defineConfig({
       test: {
         environment: 'jsdom',
-        exclude: [...configDefaults.exclude, 'e2e/**'],
+        exclude: [...configDefaults.exclude, 'e2e/**', 'scripts/**'],
         setupFiles: [fileURLToPath(new URL('./vitest.setup.ts', import.meta.url))],
         root: fileURLToPath(new URL('./', import.meta.url)),
       },

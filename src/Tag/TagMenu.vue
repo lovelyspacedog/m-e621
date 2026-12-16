@@ -20,7 +20,7 @@ import type { PropType } from "vue";
 import { defineComponent } from "vue";
 import TagActions from "@/Tag/TagActions.vue";
 import type { ITag } from "./ITag";
-import type { PoolOriginMode } from "@/services/types";
+import type { TagMenuOriginMode } from "@/services/types";
 
 export default defineComponent({
   components: {
@@ -32,7 +32,7 @@ export default defineComponent({
       required: true,
     },
     originMode: {
-      type: String as PropType<PoolOriginMode | null>,
+      type: String as PropType<TagMenuOriginMode | null>,
       default: null,
     },
   },

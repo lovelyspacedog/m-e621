@@ -18,4 +18,14 @@ describe("ArtistWatchStore", () => {
     expect(row.byMode.e621?.newestPostId).toBe(99);
     expect(row.byMode.e621?.checkedAt).toBeTypeOf("number");
   });
+
+  it("stores FurAffinity cursors separately from e621", () => {
+    const store = useArtistWatchStore();
+    const entry = store.watch("fox");
+    if (!entry) throw new Error("expected entry");
+    store.applyCheck("fox", "furaffinity", [5, 8]);
+    const row = store.cursorFor(entry, "furaffinity");
+    expect(row.lastSeenPostId).toBe(8);
+    expect(store.newerFor(entry, "e621")).toBe(0);
+  });
 });

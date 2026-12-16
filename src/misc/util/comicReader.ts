@@ -1,5 +1,15 @@
 /** Shared comic/pool reader primitives. Do not route Tailspace through `/pools`. */
 
+import { getActivePinia } from "pinia";
+import type { ISettingsServiceState } from "@/services/types";
+import { useMainStore } from "@/services/state";
+import {
+  readPoolResumeFromState,
+  readTailspaceComicResumeFromState,
+  writePoolResumeToState,
+  writeTailspaceComicResumeToState,
+} from "@/misc/util/readerContinueState";
+
 /** Thumbs are cheap — show more per chunk. */
 export const GALLERY_CHUNK_SIZE = 24;
 /** Full-res scroll images are heavy — smaller chunks. */
@@ -108,10 +118,24 @@ export const resolvePoolFocusPostId = (args: {
   return { postId: 0, fromQuery: false };
 };
 
+const mainStateOrNull = (): ISettingsServiceState | null => {
+  try {
+    if (!getActivePinia()) return null;
+    return useMainStore().$state;
+  } catch {
+    return null;
+  }
+};
+
 export const loadPoolResumePost = (
   originMode: string,
   poolId: number,
 ): number => {
+  const state = mainStateOrNull();
+  if (state) {
+    const fromMain = readPoolResumeFromState(state, originMode, poolId);
+    if (fromMain > 0) return fromMain;
+  }
   try {
     const raw = localStorage.getItem(poolResumeStorageKey(originMode, poolId));
     return parsePositiveIntQuery(raw);
@@ -129,6 +153,10 @@ export const savePoolResumePost = (
   postId: number,
 ) => {
   if (!poolId || !postId) return;
+  const state = mainStateOrNull();
+  if (state) {
+    writePoolResumeToState(state, originMode, poolId, postId);
+  }
   try {
     localStorage.setItem(
       poolResumeStorageKey(originMode, poolId),
@@ -159,6 +187,11 @@ export const loadTailspaceComicResume = (
   comicId: number,
 ): TailspaceComicResume | null => {
   if (!comicId) return null;
+  const state = mainStateOrNull();
+  if (state) {
+    const fromMain = readTailspaceComicResumeFromState(state, comicId);
+    if (fromMain) return fromMain;
+  }
   try {
     const raw = localStorage.getItem(tailspaceComicResumeStorageKey(comicId));
     if (!raw) return null;
@@ -204,6 +237,10 @@ export const saveTailspaceComicResume = (
     comicTitle: meta?.comicTitle?.trim() || undefined,
     updatedAt: Date.now(),
   };
+  const state = mainStateOrNull();
+  if (state) {
+    writeTailspaceComicResumeToState(state, comicId, payload);
+  }
   try {
     localStorage.setItem(
       tailspaceComicResumeStorageKey(comicId),

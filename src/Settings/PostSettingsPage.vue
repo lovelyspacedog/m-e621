@@ -331,6 +331,41 @@
           </settings-row>
         </settings-group>
 
+        <settings-group title="Downloads" anchor="downloads">
+          <settings-row
+            title="Download manager"
+            description="Use the app bar download icon for Save Locally queues, bulk remux, and CBZ jobs. Retry queued saves when you are back online."
+          />
+          <settings-row
+            v-if="isTauriShell()"
+            title="Tray wake checks (desktop)"
+            description="Periodic background saved-search refresh and notifications. Manual checks stay in the tray menu → Check for updates."
+            stack
+          >
+            <v-switch
+              v-model="posts.trayWakePeriodicEnabled"
+              color="accent"
+              hide-details
+              density="compact"
+              label="Periodic tray notifications"
+              class="mb-2"
+            />
+            <v-text-field
+              v-model.number="posts.trayWakeIntervalMinutes"
+              type="number"
+              :min="0"
+              :max="1440"
+              variant="outlined"
+              density="comfortable"
+              hide-details="auto"
+              label="Interval (minutes)"
+              hint="0 = manual tray check only"
+              persistent-hint
+              :disabled="!posts.trayWakePeriodicEnabled"
+            />
+          </settings-row>
+        </settings-group>
+
         <settings-group title="Save & Local" anchor="local">
           <settings-row title="Save locally" :description="saveLocallyDescription" stack>
             <v-text-field
@@ -388,6 +423,7 @@ import {
   clearKindPlaybackPrefs,
   ensureKindPlaybackPrefs,
 } from "@/misc/util/playbackPrefs";
+import { isTauriShell } from "@/misc/util/tauriLocalFs";
 import { computed } from "vue";
 import AutomaticDataSaverInfo from "./AutomaticDataSaverInfo.vue";
 import LocalFolderPicker from "./LocalFolderPicker.vue";

@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
+import { useMainStore } from "./state";
 import {
   flushOfflineSaveQueue,
   loadOfflineSaveQueue,
@@ -15,6 +16,22 @@ export type DownloadSessionRow = {
   at: number;
 };
 
+const MAX_DOWNLOAD_HISTORY = 20;
+
+const pushHistory = (
+  rows: DownloadSessionRow[],
+  row: DownloadSessionRow,
+): DownloadSessionRow[] => {
+  const next = [row, ...rows].slice(0, MAX_DOWNLOAD_HISTORY);
+  try {
+    const main = useMainStore();
+    main.downloadHistory.rows = next;
+  } catch {
+    /* pinia not ready */
+  }
+  return next;
+};
+
 const labelFor = (item: QueuedOfflineSave): string => {
   const origin = item.post.__meta?.originMode || "post";
   const name =
@@ -25,12 +42,15 @@ const labelFor = (item: QueuedOfflineSave): string => {
 };
 
 export const useDownloadJobsStore = defineStore("download-jobs", () => {
+  const main = useMainStore();
   const offline = ref<QueuedOfflineSave[]>([]);
   const remuxActive = ref(false);
   const remuxLabel = ref("");
   const cbzActive = ref(false);
   const cbzLabel = ref("");
-  const session = ref<DownloadSessionRow[]>([]);
+  const session = ref<DownloadSessionRow[]>(
+  [...(main.downloadHistory?.rows || [])].slice(0, MAX_DOWNLOAD_HISTORY),
+  );
   let remuxAbort: AbortController | null = null;
   let cbzAbort: AbortController | null = null;
   let unsub: (() => void) | null = null;
@@ -62,7 +82,7 @@ export const useDownloadJobsStore = defineStore("download-jobs", () => {
     const result = await flushOfflineSaveQueue();
     const at = Date.now();
     if (result.saved) {
-      session.value.unshift({
+      session.value = pushHistory(session.value, {
         id: `flush-ok-${at}`,
         label: `${result.saved} saved locally`,
         state: "done",
@@ -70,14 +90,13 @@ export const useDownloadJobsStore = defineStore("download-jobs", () => {
       });
     }
     if (result.failed) {
-      session.value.unshift({
+      session.value = pushHistory(session.value, {
         id: `flush-fail-${at}`,
         label: `${result.failed} save${result.failed === 1 ? "" : "s"} failed`,
         state: "failed",
         at,
       });
     }
-    session.value = session.value.slice(0, 12);
     await refreshOffline();
     return result;
   };
@@ -97,13 +116,12 @@ export const useDownloadJobsStore = defineStore("download-jobs", () => {
     remuxLabel.value = "";
     remuxAbort = null;
     if (summary) {
-      session.value.unshift({
+      session.value = pushHistory(session.value, {
         id: `remux-${Date.now()}`,
         label: summary,
         state: "done",
         at: Date.now(),
       });
-      session.value = session.value.slice(0, 12);
     }
   };
 
@@ -129,13 +147,12 @@ export const useDownloadJobsStore = defineStore("download-jobs", () => {
     cbzLabel.value = "";
     cbzAbort = null;
     if (summary) {
-      session.value.unshift({
+      session.value = pushHistory(session.value, {
         id: `cbz-${Date.now()}`,
         label: summary,
         state,
         at: Date.now(),
       });
-      session.value = session.value.slice(0, 12);
     }
   };
 

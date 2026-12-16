@@ -33,7 +33,7 @@ export const historyNavigationShortcuts: Shortcut[] = [
 ];
 
 export const defaultSettings: ISettingsServiceState = {
-  configVersion: 65,
+  configVersion: 69,
   activeMode: "e621",
   previousModeBeforeUnified: null,
   profiles: {
@@ -214,6 +214,14 @@ export const defaultSettings: ISettingsServiceState = {
     artistRadar: { cursors: {} },
     savedSearchWake: { byId: {} },
     feedSeen: { byKey: {} },
+    watchedTray: { poolsNew: 0, comicsNew: 0, u18New: 0 },
+  },
+  readerContinue: {
+    pools: {},
+    tailspaceComics: {},
+  },
+  downloadHistory: {
+    rows: [],
   },
   favorites: {
     groups: [
@@ -233,6 +241,8 @@ export const defaultSettings: ISettingsServiceState = {
     },
     debugLogging: true,
     videoModeEnabled: false,
+    trayWakeIntervalMinutes: 0,
+    trayWakePeriodicEnabled: false,
   },
 };
 

@@ -291,6 +291,23 @@ export const usePostsStore = defineStore("posts", () => {
       }
     },
   });
+  const trayWakePeriodicEnabled = computed({
+    get() {
+      return !!main.misc.trayWakePeriodicEnabled;
+    },
+    set(value: boolean) {
+      main.misc.trayWakePeriodicEnabled = value;
+    },
+  });
+  const trayWakeIntervalMinutes = computed({
+    get() {
+      return Math.max(0, Math.floor(main.misc.trayWakeIntervalMinutes ?? 0));
+    },
+    set(value: number) {
+      const n = Math.max(0, Math.min(24 * 60, Math.floor(Number(value) || 0)));
+      main.misc.trayWakeIntervalMinutes = n;
+    },
+  });
   /** @deprecated Use videoModeEnabled */
   const xtraModeEnabled = videoModeEnabled;
   const saveLocalPathTemplate = computed({
@@ -376,6 +393,8 @@ export const usePostsStore = defineStore("posts", () => {
     sfwOnly,
     xtraModeEnabled,
     videoModeEnabled,
+    trayWakePeriodicEnabled,
+    trayWakeIntervalMinutes,
     saveLocalPathTemplate,
     saveLocalDirectoryName,
     openInLocalAfterSave,

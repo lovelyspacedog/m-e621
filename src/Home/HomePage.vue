@@ -151,7 +151,7 @@
             density="compact"
             class="mb-0"
           >
-            Watch an e621-family artist. Check uses e621, blep, or Floofgens when that site is active; otherwise e621.
+            Watch an artist across e621-family, FurAffinity, Inkbunny, and Itaku. Check refreshes every origin; row open uses your active site when supported.
           </v-alert>
           <v-list v-else lines="one" border rounded density="compact">
             <v-list-item
@@ -161,14 +161,29 @@
             >
               <v-list-item-title>{{ entry.name }}</v-list-item-title>
               <template #append>
-                <v-chip
-                  v-if="artistWatch.newerFor(entry, artistWatchMode) > 0"
-                  size="x-small"
-                  color="primary"
-                  class="mr-1"
-                >
-                  +{{ artistWatch.newerFor(entry, artistWatchMode) }}
-                </v-chip>
+                <template v-if="sumArtistWatchNewer(entry) > 0">
+                  <template v-if="artistWatchModesWithNewer(entry).length > 1">
+                    <v-chip
+                      v-for="mode in artistWatchModesWithNewer(entry)"
+                      :key="mode"
+                      size="x-small"
+                      color="primary"
+                      variant="outlined"
+                      class="mr-1"
+                      @click.stop="openArtistOnMode(entry.name, mode)"
+                    >
+                      {{ artistWatchModeLabel(mode) }} +{{ artistWatch.newerFor(entry, mode) }}
+                    </v-chip>
+                  </template>
+                  <v-chip
+                    v-else
+                    size="x-small"
+                    color="primary"
+                    class="mr-1"
+                  >
+                    +{{ sumArtistWatchNewer(entry) }}
+                  </v-chip>
+                </template>
                 <v-btn
                   icon
                   size="x-small"
@@ -306,14 +321,24 @@ import { peekNewsCachedArticles } from "@/worker/news/api";
 import { savedPostKeySubtitle } from "@/misc/util/savedCollectionContinue";
 import { listRecentReaderContinues } from "@/misc/util/readerContinue";
 import {
-  artistWatchE621Mode,
+  ARTIST_WATCH_CROSS_MODES,
+  ARTIST_WATCH_E621_MODES,
+  artistWatchModeLabel,
+  artistWatchModesWithNewer,
+  artistWatchOpenMode,
   artistWatchPostIds,
-  artistWatchPostsQuery,
-  artistWatchSearchTags,
+  artistWatchPostsQueryForMode,
+  artistWatchSearchRawNameForMode,
+  artistWatchSearchTagsForMode,
+  sumArtistWatchNewer,
 } from "@/misc/util/artistWatch";
 import { authFromAccount } from "@/misc/util/postOrigin";
 import { ensureSiteProfile } from "@/services/siteProfiles";
-import { BlacklistMode, SITE_MODE_URLS } from "@/services/types";
+import {
+  BlacklistMode,
+  SITE_MODE_URLS,
+  type ArtistWatchMode,
+} from "@/services/types";
 import { getApiService } from "@/worker/services";
 import { useRouter } from "vue-router";
 
@@ -329,60 +354,95 @@ const snackbar = useSnackbarStore();
 const postsStore = usePostsStore();
 
 const promptWatchArtist = () => {
-  const name = window.prompt("Artist tag (e621 family)");
+  const name = window.prompt("Artist or username to watch");
   if (name == null) return;
   artistWatch.watch(name);
 };
 
-const artistWatchMode = computed(() =>
-  artistWatchE621Mode(siteMode.activeMode, null),
-);
-
-const openArtist = (name: string) => {
-  const mode = artistWatchMode.value;
+const openArtistOnMode = (name: string, mode: ArtistWatchMode) => {
   artistWatch.markSeen(name, mode);
   siteMode.setMode(mode, { silent: true });
-  void router.push({ name: "Posts", query: { tags: artistWatchPostsQuery(name) } });
+  void router.push({
+    name: "Posts",
+    query: { tags: artistWatchPostsQueryForMode(mode, name) },
+  });
+};
+
+const openArtist = (name: string) => {
+  openArtistOnMode(name, artistWatchOpenMode(siteMode.activeMode, null));
 };
 
 const checkArtists = async () => {
   const list = (main.artistWatchlist?.entries || []).slice(0, 8);
   if (!list.length || artistChecking.value) return;
   artistChecking.value = true;
-  const mode = artistWatchMode.value;
   try {
-    const profile = ensureSiteProfile(main.$state, mode);
-    const service = await getApiService();
-    let checked = 0;
-    for (const entry of list) {
-      const name = String(entry.name || "").trim();
-      if (!name) continue;
-      const { posts } = await service.getPosts(
-        toRaw({
-          page: 1,
-          limit: 20,
-          tags: artistWatchSearchTags(name),
-          blacklist: toRaw(profile.blacklist?.tags || []),
-          blacklistMode: toRaw(profile.blacklist?.mode || BlacklistMode.hide),
-          auth: toRaw(authFromAccount(mode, profile.account)),
-          baseUrl: profile.baseUrl || SITE_MODE_URLS[mode],
-          mode,
-          sfwOnly: toRaw(postsStore.sfwOnly),
-          mergeSlot: "side",
-        }),
-      );
-      artistWatch.applyCheck(name, mode, artistWatchPostIds(posts));
-      checked += 1;
+  const service = await getApiService();
+  let artists = 0;
+  let failures = 0;
+  for (const entry of list) {
+    const name = String(entry.name || "").trim();
+    if (!name) continue;
+    const e621Posts: Partial<
+      Record<(typeof ARTIST_WATCH_E621_MODES)[number], { id: number; file?: { md5?: string | null }; __meta?: Record<string, unknown> }[]>
+    > = {};
+    for (const mode of ARTIST_WATCH_E621_MODES) {
+      try {
+        const profile = ensureSiteProfile(main.$state, mode);
+        const rawName = artistWatchSearchRawNameForMode(entry, mode);
+        const { posts } = await service.getPosts(
+          toRaw({
+            page: 1,
+            limit: 20,
+            tags: artistWatchSearchTagsForMode(mode, rawName),
+            blacklist: toRaw(profile.blacklist?.tags || []),
+            blacklistMode: toRaw(profile.blacklist?.mode || BlacklistMode.hide),
+            auth: toRaw(authFromAccount(mode, profile.account)),
+            baseUrl: profile.baseUrl || SITE_MODE_URLS[mode],
+            mode,
+            sfwOnly: toRaw(postsStore.sfwOnly),
+            mergeSlot: "side",
+          }),
+        );
+        e621Posts[mode] = posts;
+      } catch {
+        failures += 1;
+      }
     }
-    if (checked) {
-      snackbar.addMessage(
-        `Artist check (${mode}): ${checked} watched artist${checked === 1 ? "" : "s"} updated.`,
-      );
+    artistWatch.applyE621FamilyDeduped(name, e621Posts);
+
+    for (const mode of ARTIST_WATCH_CROSS_MODES) {
+      try {
+        const profile = ensureSiteProfile(main.$state, mode);
+        const rawName = artistWatchSearchRawNameForMode(entry, mode);
+        const { posts } = await service.getPosts(
+          toRaw({
+            page: 1,
+            limit: 20,
+            tags: artistWatchSearchTagsForMode(mode, rawName),
+            blacklist: toRaw(profile.blacklist?.tags || []),
+            blacklistMode: toRaw(profile.blacklist?.mode || BlacklistMode.hide),
+            auth: toRaw(authFromAccount(mode, profile.account)),
+            baseUrl: profile.baseUrl || SITE_MODE_URLS[mode],
+            mode,
+            sfwOnly: toRaw(postsStore.sfwOnly),
+            mergeSlot: "side",
+          }),
+        );
+        artistWatch.applyCheck(name, mode, artistWatchPostIds(posts));
+      } catch {
+        failures += 1;
+      }
     }
-  } catch (error: unknown) {
+    artists += 1;
+  }
+  if (artists) {
+    const extra =
+      failures > 0 ? ` (${failures} origin fetch${failures === 1 ? "" : "es"} skipped)` : "";
     snackbar.addMessage(
-      error instanceof Error ? error.message : String(error),
+      `Artist check: ${artists} watched artist${artists === 1 ? "" : "s"} across gallery origins${extra}.`,
     );
+  }
   } finally {
     artistChecking.value = false;
   }

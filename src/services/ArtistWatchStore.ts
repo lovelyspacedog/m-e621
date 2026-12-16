@@ -1,13 +1,17 @@
 import { defineStore } from "pinia";
 import { computed } from "vue";
 import {
+  artistWatchApplyE621FamilyDeduped,
   artistWatchDelta,
+  mergeArtistWatchSearchNames,
   normalizeArtistWatchName,
 } from "@/misc/util/artistWatch";
+import type { DupCollapsePost } from "@/misc/util/federatedDuplicates";
 import { useMainStore } from "./state";
 import type {
   ArtistWatchE621Mode,
   ArtistWatchEntry,
+  ArtistWatchMode,
   ArtistWatchModeCursor,
 } from "./types";
 
@@ -32,7 +36,7 @@ const ensureByMode = (entry: ArtistWatchEntry): void => {
 
 export const cursorFor = (
   entry: ArtistWatchEntry,
-  mode: ArtistWatchE621Mode,
+  mode: ArtistWatchMode,
 ): ArtistWatchModeCursor => {
   ensureByMode(entry);
   if (!entry.byMode[mode]) {
@@ -75,7 +79,7 @@ export const useArtistWatchStore = defineStore("artist-watch", () => {
 
   const applyCheck = (
     name: string,
-    mode: ArtistWatchE621Mode,
+    mode: ArtistWatchMode,
     postIds: number[],
   ) => {
     ensure(main);
@@ -91,7 +95,7 @@ export const useArtistWatchStore = defineStore("artist-watch", () => {
     state.checkedAt = Date.now();
   };
 
-  const markSeen = (name: string, mode: ArtistWatchE621Mode) => {
+  const markSeen = (name: string, mode: ArtistWatchMode) => {
     ensure(main);
     const key = normalizeArtistWatchName(name);
     const entry = main.artistWatchlist.entries.find((e) => e.name === key);
@@ -103,8 +107,24 @@ export const useArtistWatchStore = defineStore("artist-watch", () => {
     state.newer = 0;
   };
 
-  const newerFor = (entry: ArtistWatchEntry, mode: ArtistWatchE621Mode) =>
+  const newerFor = (entry: ArtistWatchEntry, mode: ArtistWatchMode) =>
     cursorFor(entry, mode).newer;
+
+  const mergeSearchNames = (
+    entry: ArtistWatchEntry,
+    aliases: Partial<Record<ArtistWatchMode, string>>,
+  ) => mergeArtistWatchSearchNames(entry, aliases);
+
+  const applyE621FamilyDeduped = (
+    name: string,
+    postsByMode: Partial<Record<ArtistWatchE621Mode, DupCollapsePost[]>>,
+  ) => {
+    ensure(main);
+    const key = normalizeArtistWatchName(name);
+    const entry = main.artistWatchlist.entries.find((e) => e.name === key);
+    if (!entry) return;
+    artistWatchApplyE621FamilyDeduped(entry, postsByMode);
+  };
 
   return {
     entries,
@@ -115,5 +135,7 @@ export const useArtistWatchStore = defineStore("artist-watch", () => {
     markSeen,
     newerFor,
     cursorFor,
+    mergeSearchNames,
+    applyE621FamilyDeduped,
   };
 });

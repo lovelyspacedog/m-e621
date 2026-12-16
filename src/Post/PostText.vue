@@ -256,7 +256,16 @@ export default defineComponent({
     });
     const artistWatchOrigin = computed(() => {
       const o = origin.value;
-      if (o === "e621" || o === "blep" || o === "floofgens") return o;
+      if (
+        o === "e621" ||
+        o === "blep" ||
+        o === "floofgens" ||
+        o === "furaffinity" ||
+        o === "inkbunny" ||
+        o === "itaku"
+      ) {
+        return o;
+      }
       return null;
     });
     return {

@@ -233,7 +233,16 @@ const originMode = computed(() =>
 );
 const artistWatchOrigin = computed(() => {
   const o = originMode.value;
-  if (o === "e621" || o === "blep" || o === "floofgens") return o;
+  if (
+    o === "e621" ||
+    o === "blep" ||
+    o === "floofgens" ||
+    o === "furaffinity" ||
+    o === "inkbunny" ||
+    o === "itaku"
+  ) {
+    return o;
+  }
   return null;
 });
 const isLocal = computed(() => siteMode.isLocal);

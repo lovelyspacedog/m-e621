@@ -1,0 +1,1031 @@
+{
+  "configVersion": 69,
+  "activeMode": "e621",
+  "previousModeBeforeUnified": null,
+  "profiles": {
+    "e621": {
+      "baseUrl": "https://e621.net/",
+      "account": {
+        "apiKey": null,
+        "username": null,
+        "userId": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": [
+          {
+            "id": "default-hot",
+            "name": "Hot",
+            "tags": [
+              "order:rank"
+            ],
+            "groupId": "ungrouped",
+            "order": 0
+          },
+          {
+            "id": "default-popular-today",
+            "name": "Popular Today",
+            "tags": [
+              "order:favcount",
+              "date:today"
+            ],
+            "groupId": "ungrouped",
+            "order": 1
+          }
+        ]
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "blep": {
+      "baseUrl": "https://blep.art/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "floofgens": {
+      "baseUrl": "https://floofgens.net/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "local": {
+      "baseUrl": "",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "tailspace": {
+      "baseUrl": "https://tailspace.com/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "u18chan": {
+      "baseUrl": "https://u18chan.com/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      },
+      "u18chanIncludeGore": false
+    },
+    "news": {
+      "baseUrl": "",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "furbooru": {
+      "baseUrl": "https://furbooru.org/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "inkbunny": {
+      "baseUrl": "https://inkbunny.net/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "furaffinity": {
+      "baseUrl": "https://www.furaffinity.net/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "weasyl": {
+      "baseUrl": "https://www.weasyl.com/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "itaku": {
+      "baseUrl": "https://itaku.ee/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "sofurry": {
+      "baseUrl": "https://www.sofurry.com/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "murrtube": {
+      "baseUrl": "https://murrtube.net/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "badpups": {
+      "baseUrl": "https://badpups.com/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      }
+    },
+    "video": {
+      "baseUrl": "https://murrtube.net/",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      },
+      "videoSites": {
+        "murrtube": true,
+        "badpups": true
+      }
+    },
+    "unified": {
+      "baseUrl": "",
+      "account": {
+        "username": null,
+        "apiKey": null,
+        "userId": null,
+        "cookies": null
+      },
+      "favorites": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "tags": []
+      },
+      "blacklist": {
+        "mode": 1,
+        "tags": [],
+        "hideServerSideBlacklisted": false
+      },
+      "searches": {
+        "groups": [
+          {
+            "id": "ungrouped",
+            "name": "Ungrouped",
+            "collapsed": false,
+            "order": 0
+          }
+        ],
+        "entries": []
+      },
+      "history": {
+        "entries": [],
+        "maxLength": 100
+      },
+      "unifiedSites": {
+        "e621": true,
+        "blep": true,
+        "floofgens": true,
+        "furbooru": true,
+        "inkbunny": true,
+        "furaffinity": true,
+        "weasyl": true,
+        "itaku": true,
+        "sofurry": true
+      },
+      "unifiedFeedSource": "search",
+      "unifiedIncludeTailspaceComics": true
+    }
+  },
+  "shortcuts": [
+    {
+      "action": "go_to_posts",
+      "sequence": "g p"
+    },
+    {
+      "action": "go_to_settings",
+      "sequence": "g s"
+    },
+    {
+      "action": "navigate_back",
+      "sequence": "alt+left"
+    },
+    {
+      "action": "navigate_forward",
+      "sequence": "alt+right"
+    },
+    {
+      "action": "focus_search",
+      "sequence": "f s"
+    },
+    {
+      "action": "focus_search",
+      "sequence": "/"
+    },
+    {
+      "action": "fullscreen_exit",
+      "sequence": "esc"
+    },
+    {
+      "action": "fullscreen_exit",
+      "sequence": "down"
+    },
+    {
+      "action": "fullscreen_next_post",
+      "sequence": "right"
+    },
+    {
+      "action": "fullscreen_previous_post",
+      "sequence": "left"
+    },
+    {
+      "action": "fullscreen_exit",
+      "sequence": "s"
+    },
+    {
+      "action": "fullscreen_next_post",
+      "sequence": "d"
+    },
+    {
+      "action": "fullscreen_previous_post",
+      "sequence": "a"
+    },
+    {
+      "action": "fullscreen_next_post",
+      "sequence": "j"
+    },
+    {
+      "action": "fullscreen_previous_post",
+      "sequence": "k"
+    },
+    {
+      "action": "fullscreen_open_source",
+      "sequence": "o"
+    },
+    {
+      "action": "fullscreen_add_favorite",
+      "sequence": "a f"
+    },
+    {
+      "action": "fullscreen_remove_favorite",
+      "sequence": "r f"
+    },
+    {
+      "action": "fullscreen_toggle_favorite",
+      "sequence": "t f"
+    },
+    {
+      "action": "fullscreen_slideshow_toggle",
+      "sequence": "space"
+    }
+  ],
+  "blacklist": {
+    "mode": 1,
+    "tags": [],
+    "hideServerSideBlacklisted": false
+  },
+  "appearance": {
+    "primary": "#1976d2",
+    "secondary": "#001325",
+    "accent": "#82b1ff",
+    "background": "#102442",
+    "sidebar": "#001325",
+    "toolbar": "#020c1c",
+    "dark": true,
+    "colorScheme": "dark",
+    "transition": {
+      "fullscreen": "slide",
+      "route": "fade"
+    },
+    "coloredRatingStripe": true,
+    "navigationType": "sidebar",
+    "logoStyle": "face",
+    "hideInstallPrompt": false,
+    "hideGithubInfo": false,
+    "hideMigrationInfo": false,
+    "dismissedTips": {
+      "saved-posts": true,
+      "home-overview": true
+    },
+    "pawCursor": true
+  },
+  "history": {
+    "entries": [],
+    "maxLength": 100
+  },
+  "searches": {
+    "groups": [
+      {
+        "id": "ungrouped",
+        "name": "Ungrouped",
+        "collapsed": false,
+        "order": 0
+      }
+    ],
+    "entries": [
+      {
+        "id": "default-hot",
+        "name": "Hot",
+        "tags": [
+          "order:rank"
+        ],
+        "groupId": "ungrouped",
+        "order": 0
+      },
+      {
+        "id": "default-popular-today",
+        "name": "Popular Today",
+        "tags": [
+          "order:favcount",
+          "date:today"
+        ],
+        "groupId": "ungrouped",
+        "order": 1
+      }
+    ]
+  },
+  "snackbar": null,
+  "account": {
+    "apiKey": null,
+    "username": null,
+    "userId": null
+  },
+  "savedPosts": {
+    "entries": [
+      {
+        "originMode": "murrtube",
+        "id": 42,
+        "savedAt": 1700000000000,
+        "videoTitle": "E2E Clip",
+        "videoThumbUrl": "https://example.com/thumb.jpg",
+        "videoPageUrl": "https://murrtube.net/v/e2eclip",
+        "videoMurrtubeShortCode": "e2eclip",
+        "videoUploader": "artist"
+      }
+    ],
+    "collections": [
+      {
+        "id": "c_e2e_continue",
+        "name": "E2E Continue",
+        "order": 0,
+        "postKeys": [
+          "murrtube:42"
+        ]
+      }
+    ],
+    "continueByCollectionId": {
+      "c_e2e_continue": {
+        "postKey": "murrtube:42",
+        "updatedAt": 1700000000100
+      }
+    }
+  },
+  "news": {
+    "readIds": [],
+    "saved": [],
+    "layout": "list",
+    "watchedAuthors": [],
+    "lastSeenPublishedMs": null,
+    "notifyNew": false,
+    "customFeeds": []
+  },
+  "watchedPools": {
+    "entries": []
+  },
+  "watchedComics": {
+    "entries": []
+  },
+  "watchedU18chan": {
+    "entries": []
+  },
+  "posts": {
+    "buttons": [
+      "info",
+      "fullscreen",
+      "external",
+      "favorite",
+      "bookmark",
+      "save_local",
+      "fluffle"
+    ],
+    "fullscreenButtons": [
+      "external",
+      "info",
+      "favorite",
+      "bookmark",
+      "save_local"
+    ],
+    "detailsButtons": [
+      "external",
+      "favorite",
+      "bookmark",
+      "save_local"
+    ],
+    "fullscreenZoomUiMode": 2,
+    "postListFetchLimit": 30,
+    "sidebarSuggestionLimit": 12,
+    "tagFetchLimit": 30,
+    "goFullscreen": false,
+    "dataSaver": 0,
+    "lazyLoadImages": true,
+    "autoLoadNext": true,
+    "fullWidthFeed": false,
+    "feedLayout": "list",
+    "dedicatedGridMinPx": 140,
+    "slideshowIntervalMs": 15000,
+    "cardAutoNext": false,
+    "cardAutoNextIntervalMs": 15000,
+    "compactCards": false,
+    "alwaysCollapseToolbar": true,
+    "videoVolume": 1,
+    "videoMuted": true,
+    "videoPlaybackRate": 1,
+    "playbackPrefs": {},
+    "animateFeedGifs": true,
+    "loadFeedVideoPreviews": true,
+    "autoplayFeedVideo": true,
+    "autoplayFeedVideoSilent": true,
+    "videoModeAutoplayFeedVideo": true,
+    "sfwOnly": false,
+    "saveLocal": {
+      "pathTemplate": "%artist%/%tags 1-5%.%ext%",
+      "directoryName": null,
+      "openInLocalAfterSave": false
+    },
+    "localDirectoryNames": []
+  },
+  "artistWatchlist": {
+    "entries": []
+  },
+  "artistDashboard": {
+    "recentArtists": []
+  },
+  "discovery": {
+    "artistRadar": {
+      "cursors": {}
+    },
+    "savedSearchWake": {
+      "byId": {}
+    },
+    "feedSeen": {
+      "byKey": {}
+    },
+    "watchedTray": {
+      "poolsNew": 0,
+      "comicsNew": 0,
+      "u18New": 0
+    }
+  },
+  "readerContinue": {
+    "pools": {},
+    "tailspaceComics": {}
+  },
+  "downloadHistory": {
+    "rows": []
+  },
+  "favorites": {
+    "groups": [
+      {
+        "id": "ungrouped",
+        "name": "Ungrouped",
+        "collapsed": false,
+        "order": 0
+      }
+    ],
+    "tags": []
+  },
+  "misc": {
+    "urls": {
+      "e621": "https://e621.net/",
+      "proxy": "/api/"
+    },
+    "debugLogging": true,
+    "videoModeEnabled": false,
+    "trayWakeIntervalMinutes": 0,
+    "trayWakePeriodicEnabled": false
+  }
+}
