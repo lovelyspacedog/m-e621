@@ -109,7 +109,7 @@ From capability table + `siteCapabilities.ts`.
 ## Tier 4 — Local library
 
 - [x] **Local smart folders / collections** — `localSmartFolders` settings + Local Posts sidebar; tag rules (`folder:`, `type:`, …) (2026-12-16).
-- [~] **Duplicate / similar stills** — health scan + **Review dupes** dialog (exact size + basename); perceptual hash / Fluffle cleanup still open.
+- [~] **Duplicate / similar stills** — health scan + **Review dupes** (basename + optional SHA-256 identical bytes); perceptual / Fluffle near-dupes still open.
 - [x] **Sidecar sync health dashboard** — `/tools/local-health` scan per folder; remux deep link (`type:unplayable`); orphan/still counts (2026-12-16).
 - [x] **Offline Saved cache** — `savedPostsOfflineCache.ts`: LRU post snapshots + thumb blobs; Saved reload offline / partial fallback (2026-12-16).
 
@@ -148,7 +148,7 @@ From capability table + `siteCapabilities.ts`.
 - [ ] **Upstream fold hygiene** — track avoonix Material e621 fixes ([UPSTREAM-FOLD-CHECKLIST.md](./UPSTREAM-FOLD-CHECKLIST.md)).
 - [ ] **News article CSP / link hardening** — arbitrary https in reader (audit: deferred).
 - [ ] **PWA “Later” stale precache** — until Reload (audit: deferred).
-- [~] **Migration late duplicate import retest** — unit guard `settingsImportReplace.spec.ts`; full multi-tab manual retest still open (audit).
+- [~] **Migration late duplicate import retest** — `settingsImportReplace.spec.ts` + `settingsImportApply.spec.ts` (PersistanceService); full multi-tab manual retest still open (audit).
 
 ---
 

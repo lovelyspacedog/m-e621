@@ -7,6 +7,8 @@ export type LocalDuplicateStillGroup = {
   signature: string;
   count: number;
   names: string[];
+  /** `content` = identical SHA-256 bytes (names may differ). */
+  matchKind?: "basename" | "content";
 };
 
 const stillDuplicateKey = (entry: LocalMediaEntry) =>
@@ -33,6 +35,7 @@ export const groupDuplicateStills = (
       signature: `${first.size} · ${first.name}`,
       count: list.length,
       names: list.map((e) => e.name).sort((a, b) => a.localeCompare(b)),
+      matchKind: "basename",
     });
   }
   return groups.sort(

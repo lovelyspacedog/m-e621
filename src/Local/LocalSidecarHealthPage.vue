@@ -101,9 +101,25 @@
             </v-card-title>
             <v-card-text>
               <p class="text-body-2 text-medium-emphasis mb-3">
-                Exact matches only (same file size and basename). Remove extras
-                in your file manager; perceptual / near-duplicate cleanup is not
-                included yet.
+                <strong>Basename</strong> — same size and filename.
+                <strong>Identical bytes</strong> — SHA-256 match (renamed copies).
+                Perceptual / near-duplicate detection is still out of scope.
+              </p>
+              <v-btn
+                size="small"
+                variant="tonal"
+                class="mb-3"
+                :loading="contentDupesLoading"
+                :disabled="contentDupesLoading"
+                @click="scanContentDupes"
+              >
+                Scan identical content (SHA-256)
+              </v-btn>
+              <p
+                v-if="contentDupesSkipped"
+                class="text-caption text-medium-emphasis mb-2"
+              >
+                Skipped {{ contentDupesSkipped }} image(s) over 16&nbsp;MiB or without file handles.
               </p>
               <v-list density="compact">
                 <v-list-item
@@ -111,6 +127,14 @@
                   :key="`${group.signature}-${index}`"
                 >
                   <v-list-item-title>
+                    <v-chip
+                      v-if="group.matchKind === 'content'"
+                      size="x-small"
+                      class="mr-1"
+                      color="info"
+                    >
+                      bytes
+                    </v-chip>
                     {{ group.count }}× {{ group.names[0] }}
                   </v-list-item-title>
                   <v-list-item-subtitle class="text-wrap">
@@ -169,17 +193,52 @@ const statusMessage = computed(() => {
   return "";
 });
 
+const contentDupesLoading = ref(false);
+const contentDupGroups = ref<LocalDuplicateStillGroup[]>([]);
+const contentDupesSkipped = ref(0);
+
+const folderEntries = (folderKey: string) =>
+  entries.value.filter((e) => e.folderKey === folderKey);
+
 const dupDialogGroups = computed(() => {
   const folder = dupDialogFolder.value;
   if (!folder) return [] as LocalDuplicateStillGroup[];
-  return groupDuplicateStills(
-    entries.value.filter((e) => e.folderKey === folder.folderKey),
-  );
+  const basename = groupDuplicateStills(folderEntries(folder.folderKey));
+  const content = contentDupGroups.value.filter((g) => g.folderKey === folder.folderKey);
+  return [...basename, ...content];
 });
 
 const openDupes = (row: LocalFolderHealthRow) => {
   dupDialogFolder.value = row;
+  contentDupGroups.value = [];
+  contentDupesSkipped.value = 0;
   dupDialog.value = true;
+};
+
+const scanContentDupes = async () => {
+  const folder = dupDialogFolder.value;
+  if (!folder) return;
+  contentDupesLoading.value = true;
+  contentDupesSkipped.value = 0;
+  try {
+    const shaByPath = new Map<string, string>();
+    const images = folderEntries(folder.folderKey).filter((e) => e.kind === "image");
+    for (const entry of images) {
+      const { hashLocalStillEntry } = await import("@/misc/util/localStillSha256");
+      const sha = await hashLocalStillEntry(entry);
+      if (sha) shaByPath.set(entry.relativePath, sha);
+      else contentDupesSkipped.value += 1;
+    }
+    const { groupSha256DuplicateStills } = await import("@/misc/util/localStillSha256");
+    contentDupGroups.value = groupSha256DuplicateStills(images, shaByPath);
+    if (!contentDupGroups.value.length) {
+      snackbar.addMessage("No identical-byte groups found");
+    }
+  } catch {
+    snackbar.addMessage("Content scan failed");
+  } finally {
+    contentDupesLoading.value = false;
+  }
 };
 
 const copyDupGroup = async (names: string[]) => {

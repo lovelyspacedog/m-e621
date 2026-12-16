@@ -16,6 +16,14 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 4 — Local duplicate bytes",
+    items: [
+      "Local sidecar health → Review dupes: optional SHA-256 scan groups byte-identical stills even when filenames differ (Chromium folder handles; skips files over 16 MiB)",
+      "Settings import integration test proves a JSON restore replaces stale in-tab profile fields",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 6 — Desktop API key sign-in",
     items: [
       "Linux desktop app and Vite dev: Account → e621 / blep / Floofgens / Furbooru capture API credentials from a site window; Inkbunny reads your username after web login then asks once for the API password (not stored)",
