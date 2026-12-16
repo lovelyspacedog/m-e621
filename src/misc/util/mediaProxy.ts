@@ -39,8 +39,9 @@ export const isE621FamilyCdnUrl = (url: string) => {
  */
 export function feedMediaUrl(url?: string | null): string {
   if (!url) return "";
-  if (isE621FamilyCdnUrl(url)) return url;
-  return proxyDownloadUrl(url) || url;
+  const upstream = unwrapProxyDownloadUrl(url) || url;
+  if (isE621FamilyCdnUrl(upstream)) return upstream;
+  return proxyDownloadUrl(upstream) || upstream;
 }
 
 /**

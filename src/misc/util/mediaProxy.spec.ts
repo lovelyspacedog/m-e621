@@ -16,6 +16,12 @@ describe("feedMediaUrl", () => {
     const u = "https://d3sqhmchaby01.cloudfront.net/123-thumbnail.jpg";
     expect(feedMediaUrl(u)).toContain("/api/download?url=");
   });
+
+  it("unwraps proxied e621 URLs to direct CDN", () => {
+    const direct = "https://static1.e621.net/data/preview/x.jpg";
+    const proxied = `/api/download?url=${encodeURIComponent(direct)}`;
+    expect(feedMediaUrl(proxied)).toBe(direct);
+  });
 });
 
 describe("describeDownloadProxyFailure", () => {
