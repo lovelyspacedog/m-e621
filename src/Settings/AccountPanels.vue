@@ -28,6 +28,11 @@
           autocomplete="new-password"
           :counter="site.showUsername ? 24 : undefined"
         />
+        <desktop-site-login
+          :site="site.mode"
+          class="text-left mb-2"
+          @session="onKeySiteDesktopSession(site, $event)"
+        />
         <details class="text-left mb-2">
           <summary class="text-caption text-medium-emphasis account-help-summary">
             How to get an API key
@@ -130,6 +135,11 @@ import AccountItakuPanel from "./account/AccountItakuPanel.vue";
 import AccountSofurryPanel from "./account/AccountSofurryPanel.vue";
 import AccountTailspacePanel from "./account/AccountTailspacePanel.vue";
 import AccountU18chanPanel from "./account/AccountU18chanPanel.vue";
+import DesktopSiteLogin from "./account/DesktopSiteLogin.vue";
+import {
+  parseE621DesktopToken,
+  type DesktopSiteSession,
+} from "@/misc/util/desktopLogin";
 import {
   clearAuthProbe,
   emptyAuth,
@@ -138,7 +148,7 @@ import {
 } from "./accountAuth";
 import { useAccountFields } from "./useAccountFields";
 import { useMainStore } from "@/services";
-import { liveAccount, liveSearches, profileHasAuthMaterial } from "@/services/siteProfiles";
+import { liveAccount, liveSearches, profileHasAuthMaterial, setLiveAccount } from "@/services/siteProfiles";
 import { searchesHaveTag, toggleSearchTag } from "@/services/savedSearchNormalize";
 import { getApiService } from "@/worker/services";
 
@@ -262,6 +272,38 @@ const toggleKeySiteFavs = (site: KeySite) => {
   const tag = keySiteFavsTag(site);
   if (!tag) return;
   toggleSearchTag(liveSearches(main.$state, site.mode), tag, keySiteFavsLabel(site));
+};
+
+const onKeySiteDesktopSession = (site: KeySite, session: DesktopSiteSession) => {
+  const mode = site.mode;
+  if (mode === "furbooru") {
+    const apiKey = (session.token || "").trim();
+    if (!apiKey) {
+      markAuthProbe(verification.furbooru, false, "No Furbooru API key captured");
+      return;
+    }
+    setLiveAccount(main.$state, "furbooru", { apiKey });
+    markAuthProbe(verification.furbooru, true, "API key captured from site window");
+    return;
+  }
+  const creds = parseE621DesktopToken(session.token);
+  if (!creds) {
+    markAuthProbe(
+      verification[mode],
+      false,
+      "Could not read username and API key from the page",
+    );
+    return;
+  }
+  setLiveAccount(main.$state, mode, {
+    username: creds.username,
+    apiKey: creds.apiKey,
+  });
+  markAuthProbe(
+    verification[mode],
+    true,
+    `Captured credentials for ${creds.username}`,
+  );
 };
 
 const verifyKeySite = async (mode: KeySiteMode) => {

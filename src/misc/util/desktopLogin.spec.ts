@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { cookieByName, cookieHeader, normalizeDesktopToken } from "@/misc/util/desktopLogin";
+import {
+  cookieByName,
+  cookieHeader,
+  normalizeDesktopToken,
+  parseE621DesktopToken,
+} from "@/misc/util/desktopLogin";
 
 describe("desktopLogin", () => {
   it("builds a cookie header from allowlisted pairs", () => {
@@ -17,5 +22,14 @@ describe("desktopLogin", () => {
     expect(normalizeDesktopToken('Token abc')).toBe("abc");
     expect(normalizeDesktopToken('"abc"')).toBe("abc");
     expect(normalizeDesktopToken("")).toBe("");
+  });
+
+  it("parses e621 desktop API credentials JSON", () => {
+    const raw = JSON.stringify({ username: "artist", apiKey: "a".repeat(24) });
+    expect(parseE621DesktopToken(raw)).toEqual({
+      username: "artist",
+      apiKey: "a".repeat(24),
+    });
+    expect(parseE621DesktopToken(JSON.stringify({ username: "x", apiKey: "short" }))).toBeNull();
   });
 });

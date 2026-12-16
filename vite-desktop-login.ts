@@ -14,9 +14,50 @@ type SiteSpec = {
   cookieNames: string[];
   required: string[];
   readToken: boolean;
+  tokenKind?: string;
 };
 
 const SITES: Record<string, SiteSpec> = {
+  e621: {
+    title: "Sign in — e621",
+    startUrl: "https://e621.net/session/new",
+    cookieUri: "https://e621.net/",
+    hosts: ["e621.net", "www.e621.net"],
+    cookieNames: [],
+    required: [],
+    readToken: true,
+    tokenKind: "e621_api",
+  },
+  blep: {
+    title: "Sign in — blep",
+    startUrl: "https://blep.art/session/new",
+    cookieUri: "https://blep.art/",
+    hosts: ["blep.art", "www.blep.art"],
+    cookieNames: [],
+    required: [],
+    readToken: true,
+    tokenKind: "e621_api",
+  },
+  floofgens: {
+    title: "Sign in — Floofgens",
+    startUrl: "https://floofgens.net/session/new",
+    cookieUri: "https://floofgens.net/",
+    hosts: ["floofgens.net", "www.floofgens.net"],
+    cookieNames: [],
+    required: [],
+    readToken: true,
+    tokenKind: "e621_api",
+  },
+  furbooru: {
+    title: "Sign in — Furbooru",
+    startUrl: "https://furbooru.org/sessions/new",
+    cookieUri: "https://furbooru.org/",
+    hosts: ["furbooru.org", "www.furbooru.org"],
+    cookieNames: [],
+    required: [],
+    readToken: true,
+    tokenKind: "furbooru_api",
+  },
   furaffinity: {
     title: "Sign in — FurAffinity",
     startUrl: "https://www.furaffinity.net/login/",
@@ -61,7 +102,22 @@ const SITES: Record<string, SiteSpec> = {
     cookieNames: ["token"],
     required: [],
     readToken: true,
+    tokenKind: "itaku",
   },
+};
+
+const parseE621DesktopToken = (
+  raw: string | null | undefined,
+): { username: string; apiKey: string } | null => {
+  try {
+    const data = JSON.parse(raw || "") as { username?: string; apiKey?: string };
+    const apiKey = (data.apiKey || "").trim();
+    const username = (data.username || "").trim();
+    if (!/^[0-9a-f]{24}$/i.test(apiKey) || !username) return null;
+    return { username, apiKey };
+  } catch {
+    return null;
+  }
 };
 
 type HelperResult = {
@@ -191,14 +247,30 @@ export function desktopLoginDevPlugin(rootDir: string): Plugin {
             let token = helper.token?.trim() || null;
             if (spec.readToken) {
               if (!token) {
+                const message =
+                  spec.tokenKind === "e621_api"
+                    ? "Open Users → Home after login so PawDeck can read your username and 24-character API key, then try again."
+                    : spec.tokenKind === "furbooru_api"
+                      ? "Open Account → API key after login on Furbooru, then try again."
+                      : "No Itaku token in this window. Stay on itaku.ee after login, or paste the token.";
+                sendJson(res, 400, { message });
+                return;
+              }
+              if (spec.tokenKind === "itaku" && token.length > 512) {
+                sendJson(res, 400, { message: "Itaku token from the page was unexpectedly long." });
+                return;
+              }
+              if (spec.tokenKind === "e621_api" && !parseE621DesktopToken(token)) {
                 sendJson(res, 400, {
                   message:
-                    "No Itaku token in this window. Stay on itaku.ee after login, or paste the token.",
+                    "Could not read a valid e621-style API key and username from the page. Open Users → Home or Manage API Access, then try again.",
                 });
                 return;
               }
-              if (token.length > 512) {
-                sendJson(res, 400, { message: "Itaku token from the page was unexpectedly long." });
+              if (spec.tokenKind === "furbooru_api" && token.length < 16) {
+                sendJson(res, 400, {
+                  message: "Furbooru API key from the page looked too short.",
+                });
                 return;
               }
             } else {

@@ -32,6 +32,40 @@ def pick_cookies(allowed: list[str], found: list[tuple[str, str]]) -> list[dict[
     return picked
 
 
+E621_API_SCRIPT = r"""(function(){
+  var apiKey = "";
+  var username = "";
+  var inputs = document.querySelectorAll("input");
+  var i;
+  for (i = 0; i < inputs.length; i++) {
+    var val = (inputs[i].value || "").trim();
+    if (/^[0-9a-f]{24}$/i.test(val)) apiKey = val;
+  }
+  var links = document.querySelectorAll("a[href]");
+  for (i = 0; i < links.length; i++) {
+    var href = links[i].getAttribute("href") || "";
+    var match = href.match(/\/users\/show\/([^/?#]+)/i);
+    if (match) {
+      username = decodeURIComponent(match[1]).trim();
+      break;
+    }
+  }
+  if (!apiKey) {
+    return "";
+  }
+  return JSON.stringify({ username: username, apiKey: apiKey });
+})()"""
+
+FURBOORU_API_SCRIPT = r"""(function(){
+  var inputs = document.querySelectorAll("input");
+  var i;
+  for (i = 0; i < inputs.length; i++) {
+    var val = (inputs[i].value || "").trim();
+    if (val.length >= 16 && /^[a-z0-9._-]+$/i.test(val)) return val;
+  }
+  return "";
+})()"""
+
 ITAKU_TOKEN_SCRIPT = r"""(function(){
   function unwrap(raw) {
     if (!raw) return "";
@@ -79,7 +113,14 @@ def main() -> int:
     hosts = [str(host) for host in spec["hosts"]]
     cookie_names = [str(name) for name in spec["cookieNames"]]
     read_token = bool(spec.get("readToken"))
+    token_kind = str(spec.get("tokenKind") or ("itaku" if read_token else ""))
     title = str(spec.get("title") or "Sign in")
+
+    token_scripts = {
+        "itaku": ITAKU_TOKEN_SCRIPT,
+        "e621_api": E621_API_SCRIPT,
+        "furbooru_api": FURBOORU_API_SCRIPT,
+    }
 
     result: dict[str, object] = {
         "ok": False,
@@ -148,7 +189,8 @@ def main() -> int:
                 token = ""
             emit_cookies(found, token or None)
 
-        webview.evaluate_javascript(ITAKU_TOKEN_SCRIPT, -1, None, None, None, on_js)
+        script = token_scripts.get(token_kind, ITAKU_TOKEN_SCRIPT)
+        webview.evaluate_javascript(script, -1, None, None, None, on_js)
 
     def on_use(_button: Gtk.Button) -> None:
         def on_cookies(manager: WebKit2.CookieManager, res: object) -> None:

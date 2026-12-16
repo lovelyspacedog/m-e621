@@ -16,6 +16,13 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 6 — Desktop API key sign-in",
+    items: [
+      "Linux desktop app and Vite dev: Account → e621 / blep / Floofgens / Furbooru can capture API credentials from a site window (open Users → Home or Furbooru API settings after login, then Use this session)",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 6 — materialIdb persistence",
     items: [
       "Replaced localForage with a slim IndexedDB helper (`materialIdb.ts`) keeping the legacy `material-e621` database so existing settings and caches keep working",

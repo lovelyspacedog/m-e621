@@ -224,7 +224,7 @@ cargo tauri dev
 
 The bundle identifier is `com.lovelyspacedog.me621`.
 
-On Linux, Account settings can **Sign in** to FurAffinity, SoFurry, Tailspace, Weasyl (comment cookies), and Itaku from the local dev server (`npm run dev`) and from the desktop app. **Sign in** opens the real site in a window with **Use this session**; the same cookies or token are stored as a paste. Password and paste fields stay available. The public website does not show Sign in. The window needs WebKitGTK 4.1 (`python3` with `gi` and `WebKit2` 4.1). The Tauri shell itself still links WebKitGTK 4.0, which current Arch installs no longer ship.
+On Linux, Account settings can **Sign in** from the local dev server (`npm run dev`) and the desktop app: **e621**, **blep**, **Floofgens**, and **Furbooru** API keys (open Users → Home or Furbooru API settings after login, then **Use this session**), plus FurAffinity, SoFurry, Tailspace, Weasyl (comment cookies), and Itaku. **Sign in** opens the real site in a WebKitGTK window; captured cookies or tokens match paste fields. Password and paste fields stay available on the public website (no Sign in button there). The window needs WebKitGTK 4.1 (`python3` with `gi` and `WebKit2` 4.1). The Tauri shell itself still links WebKitGTK 4.0, which current Arch installs no longer ship.
 
 ### Rename the public hostname
 

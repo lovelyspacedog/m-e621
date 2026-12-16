@@ -3,6 +3,10 @@
 import { isTauriShell } from "@/misc/util/tauriLocalFs";
 
 export type DesktopLoginSite =
+  | "e621"
+  | "blep"
+  | "floofgens"
+  | "furbooru"
   | "furaffinity"
   | "sofurry"
   | "tailspace"
@@ -67,6 +71,26 @@ export const cookieHeader = (cookies: DesktopCookie[]): string =>
     .filter((cookie) => cookie.name && cookie.value)
     .map((cookie) => `${cookie.name}=${cookie.value}`)
     .join("; ");
+
+export type E621DesktopCredentials = {
+  username: string;
+  apiKey: string;
+};
+
+/** Parse JSON token captured from an e621-family Users → Home page. */
+export const parseE621DesktopToken = (
+  raw: string | null | undefined,
+): E621DesktopCredentials | null => {
+  try {
+    const data = JSON.parse(raw || "") as { username?: string; apiKey?: string };
+    const apiKey = (data.apiKey || "").trim();
+    const username = (data.username || "").trim();
+    if (!/^[0-9a-f]{24}$/i.test(apiKey) || !username) return null;
+    return { username, apiKey };
+  } catch {
+    return null;
+  }
+};
 
 /** Strip a pasted `Token ` prefix and surrounding quotes. */
 export const normalizeDesktopToken = (raw: string | null | undefined): string => {

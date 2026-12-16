@@ -16,6 +16,7 @@ struct SiteSpec {
   cookie_names: &'static [&'static str],
   required: &'static [&'static str],
   read_token: bool,
+  token_kind: &'static str,
 }
 
 const SITES: &[SiteSpec] = &[
@@ -32,6 +33,51 @@ const SITES: &[SiteSpec] = &[
     cookie_names: &["a", "b"],
     required: &["a", "b"],
     read_token: false,
+    token_kind: "",
+  },
+  SiteSpec {
+    id: "e621",
+    title: "Sign in — e621",
+    start_url: "https://e621.net/session/new",
+    cookie_uri: "https://e621.net/",
+    hosts: &["e621.net", "www.e621.net"],
+    cookie_names: &[],
+    required: &[],
+    read_token: true,
+    token_kind: "e621_api",
+  },
+  SiteSpec {
+    id: "blep",
+    title: "Sign in — blep",
+    start_url: "https://blep.art/session/new",
+    cookie_uri: "https://blep.art/",
+    hosts: &["blep.art", "www.blep.art"],
+    cookie_names: &[],
+    required: &[],
+    read_token: true,
+    token_kind: "e621_api",
+  },
+  SiteSpec {
+    id: "floofgens",
+    title: "Sign in — Floofgens",
+    start_url: "https://floofgens.net/session/new",
+    cookie_uri: "https://floofgens.net/",
+    hosts: &["floofgens.net", "www.floofgens.net"],
+    cookie_names: &[],
+    required: &[],
+    read_token: true,
+    token_kind: "e621_api",
+  },
+  SiteSpec {
+    id: "furbooru",
+    title: "Sign in — Furbooru",
+    start_url: "https://furbooru.org/sessions/new",
+    cookie_uri: "https://furbooru.org/",
+    hosts: &["furbooru.org", "www.furbooru.org"],
+    cookie_names: &[],
+    required: &[],
+    read_token: true,
+    token_kind: "furbooru_api",
   },
   SiteSpec {
     id: "sofurry",
@@ -42,6 +88,7 @@ const SITES: &[SiteSpec] = &[
     cookie_names: &["_session", "sofurry_session"],
     required: &["_session"],
     read_token: false,
+    token_kind: "",
   },
   SiteSpec {
     id: "tailspace",
@@ -52,6 +99,7 @@ const SITES: &[SiteSpec] = &[
     cookie_names: &["tailspace_session"],
     required: &["tailspace_session"],
     read_token: false,
+    token_kind: "",
   },
   SiteSpec {
     id: "weasyl",
@@ -62,6 +110,7 @@ const SITES: &[SiteSpec] = &[
     cookie_names: &["sessionid", "csrftoken"],
     required: &["sessionid"],
     read_token: false,
+    token_kind: "",
   },
   SiteSpec {
     id: "itaku",
@@ -72,6 +121,7 @@ const SITES: &[SiteSpec] = &[
     cookie_names: &["token"],
     required: &[],
     read_token: true,
+    token_kind: "itaku",
   },
 ];
 
@@ -183,13 +233,18 @@ fn session_from_helper(spec: &SiteSpec, helper: HelperResult) -> Result<SiteSess
   let token = if spec.read_token {
     let token = helper.token.unwrap_or_default().trim().to_string();
     if token.is_empty() {
-      return Err(
-        "No Itaku token in this window. Stay on itaku.ee after login, or paste the token."
-          .into(),
-      );
+      return Err(match spec.token_kind {
+        "e621_api" => "Open Users → Home after login so PawDeck can read your username and 24-character API key, then try again.",
+        "furbooru_api" => "Open Account → API key after login on Furbooru, then try again.",
+        _ => "No Itaku token in this window. Stay on itaku.ee after login, or paste the token.",
+      }
+      .into());
     }
-    if token.len() > 512 {
+  if spec.token_kind == "itaku" && token.len() > 512 {
       return Err("Itaku token from the page was unexpectedly long.".into());
+    }
+    if spec.token_kind == "e621_api" && token.len() > 4096 {
+      return Err("API credentials from the page were unexpectedly long.".into());
     }
     Some(token)
   } else {
@@ -214,6 +269,7 @@ fn run_helper(app: &tauri::AppHandle, spec: &SiteSpec) -> Result<SiteSession, St
     "hosts": spec.hosts,
     "cookieNames": spec.cookie_names,
     "readToken": spec.read_token,
+    "tokenKind": spec.token_kind,
   });
   let output = Command::new("python3")
     .arg(&script)
