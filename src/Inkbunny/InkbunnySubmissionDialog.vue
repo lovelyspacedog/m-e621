@@ -249,6 +249,7 @@ import {
   submissionUrl,
 } from "@/worker/inkbunny/api";
 import TagWithMenu from "@/Tag/TagWithMenu.vue";
+import { looksLikeSwf } from "@/misc/util/flashPost";
 import RufflePlayer from "@/Post/RufflePlayer.vue";
 import { usePostsStore, useShortcutService, useSnackbarStore, useUiStore } from "@/services";
 import { openPostOnSourceSite } from "@/misc/util/url";
@@ -394,11 +395,14 @@ const currentFileUrl = computed(() => {
 const mime = computed(() => (currentFile.value?.mimetype || "").toLowerCase());
 const isVideo = computed(() => mime.value.startsWith("video/"));
 const isAudio = computed(() => mime.value.startsWith("audio/"));
-const isFlash = computed(
-  () =>
-    mime.value.includes("flash") ||
-    mime.value.includes("shockwave") ||
-    (currentFile.value?.file_name || "").toLowerCase().endsWith(".swf"),
+const isFlash = computed(() =>
+  looksLikeSwf({
+    ext: props.current?.file.ext,
+    url: currentFileUrl.value,
+    mime: currentFile.value?.mimetype,
+    fileName: currentFile.value?.file_name,
+    faType: props.current?.__meta?.furaffinity?.faType,
+  }),
 );
 const isWritingOnly = computed(() => {
   if (meta.value?.typeId !== INKBUNNY_SUBMISSION_TYPE_WRITING) return false;

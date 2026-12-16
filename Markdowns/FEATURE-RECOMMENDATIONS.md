@@ -135,7 +135,7 @@ From capability table + `siteCapabilities.ts`.
 ### Product polish
 
 - [x] **PWA icon / manifest generator** — `@vite-pwa/assets-generator` + `vite.config` manifest icons (`postinstall` / `npm run generate-pwa-assets`) (2026-12-16).
-- [ ] **SWF / Ruffle consistency** — fullscreen and feed paths (Inkbunny Flash); `types.ts` notes gaps.
+- [x] **SWF / Ruffle consistency** — shared `flashPost.ts` detection; fullscreen SWF outside zoom-pan + proxied fetch; feed Flash chip + Inkbunny viewer (2026-12-16).
 - [x] **Playwright e2e** — `e2e/continue-reading.spec.ts` + `e2e/federated-smoke.spec.ts` (chromium + seeded IDB; not in CI gate) (2026-12-16).
 
 ### Desktop / host

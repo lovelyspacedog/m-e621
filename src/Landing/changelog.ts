@@ -16,6 +16,14 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Tier 6 — SWF / Ruffle consistency",
+    items: [
+      "Flash/SWF posts use one detector for feed badges, standard fullscreen (outside zoom-pan), and Inkbunny submission viewer",
+      "Fullscreen proxies SWF URLs like video for same-origin Ruffle fetch under COEP",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 6 — Encrypted host snapshot",
     items: [
       "Backup → Host sync: optional encrypt with a passphrase (PBKDF2 + AES-GCM envelope in settings_sync.json); Pull decrypts before import preview",

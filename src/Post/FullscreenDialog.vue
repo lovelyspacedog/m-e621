@@ -23,6 +23,16 @@
           </div>
         </div>
         <div
+          v-else-if="current && isSwfPost"
+          class="middle bg-black document-middle"
+          :class="blacklistClasses"
+        >
+          <ruffle-player
+            class="overflow flash ruffle-fullscreen"
+            :url="currentFileUrl || null"
+          />
+        </div>
+        <div
           v-else-if="current && isDocumentPost"
           class="middle document-middle shared-reader-surface"
           :class="[blacklistClasses, ...readerTheme.classNames]"
@@ -68,8 +78,7 @@
           @swipe-left="!$event.zoomedIn && showNextImage()"
         >
           <div v-if="current" style="height: 100%" class="middle bg-black" :class="blacklistClasses">
-            <ruffle-player v-if="current.file.ext == 'swf'" class="overflow flash" :url="currentFileUrl || null" />
-            <video v-else-if="isVideoPost && currentFileUrl"
+            <video v-if="isVideoPost && currentFileUrl"
               ref="videoEl"
               class="overflow flash bg-black position-relative" controls
               :src="hlsVideoSrc ? undefined : String(currentFileUrl)"
@@ -307,6 +316,7 @@ import { isAudioExt } from "@/misc/util/audioExts";
 import { proxyDownloadUrl } from "@/misc/util/mediaProxy";
 import { attachHls, urlLooksLikeHls, type HlsHandle } from "@/misc/util/hlsPlayback";
 import { isDocumentPost as postIsDocument } from "@/misc/util/documentPost";
+import { postIsSwf } from "@/misc/util/flashPost";
 import { prefersReducedMotion } from "@/misc/util/reducedMotion";
 import {
   applyPlaybackPrefsWriteback,
@@ -563,6 +573,7 @@ const urlExt = (url?: string | null) => {
 };
 
 const isDocumentPost = computed(() => postIsDocument(props.current));
+const isSwfPost = computed(() => postIsSwf(props.current));
 
 /** True when the downloadable file is a PDF (ext or URL), not merely a story blurb. */
 const isPdfPost = computed(() => {
@@ -1125,8 +1136,10 @@ const currentFileUrl = computed(() => {
   if (
     isVideoExt(ext) ||
     isAudioExt(ext) ||
+    ext === "swf" ||
     ext === "pdf" ||
-    urlExt(url) === "pdf"
+    urlExt(url) === "pdf" ||
+    urlExt(url) === "swf"
   ) {
     return proxyDownloadUrl(url);
   }
@@ -1402,6 +1415,12 @@ useHead({
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+.fullscreen .ruffle-fullscreen {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
 }
 
 .document-reader-toolbar {

@@ -176,6 +176,7 @@
 
 <script lang="ts">
 import { isAudioExt } from "@/misc/util/audioExts";
+import { looksLikeSwf } from "@/misc/util/flashPost";
 import {
   resolveDataSaverQuality,
   useDataSaverInfo,
@@ -270,7 +271,13 @@ export default defineComponent({
         ? posts.videoModeAutoplayFeedVideo
         : posts.autoplayFeedVideo,
     );
-    const isSwf = computed(() => props.file.ext === "swf");
+    const isSwf = computed(() =>
+      looksLikeSwf({
+        ext: props.file.ext,
+        url: props.file.url,
+        fileName: props.file.url?.split("/").pop(),
+      }),
+    );
     const isVideo = computed(() => VIDEO_EXTS.has(props.file.ext));
     const isAudio = computed(() => isAudioExt(props.file.ext));
     const playbackKind = computed((): PlaybackMediaKind | null => {
