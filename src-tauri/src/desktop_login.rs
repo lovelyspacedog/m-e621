@@ -113,6 +113,17 @@ const SITES: &[SiteSpec] = &[
     token_kind: "",
   },
   SiteSpec {
+    id: "inkbunny",
+    title: "Sign in — Inkbunny",
+    start_url: "https://inkbunny.net/login.php",
+    cookie_uri: "https://inkbunny.net/",
+    hosts: &["inkbunny.net", "www.inkbunny.net"],
+    cookie_names: &["PHPSESSID"],
+    required: &["PHPSESSID"],
+    read_token: true,
+    token_kind: "inkbunny_status",
+  },
+  SiteSpec {
     id: "itaku",
     title: "Sign in — Itaku",
     start_url: "https://itaku.ee/login",
@@ -236,6 +247,9 @@ fn session_from_helper(spec: &SiteSpec, helper: HelperResult) -> Result<SiteSess
       return Err(match spec.token_kind {
         "e621_api" => "Open Users → Home after login so PawDeck can read your username and 24-character API key, then try again.",
         "furbooru_api" => "Open Account → API key after login on Furbooru, then try again.",
+        "inkbunny_status" => {
+          "Log in on Inkbunny in this window, then choose Use this session again."
+        }
         _ => "No Itaku token in this window. Stay on itaku.ee after login, or paste the token.",
       }
       .into());

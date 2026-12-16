@@ -56,6 +56,33 @@ E621_API_SCRIPT = r"""(function(){
   return JSON.stringify({ username: username, apiKey: apiKey });
 })()"""
 
+INKBUNNY_STATUS_SCRIPT = r"""(function(){
+  try {
+    var req = new XMLHttpRequest();
+    req.open("GET", "https://inkbunny.net/check_site_status_process.php", false);
+    req.withCredentials = true;
+    req.send(null);
+    if (req.status < 200 || req.status >= 300) return "";
+    var lines = (req.responseText || "").split("\n");
+    var jsonLine = "";
+    var i;
+    for (i = 0; i < lines.length; i++) {
+      var t = lines[i].trim();
+      if (t.charAt(0) === "{") {
+        jsonLine = t;
+        break;
+      }
+    }
+    if (!jsonLine) return "";
+    var data = JSON.parse(jsonLine);
+    var username = (data.username || "").trim();
+    if (!username || username.toLowerCase() === "guest") return "";
+    return JSON.stringify({ username: username });
+  } catch (e) {
+    return "";
+  }
+})()"""
+
 FURBOORU_API_SCRIPT = r"""(function(){
   var inputs = document.querySelectorAll("input");
   var i;
@@ -120,6 +147,7 @@ def main() -> int:
         "itaku": ITAKU_TOKEN_SCRIPT,
         "e621_api": E621_API_SCRIPT,
         "furbooru_api": FURBOORU_API_SCRIPT,
+        "inkbunny_status": INKBUNNY_STATUS_SCRIPT,
     }
 
     result: dict[str, object] = {

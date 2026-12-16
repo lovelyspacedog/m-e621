@@ -140,7 +140,7 @@ From capability table + `siteCapabilities.ts`.
 
 ### Desktop / host
 
-- [~] **Linux sign-in for more sites** — desktop site window now covers e621, blep, Floofgens, and Furbooru API keys (plus existing FA / SoFurry / Tailspace / Weasyl / Itaku); Inkbunny still uses API password login (2026-12-16).
+- [x] **Linux sign-in for more sites** — desktop site window for e621-family API keys, Furbooru, Inkbunny (web login + username capture, then one API password prompt), FA / SoFurry / Tailspace / Weasyl / Itaku (2026-12-16).
 - [x] **Encrypted host snapshot passphrase** — optional **Encrypt host snapshot** on Backup → Host sync (AES-GCM envelope on disk; passphrase not stored) (2026-12-16).
 
 ### Upstream / ops

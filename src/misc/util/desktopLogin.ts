@@ -7,6 +7,7 @@ export type DesktopLoginSite =
   | "blep"
   | "floofgens"
   | "furbooru"
+  | "inkbunny"
   | "furaffinity"
   | "sofurry"
   | "tailspace"
@@ -75,6 +76,24 @@ export const cookieHeader = (cookies: DesktopCookie[]): string =>
 export type E621DesktopCredentials = {
   username: string;
   apiKey: string;
+};
+
+export type InkbunnyDesktopStatus = {
+  username: string;
+};
+
+/** Username captured from check_site_status after a web login (API SID still needs password login). */
+export const parseInkbunnyDesktopToken = (
+  raw: string | null | undefined,
+): InkbunnyDesktopStatus | null => {
+  try {
+    const data = JSON.parse(raw || "") as { username?: string };
+    const username = (data.username || "").trim();
+    if (!username || username.toLowerCase() === "guest") return null;
+    return { username };
+  } catch {
+    return null;
+  }
 };
 
 /** Parse JSON token captured from an e621-family Users → Home page. */

@@ -18,7 +18,7 @@ export const changelogSections: ChangelogSection[] = [
     date: "2026-12-16",
     title: "Tier 6 — Desktop API key sign-in",
     items: [
-      "Linux desktop app and Vite dev: Account → e621 / blep / Floofgens / Furbooru can capture API credentials from a site window (open Users → Home or Furbooru API settings after login, then Use this session)",
+      "Linux desktop app and Vite dev: Account → e621 / blep / Floofgens / Furbooru capture API credentials from a site window; Inkbunny reads your username after web login then asks once for the API password (not stored)",
     ],
   },
   {

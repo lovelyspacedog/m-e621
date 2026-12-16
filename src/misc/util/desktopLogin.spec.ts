@@ -4,6 +4,7 @@ import {
   cookieHeader,
   normalizeDesktopToken,
   parseE621DesktopToken,
+  parseInkbunnyDesktopToken,
 } from "@/misc/util/desktopLogin";
 
 describe("desktopLogin", () => {
@@ -22,6 +23,13 @@ describe("desktopLogin", () => {
     expect(normalizeDesktopToken('Token abc')).toBe("abc");
     expect(normalizeDesktopToken('"abc"')).toBe("abc");
     expect(normalizeDesktopToken("")).toBe("");
+  });
+
+  it("parses Inkbunny desktop status JSON", () => {
+    expect(parseInkbunnyDesktopToken(JSON.stringify({ username: "artist" }))).toEqual({
+      username: "artist",
+    });
+    expect(parseInkbunnyDesktopToken(JSON.stringify({ username: "guest" }))).toBeNull();
   });
 
   it("parses e621 desktop API credentials JSON", () => {

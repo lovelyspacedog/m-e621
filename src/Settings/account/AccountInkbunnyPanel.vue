@@ -38,6 +38,13 @@
         The password is used only to log in and is not saved.
       </p>
     </details>
+    <desktop-site-login
+      v-if="!inkbunnyLoggedIn"
+      site="inkbunny"
+      :loading="inkbunnyAuth.loading"
+      class="text-left mb-2"
+      @session="onInkbunnyDesktopSession"
+    />
     <div>
       <v-btn
         v-if="!inkbunnyLoggedIn"
@@ -111,6 +118,8 @@ import {
   markAuthProbe,
 } from "../accountAuth";
 import { useAccountFields } from "../useAccountFields";
+import { parseInkbunnyDesktopToken, type DesktopSiteSession } from "@/misc/util/desktopLogin";
+import DesktopSiteLogin from "./DesktopSiteLogin.vue";
 import { useMainStore } from "@/services";
 import { liveSearches, setLiveAccount, profileHasAuthMaterial } from "@/services/siteProfiles";
 import {
@@ -157,6 +166,28 @@ const toggleInkbunnyFollowingSearch = () =>
   toggleSearchTag(liveSearches(main.$state, "inkbunny"), INKBUNNY_FOLLOWING_TAG, "Following");
 const toggleInkbunnyFavsSearch = () =>
   toggleSearchTag(liveSearches(main.$state, "inkbunny"), INKBUNNY_FAVS_TAG, "My Favs");
+
+const onInkbunnyDesktopSession = (session: DesktopSiteSession) => {
+  const status = parseInkbunnyDesktopToken(session.token);
+  if (!status) {
+    markAuthProbe(
+      inkbunnyAuth.value,
+      false,
+      "Could not read Inkbunny username from the site window",
+    );
+    return;
+  }
+  fields.inkbunny.username = status.username;
+  const password = window.prompt(
+    `Inkbunny API login for ${status.username}\n\nEnter your password (not saved):`,
+  );
+  if (!password?.trim()) {
+    inkbunnyAuth.value.message = "Sign-in cancelled.";
+    return;
+  }
+  inkbunnyPassword.value = password.trim();
+  void loginInkbunny();
+};
 
 const loginInkbunny = async () => {
   if (!fields.inkbunny.username || !inkbunnyPassword.value) return;

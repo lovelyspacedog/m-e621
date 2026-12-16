@@ -94,6 +94,16 @@ const SITES: Record<string, SiteSpec> = {
     required: ["sessionid"],
     readToken: false,
   },
+  inkbunny: {
+    title: "Sign in — Inkbunny",
+    startUrl: "https://inkbunny.net/login.php",
+    cookieUri: "https://inkbunny.net/",
+    hosts: ["inkbunny.net", "www.inkbunny.net"],
+    cookieNames: ["PHPSESSID"],
+    required: ["PHPSESSID"],
+    readToken: true,
+    tokenKind: "inkbunny_status",
+  },
   itaku: {
     title: "Sign in — Itaku",
     startUrl: "https://itaku.ee/login",
@@ -104,6 +114,19 @@ const SITES: Record<string, SiteSpec> = {
     readToken: true,
     tokenKind: "itaku",
   },
+};
+
+const parseInkbunnyDesktopToken = (
+  raw: string | null | undefined,
+): { username: string } | null => {
+  try {
+    const data = JSON.parse(raw || "") as { username?: string };
+    const username = (data.username || "").trim();
+    if (!username || username.toLowerCase() === "guest") return null;
+    return { username };
+  } catch {
+    return null;
+  }
 };
 
 const parseE621DesktopToken = (
@@ -252,7 +275,9 @@ export function desktopLoginDevPlugin(rootDir: string): Plugin {
                     ? "Open Users → Home after login so PawDeck can read your username and 24-character API key, then try again."
                     : spec.tokenKind === "furbooru_api"
                       ? "Open Account → API key after login on Furbooru, then try again."
-                      : "No Itaku token in this window. Stay on itaku.ee after login, or paste the token.";
+                      : spec.tokenKind === "inkbunny_status"
+                        ? "Log in on Inkbunny in this window, then choose Use this session again."
+                        : "No Itaku token in this window. Stay on itaku.ee after login, or paste the token.";
                 sendJson(res, 400, { message });
                 return;
               }
@@ -264,6 +289,13 @@ export function desktopLoginDevPlugin(rootDir: string): Plugin {
                 sendJson(res, 400, {
                   message:
                     "Could not read a valid e621-style API key and username from the page. Open Users → Home or Manage API Access, then try again.",
+                });
+                return;
+              }
+              if (spec.tokenKind === "inkbunny_status" && !parseInkbunnyDesktopToken(token)) {
+                sendJson(res, 400, {
+                  message:
+                    "Could not read your Inkbunny username after login. Finish logging in on inkbunny.net, then try again.",
                 });
                 return;
               }
