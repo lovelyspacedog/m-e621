@@ -21,7 +21,7 @@ export const changelogSections: ChangelogSection[] = [
       "Tag search combobox matches upstream fixes (suggestions show sooner; home tags add/remove reliably)",
       "e621 and e926 favorites call the site API directly, with same-origin /api fallback when the browser blocks CORS",
       "e621 post lists request mode=extended; post and history limits clamp to whole numbers in settings",
-      "Feed post previews load e621 CDN images through same-origin /api/download so COEP pages show thumbs again",
+      "Feed thumbnails load e621 preview/sample URLs directly again (Expedition cannot proxy static CDN); list feed prefers sample over full file",
       "Layout → Video in feed cards skips full video bytes on list cards; autoplay in feed respects that toggle",
     ],
   },

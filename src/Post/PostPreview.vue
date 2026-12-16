@@ -658,20 +658,16 @@ export default defineComponent({
 
     const { dataSaverInfo } = useDataSaverInfo();
 
-    /** Same-origin proxy for COEP pages (Firefox ORB on cross-origin CDN <img>). */
-    const feedMediaUrl = (url?: string | null) => {
-      if (!url) return "";
-      return proxyDownloadUrl(url) || url;
-    };
+    const pickThumbUrl = (url?: string | null) => (url ? url : "");
 
     const imageSrcPerQuality = computed<{ high: string, low: string, medium: string }>(() => {
       if (isSwf.value) {
-        const swf = feedMediaUrl(props.preview.url);
+        const swf = pickThumbUrl(props.preview.url);
         return { high: swf, medium: swf, low: swf };
       }
       if (isVideo.value) {
-        const hi = feedMediaUrl(props.sample.url || props.preview.url);
-        const lo = feedMediaUrl(props.preview.url);
+        const hi = pickThumbUrl(props.sample.url || props.preview.url);
+        const lo = pickThumbUrl(props.preview.url);
         return { high: hi, medium: hi, low: lo };
       }
       // GIFs must use file.url in list — sample/preview are usually still frames.
@@ -682,22 +678,18 @@ export default defineComponent({
         posts.animateFeedGifs &&
         props.file.url
       ) {
-        const animated = feedMediaUrl(props.file.url);
+        const animated = pickThumbUrl(props.file.url);
         return { high: animated, medium: animated, low: animated };
       }
       const sampleOrPreview = props.sample.url || props.preview.url;
-      const raw = {
-        // Prefer sample/preview in list feeds (lighter + works when COEP blocks bare CDN).
+      return {
+        // List feed: preview/sample first (not full file.url). Browser loads CDN directly —
+        // /api/download cannot reach static*.e621.net from some hosts (e.g. Expedition).
         high: isGrid.value
           ? sampleOrPreview || props.file.url || props.preview.url || ""
           : sampleOrPreview || props.preview.url || props.file.url || "",
         medium: sampleOrPreview || props.preview.url || "",
         low: props.preview.url || "",
-      };
-      return {
-        high: feedMediaUrl(raw.high),
-        medium: feedMediaUrl(raw.medium),
-        low: feedMediaUrl(raw.low),
       };
     });
 
