@@ -16,6 +16,17 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Browser QA fixes",
+    items: [
+      "Saved-search Wake-up Check no longer fails with a worker clone error when refreshing +N on gallery saved searches",
+      "Landing reload avoids duplicate view-transition warnings for the hero logo",
+      "Command palette keeps the settings overlay and Federated share-link query params when opening a saved search from the current page",
+      "Federated Post Suggester stops with a clear timeout message instead of spinning indefinitely; unified favorite fetch uses worker-safe plain data",
+      "Saved posts: picking a collection in the sidebar updates the URL with ?collection= for sharing and resume",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Tier 4 — Local duplicate bytes & dHash",
     items: [
       "Local sidecar health → Review dupes: SHA-256 scan for byte-identical stills (renamed copies) and dHash scan for visually similar clusters (≤80 images/folder; Hamming ≤8)",

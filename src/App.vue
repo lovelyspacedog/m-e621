@@ -5,7 +5,7 @@
       <div class="sidebar-sticky">
         <div class="d-flex align-center">
           <router-link to="/" class="sidebar-logo-link flex-grow-1 min-w-0">
-            <app-logo v-view-transition-name="'applogo'" :type="logoStyle" />
+            <app-logo :type="logoStyle" />
           </router-link>
           <v-btn
             v-if="mobile"

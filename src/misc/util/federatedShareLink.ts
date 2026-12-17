@@ -123,6 +123,32 @@ export const buildFederatedShareHref = (
   return `${window.location.origin}${window.location.pathname}${resolved.href}`;
 };
 
+/** Keys kept when palette/nav replaces `query` with a partial object. */
+export const PRESERVED_ROUTE_QUERY_KEYS = [
+  "settings",
+  FEDERATED_SHARE_FLAG,
+  "sites",
+  "src",
+  "grid",
+  "wide",
+  "compact",
+  "tc",
+] as const;
+
+export const mergeRouteQueryPreserving = (
+  current: LocationQuery,
+  next: LocationQueryRaw | undefined,
+): LocationQueryRaw => {
+  const merged: LocationQueryRaw = { ...(next || {}) };
+  for (const key of PRESERVED_ROUTE_QUERY_KEYS) {
+    if (key in merged) continue;
+    const raw = current[key];
+    if (raw === undefined || raw === null) continue;
+    merged[key] = raw;
+  }
+  return merged;
+};
+
 export const applyFederatedShareToMain = (
   main: ISettingsServiceState,
   payload: FederatedSharePayload,

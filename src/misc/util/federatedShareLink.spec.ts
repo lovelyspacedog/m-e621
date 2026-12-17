@@ -3,6 +3,7 @@ import {
   buildFederatedShareHref,
   federatedShareQueryFromState,
   isFederatedShareQuery,
+  mergeRouteQueryPreserving,
   parseFederatedShareQuery,
 } from "./federatedShareLink";
 import { defaultUnifiedSites } from "@/services/types";
@@ -40,5 +41,21 @@ describe("federatedShareLink", () => {
     expect(href).toContain("#/posts?");
     expect(href).toContain("fed=1");
     expect(href).toContain("tags=order");
+  });
+
+  it("mergeRouteQueryPreserving keeps settings and fed when merging partial query", () => {
+    const current = {
+      fed: "1",
+      sites: "e621,blep",
+      settings: "posts",
+      tags: "wolf",
+    } as LocationQuery;
+    const merged = mergeRouteQueryPreserving(current, { tags: "fox" });
+    expect(merged).toEqual({
+      tags: "fox",
+      fed: "1",
+      sites: "e621,blep",
+      settings: "posts",
+    });
   });
 });

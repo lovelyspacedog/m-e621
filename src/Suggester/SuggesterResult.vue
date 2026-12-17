@@ -132,6 +132,32 @@ const weights = computed<SuggesterWeights>(() => {
 
 let analyzeGeneration = 0;
 
+const SUGGESTER_ANALYZE_TIMEOUT_MS = 120_000;
+
+const withTimeout = <T>(
+  promise: Promise<T>,
+  ms: number,
+  message: string,
+): Promise<T> =>
+  new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+
+const plainUnifiedFetchArgs = (
+  state: Parameters<typeof buildUnifiedFetchArgs>[0],
+  opts?: Parameters<typeof buildUnifiedFetchArgs>[1],
+) => JSON.parse(JSON.stringify(buildUnifiedFetchArgs(state, opts)));
+
 const fetchLocalPages = async (
   tags: string[],
   postLimit: number,
@@ -218,23 +244,27 @@ const analyze = async () => {
     } else {
       const unified =
         siteMode.activeMode === "unified"
-          ? buildUnifiedFetchArgs(main.$state, {
+          ? plainUnifiedFetchArgs(main.$state, {
               forceAllEnabledChildren: true,
             })
           : undefined;
-      const r = await service.getFavoriteTags(
-        username.value,
-        urlStore.e621Url,
-        Comlink.proxy((progressEvent) => {
-          progress.value = progressEvent;
-        }),
-        siteMode.activeMode,
-        toRaw(account.auth),
-        toRaw(account.userId),
-        unified ? toRaw(unified) : undefined,
-        undefined,
-        undefined,
-        toRaw(postsStore.sfwOnly),
+      const r = await withTimeout(
+        service.getFavoriteTags(
+          username.value,
+          urlStore.e621Url,
+          Comlink.proxy((progressEvent) => {
+            progress.value = progressEvent;
+          }),
+          siteMode.activeMode,
+          toRaw(account.auth),
+          toRaw(account.userId),
+          unified,
+          undefined,
+          undefined,
+          toRaw(postsStore.sfwOnly),
+        ),
+        SUGGESTER_ANALYZE_TIMEOUT_MS,
+        "Post Suggester timed out loading favorites — try again or disable a slow Federated child.",
       );
       if (thisGen !== analyzeGeneration) return;
       result.value = r;
@@ -296,7 +326,7 @@ const {
       const service = await getAnalyzeService();
       const unified =
         siteMode.activeMode === "unified"
-          ? buildUnifiedFetchArgs(main.$state, {
+          ? plainUnifiedFetchArgs(main.$state, {
               forceAllEnabledChildren: true,
             })
           : undefined;
@@ -314,7 +344,7 @@ const {
         toRaw(blacklist.mode),
         toRaw(siteMode.activeMode),
         toRaw(account.userId),
-        unified ? toRaw(unified) : undefined,
+        unified,
         undefined,
         toRaw(postsStore.sfwOnly),
       );

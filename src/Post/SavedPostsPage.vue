@@ -408,6 +408,16 @@ const selectCollection = (id: string | null) => {
   activeCollectionId.value = id;
   resumeAfterLoad.value =
     id != null && savedPosts.getCollectionContinue(id) != null;
+  const query = { ...route.query };
+  if (id) {
+    query.collection = id;
+    if (resumeAfterLoad.value) query.resume = "1";
+    else delete query.resume;
+  } else {
+    delete query.collection;
+    delete query.resume;
+  }
+  void router.replace({ query });
   void reload();
 };
 

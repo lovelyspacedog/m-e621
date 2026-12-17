@@ -276,25 +276,27 @@ const checkOne = async (row: WakeRow) => {
         siteMode.activeMode !== "local"
           ? async () => {
               const api = await getApiService();
-              return api.getPosts({
-                blacklistMode: BlacklistMode.blur,
-                blacklist: [],
-                limit: 24,
-                tags: row.tags,
-                baseUrl: urlStore.e621Url,
-                mode: siteMode.activeMode,
-                page: 1,
-                auth: toRaw(account.auth),
-                userId: account.userId,
-                sfwOnly: postsStore.sfwOnly,
-                ...(siteMode.activeMode === "unified"
-                  ? {
-                      unified: JSON.parse(
-                        JSON.stringify(buildUnifiedFetchArgs(main.$state)),
-                      ),
-                    }
-                  : {}),
-              });
+              return api.getPosts(
+                toRaw({
+                  blacklistMode: BlacklistMode.blur,
+                  blacklist: [],
+                  limit: 24,
+                  tags: row.tags,
+                  baseUrl: urlStore.e621Url,
+                  mode: siteMode.activeMode,
+                  page: 1,
+                  auth: toRaw(account.auth),
+                  userId: toRaw(account.userId),
+                  sfwOnly: toRaw(postsStore.sfwOnly),
+                  ...(siteMode.activeMode === "unified"
+                    ? {
+                        unified: toRaw(
+                          buildUnifiedFetchArgs(main.$state),
+                        ),
+                      }
+                    : {}),
+                }),
+              );
             }
           : undefined,
     });
