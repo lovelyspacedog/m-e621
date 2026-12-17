@@ -1,6 +1,6 @@
 # PawDeck — Grok manual acceptance (post–browser QA fix)
 
-**Purpose:** Verify deploy **`2fe3101`** (or newer; must be ≥ `2fe3101` for A/C fixes; `27bf6f6` was first pass) from [BROWSER-BUGS-CHECKLIST.md](./BROWSER-BUGS-CHECKLIST.md).  
+**Purpose:** Verify deploy **`ace842c`** (or newer; **C** needs ≥ `ace842c`; **A** needs ≥ `2fe3101`) from [BROWSER-BUGS-CHECKLIST.md](./BROWSER-BUGS-CHECKLIST.md).  
 **Target:** `https://pawdeck.tonypup.box.ca`  
 **Profile:** Signed-in recommended for Suggester; Wake-up only needs gallery saved searches on the active profile.
 
@@ -16,8 +16,8 @@
 
 | Step | Expected |
 | --- | --- |
-| Unregister service worker → hard reload | Landing shows build **2FE3101** (or newer matching live deploy) |
-| If build &lt; `2fe3101` for A/C retest | **STOP** — stale bundle; clear site data and reload |
+| Unregister service worker → hard reload | Landing shows **ACE842C** or newer for full A+C retest |
+| If build &lt; `ace842c` when testing **C** | **STOP** — stale bundle; clear site data and reload |
 | Optional: import `pawdeck-config.json` | Account shows verified logins (for test **D** only) |
 
 ---
