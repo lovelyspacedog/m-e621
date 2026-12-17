@@ -1,6 +1,6 @@
 # PawDeck — Grok manual acceptance (post–browser QA fix)
 
-**Purpose:** Verify deploy **`d1f4e3a`** (or newer; **C** needs ≥ `d1f4e3a`; **A** needs ≥ `2fe3101`) from [BROWSER-BUGS-CHECKLIST.md](./BROWSER-BUGS-CHECKLIST.md).  
+**Purpose:** Verify deploy **`750e35c`** (or newer; **C** needs ≥ `750e35c`; **A** needs ≥ `2fe3101`) from [BROWSER-BUGS-CHECKLIST.md](./BROWSER-BUGS-CHECKLIST.md).  
 **Target:** `https://pawdeck.tonypup.box.ca`  
 **Profile:** Signed-in recommended for Suggester; Wake-up only needs gallery saved searches on the active profile.
 
@@ -17,7 +17,7 @@
 | Step | Expected |
 | --- | --- |
 | Unregister service worker → hard reload | Landing shows **ACE842C** or newer for full A+C retest |
-| If build &lt; `d1f4e3a` when testing **C** | **STOP** — stale bundle; unregister SW + hard reload |
+| If build &lt; `750e35c` when testing **C** | **STOP** — stale bundle; unregister SW + hard reload |
 | Optional: import `pawdeck-config.json` | Account shows verified logins (for test **D** only) |
 
 ---
