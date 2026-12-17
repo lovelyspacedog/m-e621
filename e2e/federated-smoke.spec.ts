@@ -74,11 +74,10 @@ test.describe("Federated smoke", () => {
 
     await page.getByRole("button", { name: /^Downloads$/i }).click();
     await page.getByRole("button", { name: /Change destination/i }).click();
-    await expect(page.getByRole("heading", { name: /Post settings/i })).toBeVisible({
+    await expect(page.getByText("Save Locally destination", { exact: true })).toBeVisible({
       timeout: 10_000,
     });
-
-    await expect(page).toHaveURL(/settings=posts/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/settings=posts/);
     await expect(page).toHaveURL(/fed=1/);
     await expect(page).toHaveURL(/tags=wolf/);
   });

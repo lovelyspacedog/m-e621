@@ -6,7 +6,7 @@ import { computed, inject, reactive, type InjectionKey } from "vue";
 import { locationQueryToRaw } from "@/misc/util/federatedShareLink";
 import {
   replaceCurrentRouteQuery,
-  routeQueryReplaceTarget,
+  replaceCurrentRouteQueryRaw,
 } from "@/misc/util/routeQueryNav";
 import type { LocationQuery, RouteLocationRaw, Router } from "vue-router";
 
@@ -154,11 +154,9 @@ function stripSettingsQuery() {
   const query = locationQueryToRaw(current.query);
   delete query.settings;
   syncingQuery = true;
-  void router
-    .replace(routeQueryReplaceTarget(router, query))
-    .finally(() => {
-      syncingQuery = false;
-    });
+  void replaceCurrentRouteQueryRaw(router, query).finally(() => {
+    syncingQuery = false;
+  });
 }
 
 async function writeSettingsQuery(section: string) {

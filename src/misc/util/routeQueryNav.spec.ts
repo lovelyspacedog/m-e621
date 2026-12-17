@@ -15,8 +15,8 @@ const mockRouter = (query: Record<string, string>, path = "/posts") => {
   };
   return {
     currentRoute: { value: currentRoute },
-    replace: vi.fn(async (loc) => loc),
-    push: vi.fn(async (loc) => loc),
+    replace: vi.fn(async () => undefined),
+    push: vi.fn(async () => undefined),
   };
 };
 

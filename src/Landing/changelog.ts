@@ -18,7 +18,8 @@ export const changelogSections: ChangelogSection[] = [
     date: "2026-12-16",
     title: "Browser QA fixes (round 4)",
     items: [
-      "Federated Posts: Settings overlay and command-palette navigations now pass the active route name/path when updating query params (fixes missing `settings=` and stuck tags on fed URLs)",
+      "Federated Posts: Settings overlay and command-palette navigations pass the active route name/path when updating query params",
+      "All Posts query updates share one navigation queue so Settings `settings=` is not cancelled by concurrent tag/page replaces",
     ],
   },
   {

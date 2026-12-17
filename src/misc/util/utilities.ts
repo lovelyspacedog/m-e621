@@ -1,5 +1,8 @@
 import { PRESERVED_ROUTE_QUERY_KEYS } from "@/misc/util/federatedShareLink";
-import { routeQueryReplaceTarget } from "@/misc/util/routeQueryNav";
+import {
+  enqueueRouteQueryMutation,
+  routeQueryReplaceTarget,
+} from "@/misc/util/routeQueryNav";
 import { useRouter, type LocationQueryRaw } from "vue-router";
 import { useMainStore } from "@/services/state";
 import { APP_NAME } from "./brand";
@@ -48,11 +51,6 @@ export const categoryIdToCategoryName = (id: number) => {
 export const useRouterQueryHelpers = () => {
   const router = useRouter();
 
-  // Serialize navigations so concurrent tag/page updates cannot overwrite each
-  // other with a stale merge of router.currentRoute (H2). Use replace so page
-  // bumps do not pollute browser history (H1).
-  let pending: Promise<void> = Promise.resolve();
-
   const replaceQuery = async (
     build: (current: Record<string, string | string[] | null | undefined>) => Record<
       string,
@@ -77,8 +75,7 @@ export const useRouterQueryHelpers = () => {
       }
       await router.replace(routeQueryReplaceTarget(router, merged));
     };
-    pending = pending.then(run, run);
-    return pending;
+    return enqueueRouteQueryMutation(run);
   };
 
   const updateRouterQuery = async (newQuery: {
