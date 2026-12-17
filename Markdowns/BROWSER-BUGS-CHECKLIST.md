@@ -38,7 +38,7 @@ Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes
 - [x] **Likely cause:** Command palette (and similar) `router.push({ query: { tags } })` replaced the whole query, dropping `settings` and `fed=1`.
 - [x] **Fix:** `mergeRouteQueryPreserving` in `federatedShareLink.ts`; Command palette merges preserved keys when navigating with a partial `query`.
 - [x] **Touch:** `src/misc/util/federatedShareLink.ts`, `src/misc/components/CommandPalette.vue`, `federatedShareLink.spec.ts`.
-- [~] **Acceptance:** Round 3 (`mergeLocationQuery` + fed share dedupe) — Grok retest **C** pending.
+- [~] **Acceptance:** Round 4 (explicit `name`/`path` on query `replace`/`push`) — Grok retest **C** on ≥ `750e35c`.
 
 ---
 
