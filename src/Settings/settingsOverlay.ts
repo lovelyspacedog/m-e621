@@ -3,7 +3,11 @@
  * full-page /settings* routes.
  */
 import { computed, inject, reactive, type InjectionKey } from "vue";
-import { locationQueryToRaw, mergeLocationQuery } from "@/misc/util/federatedShareLink";
+import { locationQueryToRaw } from "@/misc/util/federatedShareLink";
+import {
+  replaceCurrentRouteQuery,
+  routeQueryReplaceTarget,
+} from "@/misc/util/routeQueryNav";
 import type { LocationQuery, RouteLocationRaw, Router } from "vue-router";
 
 export type SettingsOverlayNav = {
@@ -150,28 +154,25 @@ function stripSettingsQuery() {
   const query = locationQueryToRaw(current.query);
   delete query.settings;
   syncingQuery = true;
-  void router.replace({ query, hash: current.hash }).finally(() => {
-    syncingQuery = false;
-  });
+  void router
+    .replace(routeQueryReplaceTarget(router, query))
+    .finally(() => {
+      syncingQuery = false;
+    });
 }
 
-function writeSettingsQuery(section: string) {
+async function writeSettingsQuery(section: string) {
   if (!router) return;
   const current = router.currentRoute.value;
   if (current.path.startsWith("/settings")) return;
   const value = queryValueForSection(section);
   if (current.query.settings === value) return;
   syncingQuery = true;
-  void router
-    .replace({
-      query: mergeLocationQuery(current.query as LocationQuery, {
-        settings: value,
-      }),
-      hash: current.hash,
-    })
-    .finally(() => {
-      syncingQuery = false;
-    });
+  try {
+    await replaceCurrentRouteQuery(router, { settings: value });
+  } finally {
+    syncingQuery = false;
+  }
 }
 
 export function isSettingsQuerySyncing() {
@@ -188,7 +189,7 @@ export function openSettings(to?: RouteLocationRaw | string | null) {
   state.open = true;
   state.section = section || "hub";
   state.hash = hash || "";
-  writeSettingsQuery(state.section);
+  void writeSettingsQuery(state.section);
   queueHashScroll(state.hash);
 }
 
@@ -214,7 +215,7 @@ export function navigateSettings(section: string, hash = "") {
   state.open = true;
   state.section = section || "hub";
   state.hash = hash || "";
-  writeSettingsQuery(state.section);
+  void writeSettingsQuery(state.section);
   queueHashScroll(state.hash);
 }
 

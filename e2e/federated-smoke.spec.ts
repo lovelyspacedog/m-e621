@@ -58,4 +58,28 @@ test.describe("Federated smoke", () => {
     });
     await expect(page.getByText("Copy Federated link", { exact: true })).toBeVisible();
   });
+
+  test("fed URL gains settings=posts when opening save destination", async ({
+    page,
+  }) => {
+    await seedPersistedState(page, federatedSeedState());
+    await page.goto("/#/home");
+    await expect(page.getByText("Continue reading", { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+    await page.goto("/#/posts?tags=wolf&fed=1&sites=e621,blep");
+    await expect(page.getByText("Federated source", { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+
+    await page.getByRole("button", { name: /^Downloads$/i }).click();
+    await page.getByRole("button", { name: /Change destination/i }).click();
+    await expect(page.getByRole("heading", { name: /Post settings/i })).toBeVisible({
+      timeout: 10_000,
+    });
+
+    await expect(page).toHaveURL(/settings=posts/, { timeout: 10_000 });
+    await expect(page).toHaveURL(/fed=1/);
+    await expect(page).toHaveURL(/tags=wolf/);
+  });
 });

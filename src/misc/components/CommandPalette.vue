@@ -53,7 +53,7 @@ import {
   filterCommandPaletteItems,
   type CommandPaletteItem,
 } from "@/misc/util/commandPalette";
-import { mergeLocationQuery } from "@/misc/util/federatedShareLink";
+import { pushRouteQueryPatch } from "@/misc/util/routeQueryNav";
 import { modeSupportsDiscoveryTools } from "@/misc/util/siteCapabilities";
 import { openSettings } from "@/Settings/settingsOverlay";
 import { unifiedChildLabel } from "@/misc/util/postOrigin";
@@ -65,7 +65,7 @@ import {
 } from "@/services";
 import { commandPaletteBus } from "@/misc/util/commandPaletteBus";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
-import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
+import { useRouter, type RouteLocationRaw } from "vue-router";
 import { useDisplay } from "vuetify";
 
 const open = ref(false);
@@ -73,7 +73,6 @@ const query = ref("");
 const highlight = ref(0);
 const inputRef = ref<{ focus: () => void } | null>(null);
 const router = useRouter();
-const route = useRoute();
 const siteMode = useSiteModeStore();
 const savedSearch = useSavedSearchStore();
 const savedPosts = useSavedPostsStore();
@@ -137,9 +136,9 @@ const activate = async (item: CommandPaletteItem) => {
   if (item.to) {
     const dest = item.to as RouteLocationRaw;
     if (typeof dest === "object" && dest !== null && "query" in dest) {
-      await router.push({
-        ...dest,
-        query: mergeLocationQuery(route.query, dest.query ?? {}),
+      await pushRouteQueryPatch(router, {
+        name: typeof dest.name === "string" ? dest.name : undefined,
+        query: dest.query as Record<string, string | undefined>,
       });
       return;
     }

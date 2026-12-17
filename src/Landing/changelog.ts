@@ -16,6 +16,13 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Browser QA fixes (round 4)",
+    items: [
+      "Federated Posts: Settings overlay and command-palette navigations now pass the active route name/path when updating query params (fixes missing `settings=` and stuck tags on fed URLs)",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Browser QA fixes (round 3)",
     items: [
       "Federated share links (`fed=1`): opening Settings or a saved search from the command palette keeps `tags` and adds `settings` without resetting the feed",
