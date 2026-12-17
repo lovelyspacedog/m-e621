@@ -16,6 +16,14 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Browser QA fixes (round 2)",
+    items: [
+      "Saved-search Wake-up: worker fetch uses deep plain args and per-profile auth (fixes remaining Comlink clone errors on Check)",
+      "Posts query updates and opening Settings keep Federated share params (`fed`, `sites`, layout flags) when the URL already had them",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Browser QA fixes",
     items: [
       "Saved-search Wake-up Check no longer fails with a worker clone error when refreshing +N on gallery saved searches",

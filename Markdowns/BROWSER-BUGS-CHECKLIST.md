@@ -1,6 +1,7 @@
 # PawDeck — browser QA bugs (tracked)
 
-From full MCP/Grok checklist run **2026-12-16** on `https://pawdeck.tonypup.box.ca` · build **fff5c7b**.  
+From full MCP/Grok checklist run **2026-12-16** on `https://pawdeck.tonypup.box.ca` · pre-fix build **fff5c7b** · fix ship **`27bf6f6`**.  
+**Grok re-verify:** [GROK-ACCEPTANCE-TESTS.md](./GROK-ACCEPTANCE-TESTS.md) (tests **A–F**).  
 Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes upstream (FA Cloudflare), agent env limits (no folder picker / offline DevTools), and checklist wording drift.
 
 **Status:** `[ ]` open · `[~]` in progress · `[x]` fixed · `[?]` needs local repro
@@ -92,4 +93,5 @@ Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes
 | Date | Change |
 | --- | --- |
 | 2026-12-16 | Initial list from Grok full checklist triage (build fff5c7b). |
-| 2026-12-16 | Fixes: Wake-up `toRaw` getPosts; sidebar applogo VT; palette query preserve; Suggester timeout + plain unified; Saved collection URL sync. |
+| 2026-12-16 | Fixes: Wake-up `toRaw` getPosts; sidebar applogo VT; palette query preserve; Suggester timeout + plain unified; Saved collection URL sync. Shipped `27bf6f6`. |
+| 2026-12-16 | Added `GROK-ACCEPTANCE-TESTS.md` for post-ship manual accept A–F. |

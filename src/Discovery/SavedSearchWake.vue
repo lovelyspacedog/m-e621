@@ -145,8 +145,10 @@ import { checkSavedSearchWake } from "@/misc/util/savedSearchWakeCheck";
 import { getApiService } from "@/worker/services";
 import { BlacklistMode } from "@/services/types";
 import { useHead } from "@unhead/vue";
-import { computed, onMounted, reactive, toRaw, watch } from "vue";
-import { buildUnifiedFetchArgs } from "@/misc/util/postOrigin";
+import { computed, onMounted, reactive, watch } from "vue";
+import { authFromAccount, buildUnifiedFetchArgs } from "@/misc/util/postOrigin";
+import { ensureSiteProfile } from "@/services/siteProfiles";
+import { plainWorkerArgs } from "@/misc/util/workerTransfer";
 import { useRouter } from "vue-router";
 
 useHead({ title: "Saved-search Wake-up" });
@@ -276,24 +278,23 @@ const checkOne = async (row: WakeRow) => {
         siteMode.activeMode !== "local"
           ? async () => {
               const api = await getApiService();
+              const mode = siteMode.activeMode;
+              const profile = ensureSiteProfile(main.$state, mode);
               return api.getPosts(
-                toRaw({
-                  blacklistMode: BlacklistMode.blur,
-                  blacklist: [],
-                  limit: 24,
-                  tags: row.tags,
-                  baseUrl: urlStore.e621Url,
-                  mode: siteMode.activeMode,
+                plainWorkerArgs({
                   page: 1,
-                  auth: toRaw(account.auth),
-                  userId: toRaw(account.userId),
-                  sfwOnly: toRaw(postsStore.sfwOnly),
-                  ...(siteMode.activeMode === "unified"
-                    ? {
-                        unified: toRaw(
-                          buildUnifiedFetchArgs(main.$state),
-                        ),
-                      }
+                  limit: 24,
+                  tags: [...row.tags],
+                  blacklist: profile.blacklist?.tags || [],
+                  blacklistMode: profile.blacklist?.mode || BlacklistMode.blur,
+                  auth: authFromAccount(mode, profile.account),
+                  userId: account.userId ?? null,
+                  baseUrl: profile.baseUrl || urlStore.e621Url,
+                  mode,
+                  sfwOnly: postsStore.sfwOnly,
+                  mergeSlot: "side" as const,
+                  ...(mode === "unified"
+                    ? { unified: buildUnifiedFetchArgs(main.$state) }
                     : {}),
                 }),
               );

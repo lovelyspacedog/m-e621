@@ -10,8 +10,10 @@ import {
 } from "@/services";
 import { useSiteModeStore } from "@/services/SiteModeStore";
 import { BlacklistMode } from "@/services/types";
+import { authFromAccount, buildUnifiedFetchArgs } from "@/misc/util/postOrigin";
+import { ensureSiteProfile } from "@/services/siteProfiles";
+import { plainWorkerArgs } from "@/misc/util/workerTransfer";
 import { getApiService } from "@/worker/services";
-import { toRaw } from "vue";
 
 /** Background saved-search wake refresh (sidebar + tray). */
 export const runStaleSavedSearchWakeChecks = async (opts?: {
@@ -55,27 +57,26 @@ export const runStaleSavedSearchWakeChecks = async (opts?: {
           siteMode.activeMode !== "local"
             ? async () => {
                 const api = await getApiService();
-                return api.getPosts({
-                  blacklistMode: BlacklistMode.blur,
-                  blacklist: [],
-                  limit: 24,
-                  tags: entry.tags,
-                  baseUrl: urlStore.e621Url,
-                  mode: siteMode.activeMode,
-                  page: 1,
-                  auth: toRaw(account.auth),
-                  userId: account.userId,
-                  sfwOnly: postsStore.sfwOnly,
-                  ...(siteMode.activeMode === "unified"
-                    ? {
-                        unified: toRaw(
-                          (
-                            await import("@/misc/util/postOrigin")
-                          ).buildUnifiedFetchArgs(main.$state),
-                        ),
-                      }
-                    : {}),
-                });
+                const mode = siteMode.activeMode;
+                const profile = ensureSiteProfile(main.$state, mode);
+                return api.getPosts(
+                  plainWorkerArgs({
+                    page: 1,
+                    limit: 24,
+                    tags: [...entry.tags],
+                    blacklist: profile.blacklist?.tags || [],
+                    blacklistMode: profile.blacklist?.mode || BlacklistMode.blur,
+                    auth: authFromAccount(mode, profile.account),
+                    userId: account.userId ?? null,
+                    baseUrl: profile.baseUrl || urlStore.e621Url,
+                    mode,
+                    sfwOnly: postsStore.sfwOnly,
+                    mergeSlot: "side" as const,
+                    ...(mode === "unified"
+                      ? { unified: buildUnifiedFetchArgs(main.$state) }
+                      : {}),
+                  }),
+                );
               }
             : undefined,
       });
