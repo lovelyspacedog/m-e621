@@ -1,7 +1,7 @@
 # PawDeck — browser QA bugs (tracked)
 
 From full MCP/Grok checklist run **2026-12-16** on `https://pawdeck.tonypup.box.ca` · pre-fix build **fff5c7b** · fix ship **`27bf6f6`**.  
-**Grok re-verify:** [GROK-ACCEPTANCE-TESTS.md](./GROK-ACCEPTANCE-TESTS.md) (tests **A–F**).  
+**Grok re-verify:** [GROK-ACCEPTANCE-TESTS.md](./GROK-ACCEPTANCE-TESTS.md) — **ACCEPT run 5** on **`b95d28a`** (2026-12-16), A–F pass.  
 Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes upstream (FA Cloudflare), agent env limits (no folder picker / offline DevTools), and checklist wording drift.
 
 **Status:** `[ ]` open · `[~]` in progress · `[x]` fixed · `[?]` needs local repro
@@ -16,8 +16,8 @@ Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes
 - [x] **Symptom:** Row status / snackbar: `Failed to execute 'postMessage' on 'MessagePort': [object Object] could not be cloned.`
 - [x] **Fix:** `SavedSearchWake.vue` — `getPosts(toRaw({ … }))`, `toRaw` on `userId` / `sfwOnly` / unified args (matches `runStaleSavedSearchWake.ts` + Home artist Check).
 - [x] **Touch:** `src/Discovery/SavedSearchWake.vue`.
-- [ ] **Acceptance:** Re-run Wake-up Check all on deploy; no clone error.
-- [ ] **Evidence:** `saved-wake-postmessage-clone-error.png` (Grok run).
+- [x] **Acceptance:** Grok A on `b95d28a` — caught up, no clone error.
+- [x] **Evidence:** `run5-A-e621.png`, `run5-A-federated.png` (prior: `saved-wake-postmessage-clone-error.png`).
 
 ---
 
@@ -27,7 +27,7 @@ Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes
 - [x] **Symptom:** `Unexpected duplicate view-transition-name: applogo` (×2 on reload).
 - [x] **Fix:** Landing hero keeps `applogo`; sidebar logo in `App.vue` no longer uses the same transition name (`viewTransition.ts`: landing owns `applogo`).
 - [x] **Touch:** `src/App.vue`, `src/Landing/LandingPage.vue`.
-- [ ] **Acceptance:** Reload landing — no duplicate-name warning.
+- [x] **Acceptance:** Grok B on `b95d28a` — clean console (`run5-B-landing.png`).
 
 ---
 
@@ -38,16 +38,16 @@ Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes
 - [x] **Likely cause:** Command palette (and similar) `router.push({ query: { tags } })` replaced the whole query, dropping `settings` and `fed=1`.
 - [x] **Fix:** `mergeRouteQueryPreserving` in `federatedShareLink.ts`; Command palette merges preserved keys when navigating with a partial `query`.
 - [x] **Touch:** `src/misc/util/federatedShareLink.ts`, `src/misc/components/CommandPalette.vue`, `federatedShareLink.spec.ts`.
-- [~] **Acceptance:** Round 4 (route target + shared query nav queue) — Grok retest **C** on ≥ `b95d28a`.
+- [x] **Acceptance:** Grok C on `b95d28a` — `settings=posts`, palette with/without overlay (`run5-C2.png`, `run5-C3-*.png`).
 
 ---
 
 ### 4. Federated Post Suggester stuck loading (>40s)
 
 - [x] **Mitigation:** `SuggesterResult.vue` — 120s timeout with error message; plain-object unified fetch args for worker (`JSON.parse(JSON.stringify(buildUnifiedFetchArgs))`).
-- [ ] **Repro:** Federated → Suggester → own favorites; confirm completes or shows timeout/error (not silent spinner).
+- [x] **Repro:** Federated → Suggester → own favorites.
 - [x] **Touch:** `src/Suggester/SuggesterResult.vue`.
-- [ ] **Acceptance:** No unbounded spinner; underlying slow-child hangs may still need worker-level timeouts later.
+- [x] **Acceptance:** Grok D on `b95d28a` — ~15s to result (`run5-D-result.png`).
 
 ---
 
@@ -55,8 +55,8 @@ Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes
 
 - [x] **Router guard:** Already redirects `tailspace` + e621-shaped routes → `TailspacePosts`.
 - [x] **Command palette:** Already omits tools when `!modeSupportsDiscoveryTools` (Tailspace/News/u18chan).
-- [?] **Grok report:** Likely wrong active mode or pre-fix build — re-run Tailspace → palette must not list Post Suggester; direct `/#/suggester` must land on `/#/tailspace/posts`.
-- [ ] **Evidence:** `tailspace-suggester-not-redirected.png`.
+- [x] **Grok:** Tailspace → `/#/tailspace/posts`; palette omits Suggester (`b95d28a`, `run5-E-palette.png`).
+- [x] **Evidence:** prior `tailspace-suggester-not-redirected.png` superseded by run 5.
 
 ---
 
@@ -64,7 +64,7 @@ Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes
 
 - [x] **Fix:** `selectCollection` in `SavedPostsPage.vue` calls `router.replace({ query })` with `collection` / `resume` when applicable.
 - [x] **Touch:** `src/Post/SavedPostsPage.vue`.
-- [ ] **Acceptance:** Sidebar collection click updates URL; Home `?collection=…&resume=1` unchanged.
+- [x] **Acceptance:** Grok F on `b95d28a` — `?collection=` + sidebar All saved (`run5-F-collection.png`).
 
 ---
 
@@ -81,10 +81,10 @@ Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes
 
 1. ~~**#1** Wake-up Comlink~~ — shipped in tree (pending deploy verify).  
 2. ~~**#2** `applogo` duplicate~~ — shipped.  
-3. ~~**#3** query preserve~~ — shipped (palette); verify manually.  
-4. **#4** — timeout shipped; deep hang fix optional.  
-5. **#5** — no code change; re-test agent.  
-6. ~~**#6** collection URL~~ — shipped.
+3. ~~**#3** query preserve + nav queue~~ — Grok C pass `b95d28a`.  
+4. ~~**#4** Suggester~~ — Grok D pass.  
+5. ~~**#5** Tailspace guard~~ — Grok E pass.  
+6. ~~**#6** collection URL~~ — Grok F pass.
 
 ---
 
@@ -95,3 +95,4 @@ Full run notes: agent report `pawdeck-full-checklist-status.md`. Triage excludes
 | 2026-12-16 | Initial list from Grok full checklist triage (build fff5c7b). |
 | 2026-12-16 | Fixes: Wake-up `toRaw` getPosts; sidebar applogo VT; palette query preserve; Suggester timeout + plain unified; Saved collection URL sync. Shipped `27bf6f6`. |
 | 2026-12-16 | Added `GROK-ACCEPTANCE-TESTS.md` for post-ship manual accept A–F. |
+| 2026-12-16 | **Grok run 5 ACCEPT** on `b95d28a` — A–F pass; browser QA arc closed. |

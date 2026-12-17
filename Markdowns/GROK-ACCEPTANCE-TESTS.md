@@ -16,7 +16,7 @@
 
 | Step | Expected |
 | --- | --- |
-| Unregister service worker → hard reload | Landing shows **ACE842C** or newer for full A+C retest |
+| Unregister service worker → hard reload | Landing shows **B95D28A** or newer for full A–F |
 | If build &lt; `b95d28a` when testing **C** | **STOP** — stale bundle; unregister SW + hard reload |
 | Optional: import `pawdeck-config.json` | Account shows verified logins (for test **D** only) |
 
@@ -133,7 +133,7 @@ Profile: guest | signed-in
 
 Failures (screenshots / URLs):
 
-Ship recommendation: PASS all of A–F → accept 27bf6f6 QA fixes; any FAIL → note which fix regressed.
+Ship recommendation: PASS all of A–F → **ACCEPT** browser QA arc; any FAIL → note which fix regressed.
 ```
 
 ---
@@ -153,6 +153,28 @@ Ship recommendation: PASS all of A–F → accept 27bf6f6 QA fixes; any FAIL →
 
 **Run 2 (`2fe3101`):** A pass; C fail (settings not in URL; palette dead with `fed=1`). **Round 3** fixes `mergeLocationQuery` + skip redundant `applyFederatedShare` — retest **C** only unless full regression wanted.
 
+**Run 3 (`687b2a0` / `ace842c`):** C fail unchanged (no `settings=posts`; palette no-op with overlay open).
+
+**Run 4 (`750e35c`):** C still fail (explicit route target; cancelled navigation diagnosed).
+
+---
+
+## Run 5 — **ACCEPT** (`b95d28a`, 2026-12-16, signed-in)
+
+| Test | Result | Notes |
+| --- | --- | --- |
+| Prep | pass | SW unregister + hard reload → **B95D28A** |
+| A Wake-up | **PASS** | e621 Hot + Popular Today caught up; Federated “Grok accept fed” ~3s; no console errors |
+| B applogo VT | **PASS** | No duplicate `applogo` warning |
+| C palette query | **PASS** | C2 `settings=posts` + fed/tags kept; C3 overlay wolf→fox+`rating:safe`; control with overlay closed; C4 Esc clears `settings` |
+| D Federated Suggester | **PASS** | ~15s to result route with scored feed |
+| E Tailspace guard | **PASS** | `/#/tailspace/posts`; palette omits Suggester |
+| F Saved collection URL | **PASS** | `?collection=` deep link + sidebar → All saved |
+
+**Ship recommendation:** **ACCEPT** — A–F pass on `b95d28a`. Console noise only external (e621 static CORS, FA 503, Weasyl 403, Furbooru 400).
+
+Screenshots: `pawdeck-acceptance-shots/run5-*.png` (A, B, C2, C3, D, E, F).
+
 ---
 
 ## Changelog
@@ -161,3 +183,4 @@ Ship recommendation: PASS all of A–F → accept 27bf6f6 QA fixes; any FAIL →
 | --- | --- |
 | 2026-12-16 | Acceptance sheet for Grok; targets commit `27bf6f6` browser QA fix ship. |
 | 2026-12-16 | Grok run: A/C fail, B/D/E/F pass; follow-up fixes documented above. |
+| 2026-12-16 | **Run 5 ACCEPT** on `b95d28a` — full A–F pass (signed-in profile). |
