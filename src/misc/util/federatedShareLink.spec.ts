@@ -3,7 +3,8 @@ import {
   buildFederatedShareHref,
   federatedShareQueryFromState,
   isFederatedShareQuery,
-  mergeRouteQueryPreserving,
+  federatedSharePayloadEquals,
+  mergeLocationQuery,
   parseFederatedShareQuery,
 } from "./federatedShareLink";
 import { defaultUnifiedSites } from "@/services/types";
@@ -43,19 +44,45 @@ describe("federatedShareLink", () => {
     expect(href).toContain("tags=order");
   });
 
-  it("mergeRouteQueryPreserving keeps settings and fed when merging partial query", () => {
+  it("mergeLocationQuery keeps tags and fed when patch only changes tags", () => {
     const current = {
       fed: "1",
       sites: "e621,blep",
       settings: "posts",
       tags: "wolf",
     } as LocationQuery;
-    const merged = mergeRouteQueryPreserving(current, { tags: "fox" });
+    const merged = mergeLocationQuery(current, { tags: "fox" });
     expect(merged).toEqual({
       tags: "fox",
       fed: "1",
       sites: "e621,blep",
       settings: "posts",
     });
+  });
+
+  it("mergeLocationQuery adds settings without dropping tags or fed", () => {
+    const current = {
+      fed: "1",
+      sites: "e621,blep",
+      tags: "wolf",
+    } as LocationQuery;
+    const merged = mergeLocationQuery(current, { settings: "posts" });
+    expect(merged.tags).toBe("wolf");
+    expect(merged.fed).toBe("1");
+    expect(merged.settings).toBe("posts");
+  });
+
+  it("federatedSharePayloadEquals ignores tag-only URL changes", () => {
+    const sites = defaultUnifiedSites();
+    const a = {
+      sites,
+      feedSource: "search" as const,
+      includeTailspaceComics: true,
+      layout: {},
+    };
+    expect(federatedSharePayloadEquals(a, { ...a, layout: { feedLayout: "grid" } })).toBe(
+      false,
+    );
+    expect(federatedSharePayloadEquals(a, { ...a })).toBe(true);
   });
 });

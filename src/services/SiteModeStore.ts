@@ -12,7 +12,11 @@ import { isVideoChildMode, isVideoMode, videoModeSelectable, defaultVideoSites, 
 import { useMainStore } from "./state";
 import { useSnackbarStore } from "./SnackbarStore";
 import type { FederatedSharePayload } from "@/misc/util/federatedShareLink";
-import { applyFederatedShareToMain } from "@/misc/util/federatedShareLink";
+import {
+  applyFederatedShareToMain,
+  federatedSharePayloadEquals,
+  federatedSharePayloadFromMain,
+} from "@/misc/util/federatedShareLink";
 import type { ButtonType, SiteMode, UnifiedChildMode, UnifiedFeedSource, VideoChildMode } from "./types";
 import { SITE_MODE_URLS, UNIFIED_CHILD_MODES, defaultUnifiedSites } from "./types";
 import {
@@ -245,8 +249,17 @@ export const useSiteModeStore = defineStore("site-mode", () => {
   };
 
   const applyFederatedShare = (payload: FederatedSharePayload) => {
-    applyFederatedShareToMain(main.$state, payload);
     const wasUnified = main.activeMode === "unified";
+    if (
+      wasUnified &&
+      federatedSharePayloadEquals(
+        federatedSharePayloadFromMain(main.$state),
+        payload,
+      )
+    ) {
+      return;
+    }
+    applyFederatedShareToMain(main.$state, payload);
     if (!wasUnified) {
       setMode("unified", { silent: true });
       return;

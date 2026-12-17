@@ -123,7 +123,7 @@ export const buildFederatedShareHref = (
   return `${window.location.origin}${window.location.pathname}${resolved.href}`;
 };
 
-/** Keys kept when palette/nav replaces `query` with a partial object. */
+/** Keys kept when a router replace would otherwise drop federated/settings state. */
 export const PRESERVED_ROUTE_QUERY_KEYS = [
   "settings",
   FEDERATED_SHARE_FLAG,
@@ -135,18 +135,66 @@ export const PRESERVED_ROUTE_QUERY_KEYS = [
   "tc",
 ] as const;
 
-export const mergeRouteQueryPreserving = (
+export const locationQueryToRaw = (query: LocationQuery): LocationQueryRaw => {
+  const out: LocationQueryRaw = {};
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === null) continue;
+    out[key] = value as string | string[];
+  }
+  return out;
+};
+
+/** Merge `patch` onto the full current query (keeps `tags`, `page`, etc.). */
+export const mergeLocationQuery = (
   current: LocationQuery,
-  next: LocationQueryRaw | undefined,
+  patch: LocationQueryRaw,
 ): LocationQueryRaw => {
-  const merged: LocationQueryRaw = { ...(next || {}) };
+  const merged: LocationQueryRaw = {
+    ...locationQueryToRaw(current),
+    ...patch,
+  };
   for (const key of PRESERVED_ROUTE_QUERY_KEYS) {
-    if (key in merged) continue;
+    if (key in patch) continue;
     const raw = current[key];
     if (raw === undefined || raw === null) continue;
-    merged[key] = raw;
+    merged[key] = raw as string | string[];
   }
   return merged;
+};
+
+/** @deprecated Use mergeLocationQuery */
+export const mergeRouteQueryPreserving = mergeLocationQuery;
+
+export const federatedSharePayloadFromMain = (
+  main: ISettingsServiceState,
+): FederatedSharePayload => {
+  const unified = main.profiles.unified ?? createEmptySiteProfile("unified");
+  return {
+    sites: { ...(unified.unifiedSites || defaultUnifiedSites()) },
+    feedSource: unified.unifiedFeedSource ?? "search",
+    includeTailspaceComics: unified.unifiedIncludeTailspaceComics !== false,
+    layout: {
+      feedLayout: main.posts.feedLayout,
+      fullWidthFeed: main.posts.fullWidthFeed,
+      compactCards: main.posts.compactCards,
+    },
+  };
+};
+
+export const federatedSharePayloadEquals = (
+  a: FederatedSharePayload,
+  b: FederatedSharePayload,
+): boolean => {
+  if (a.feedSource !== b.feedSource) return false;
+  if (a.includeTailspaceComics !== b.includeTailspaceComics) return false;
+  for (const mode of UNIFIED_CHILD_MODES) {
+    if (!!a.sites[mode] !== !!b.sites[mode]) return false;
+  }
+  return (
+    a.layout.feedLayout === b.layout.feedLayout &&
+    !!a.layout.fullWidthFeed === !!b.layout.fullWidthFeed &&
+    !!a.layout.compactCards === !!b.layout.compactCards
+  );
 };
 
 export const applyFederatedShareToMain = (

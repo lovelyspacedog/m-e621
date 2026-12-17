@@ -3,7 +3,7 @@
  * full-page /settings* routes.
  */
 import { computed, inject, reactive, type InjectionKey } from "vue";
-import { mergeRouteQueryPreserving } from "@/misc/util/federatedShareLink";
+import { locationQueryToRaw, mergeLocationQuery } from "@/misc/util/federatedShareLink";
 import type { LocationQuery, RouteLocationRaw, Router } from "vue-router";
 
 export type SettingsOverlayNav = {
@@ -147,7 +147,7 @@ function stripSettingsQuery() {
   if (!router) return;
   const current = router.currentRoute.value;
   if (!("settings" in current.query)) return;
-  const query = { ...current.query };
+  const query = locationQueryToRaw(current.query);
   delete query.settings;
   syncingQuery = true;
   void router.replace({ query, hash: current.hash }).finally(() => {
@@ -164,7 +164,7 @@ function writeSettingsQuery(section: string) {
   syncingQuery = true;
   void router
     .replace({
-      query: mergeRouteQueryPreserving(current.query as LocationQuery, {
+      query: mergeLocationQuery(current.query as LocationQuery, {
         settings: value,
       }),
       hash: current.hash,

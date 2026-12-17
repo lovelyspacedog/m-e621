@@ -16,6 +16,14 @@ export interface ChangelogSection {
 export const changelogSections: ChangelogSection[] = [
   {
     date: "2026-12-16",
+    title: "Browser QA fixes (round 3)",
+    items: [
+      "Federated share links (`fed=1`): opening Settings or a saved search from the command palette keeps `tags` and adds `settings` without resetting the feed",
+      "Navigating on a fed URL no longer re-triggers Federated setup when site toggles and layout already match (palette tag changes work again)",
+    ],
+  },
+  {
+    date: "2026-12-16",
     title: "Browser QA fixes (round 2)",
     items: [
       "Saved-search Wake-up: worker fetch uses deep plain args and per-profile auth (fixes remaining Comlink clone errors on Check)",

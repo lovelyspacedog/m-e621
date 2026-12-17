@@ -53,7 +53,7 @@ import {
   filterCommandPaletteItems,
   type CommandPaletteItem,
 } from "@/misc/util/commandPalette";
-import { mergeRouteQueryPreserving } from "@/misc/util/federatedShareLink";
+import { mergeLocationQuery } from "@/misc/util/federatedShareLink";
 import { modeSupportsDiscoveryTools } from "@/misc/util/siteCapabilities";
 import { openSettings } from "@/Settings/settingsOverlay";
 import { unifiedChildLabel } from "@/misc/util/postOrigin";
@@ -139,7 +139,7 @@ const activate = async (item: CommandPaletteItem) => {
     if (typeof dest === "object" && dest !== null && "query" in dest) {
       await router.push({
         ...dest,
-        query: mergeRouteQueryPreserving(route.query, dest.query),
+        query: mergeLocationQuery(route.query, dest.query ?? {}),
       });
       return;
     }

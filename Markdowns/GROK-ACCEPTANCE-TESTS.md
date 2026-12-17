@@ -151,6 +151,8 @@ Ship recommendation: PASS all of A–F → accept 27bf6f6 QA fixes; any FAIL →
 
 **Follow-up ship:** deep `plainWorkerArgs` for Wake-up `getPosts`; `mergeRouteQueryPreserving` on all `useRouterQueryHelpers` replaces + settings overlay write.
 
+**Run 2 (`2fe3101`):** A pass; C fail (settings not in URL; palette dead with `fed=1`). **Round 3** fixes `mergeLocationQuery` + skip redundant `applyFederatedShare` — retest **C** only unless full regression wanted.
+
 ---
 
 ## Changelog

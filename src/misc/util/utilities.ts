@@ -1,4 +1,4 @@
-import { mergeRouteQueryPreserving } from "@/misc/util/federatedShareLink";
+import { PRESERVED_ROUTE_QUERY_KEYS } from "@/misc/util/federatedShareLink";
 import { useRouter, type LocationQueryRaw } from "vue-router";
 import { useMainStore } from "@/services/state";
 import { APP_NAME } from "./brand";
@@ -67,7 +67,13 @@ export const useRouterQueryHelpers = () => {
       const cleaned = Object.fromEntries(
         Object.entries(next).filter(([, v]) => v !== undefined),
       );
-      const merged = mergeRouteQueryPreserving(current, cleaned as LocationQueryRaw);
+      const merged: LocationQueryRaw = { ...(cleaned as LocationQueryRaw) };
+      for (const key of PRESERVED_ROUTE_QUERY_KEYS) {
+        if (key in merged) continue;
+        const raw = current[key];
+        if (raw === undefined || raw === null) continue;
+        merged[key] = raw as string | string[];
+      }
       await router.replace({ query: merged });
     };
     pending = pending.then(run, run);
